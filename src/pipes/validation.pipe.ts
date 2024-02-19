@@ -1,18 +1,20 @@
-import { ArgumentMetadata, Injectable, PipeTransform,BadRequestException } from '@nestjs/common';
-import {ZodSchema} from 'zod'
+import {
+  ArgumentMetadata,
+  Injectable,
+  PipeTransform,
+  BadRequestException,
+} from '@nestjs/common';
+import { ZodSchema } from 'zod';
 
 @Injectable()
 export class ValidationPipe implements PipeTransform {
-
-  constructor(private schema:ZodSchema ){}
+  constructor(private schema: ZodSchema) {}
   transform(value: any, metadata: ArgumentMetadata) {
-    try{
+    try {
       const parsedValue = this.schema.parse(value);
       return parsedValue;
-    }
-    catch(e){
+    } catch (e) {
       throw new BadRequestException('Validation Failed here');
     }
-  
   }
 }

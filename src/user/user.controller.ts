@@ -1,9 +1,19 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete,UsePipes } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+} from '@nestjs/common';
 import { UserService } from './user.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { LoginUserDto,LoginUserSchema } from './dto/login-user.dto';
-import { ValidationPipe } from '../pipes/validation.pipe';
+import { LoginUserDto } from './dto/login-user.dto';
+import { AuthGuard } from 'src/auth/auth.guard';
+import { Roles } from 'src/roles/roles.decorator';
 
 @Controller('user')
 export class UserController {
@@ -15,8 +25,9 @@ export class UserController {
   }
 
   @Post('login')
-  @UsePipes( new ValidationPipe(LoginUserSchema))
-  login(@Body() loginUserDto:LoginUserDto){
+  @Roles('user')
+  @UseGuards(AuthGuard)
+  login(@Body() loginUserDto: LoginUserDto) {
     return this.userService.login(loginUserDto);
   }
 

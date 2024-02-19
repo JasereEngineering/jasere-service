@@ -1,9 +1,7 @@
-import { z } from 'zod';
-export const LoginUserSchema = z
-  .object({
-    username: z.string(),
-    password: z.string(),
-  })
-  .required();
-
-export type LoginUserDto = z.infer<typeof LoginUserSchema>;
+import { IsString } from "class-validator";
+export class LoginUserDto{
+    @IsString()
+    username:string;
+    @IsString()
+    password:string;
+}

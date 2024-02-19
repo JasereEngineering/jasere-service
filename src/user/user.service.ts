@@ -9,6 +9,7 @@ export class UserService {
     return 'This action adds a new user';
   }
   login(loginUserDto:LoginUserDto):string{
+    //console.log( loginUserDto );
     return `user has logged in successfully. `;
   }
   findAll() {
@@ -26,4 +27,6 @@ export class UserService {
   remove(id: number) {
     return `This action removes a #${id} user`;
   }
+
+
 }
