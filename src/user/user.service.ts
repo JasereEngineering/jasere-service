@@ -8,7 +8,7 @@ export class UserService {
   create(createUserDto: CreateUserDto) {
     return 'This action adds a new user';
   }
-  login(loginUserDto:LoginUserDto):string{
+  login(loginUserDto: LoginUserDto): string {
     //console.log( loginUserDto );
     return `user has logged in successfully. `;
   }
@@ -27,6 +27,4 @@ export class UserService {
   remove(id: number) {
     return `This action removes a #${id} user`;
   }
-
-
 }
