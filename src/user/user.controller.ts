@@ -2,7 +2,6 @@ import {
   Controller,
   Get,
   Param,
-  Delete,
   UseGuards,
   ParseIntPipe,
 } from '@nestjs/common';
@@ -19,10 +18,5 @@ export class UserController {
   @UseGuards(AtGuard)
   async findAll(@Param('id', ParseIntPipe) id: number) {
     return await this.userService.findOneById(id);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.userService.remove(+id);
   }
 }

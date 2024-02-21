@@ -18,6 +18,10 @@ export class AuthController {
   signIn(@Body() { username, password }: SignInDto) {
     return this.authService.signIn(username, password);
   }
+  @Post('register')
+  register() {
+    return this.authService.register();
+  }
 
   @Get('refresh-token')
   refreshToken() {
