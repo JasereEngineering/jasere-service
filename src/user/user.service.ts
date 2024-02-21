@@ -1,7 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { BadGatewayException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './entities/user.entity';
+import { CreateUserDto } from './dto/create-user.dto';
 
 @Injectable()
 export class UserService {
@@ -9,10 +10,21 @@ export class UserService {
     @InjectRepository(User) private userRepository: Repository<User>,
   ) {}
 
+  private findOneBy(condition): Promise<User> {
+    return this.userRepository.findOneBy(condition);
+  }
+  async create(createUserDto: CreateUserDto) {
+    const create = this.userRepository.create();
+    if (!create) throw new BadGatewayException();
+    return this.userRepository.save(createUserDto);
+  }
   async findOne(username: string): Promise<User> {
-    return this.userRepository.findOneBy({ username });
+    return this.findOneBy({ username });
   }
   async findOneById(id: number): Promise<User> {
-    return this.userRepository.findOneBy({ id });
+    return this.findOneBy({ id });
+  }
+  async findOneByEmail(email: string): Promise<User> {
+    return this.findOneBy({ email });
   }
 }

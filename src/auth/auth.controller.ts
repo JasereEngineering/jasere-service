@@ -5,9 +5,14 @@ import {
   HttpCode,
   HttpStatus,
   Post,
+  UseGuards,
+  Request,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { SignInDto } from './dto/sign-in.dto';
+import { CreateUserDto } from 'src/user/dto/create-user.dto';
+import { RtGuard } from './guards/rt.guard';
+import { Roles } from 'src/roles/roles.decorator';
 
 @Controller('auth')
 export class AuthController {
@@ -19,12 +24,14 @@ export class AuthController {
     return this.authService.signIn(username, password);
   }
   @Post('register')
-  register() {
-    return this.authService.register();
+  register(@Body() createUserDto: CreateUserDto) {
+    return this.authService.register(createUserDto);
   }
 
   @Get('refresh-token')
-  refreshToken() {
-    return this.authService.refreshToken();
+  @UseGuards(RtGuard)
+  @Roles('system')
+  refreshToken(@Request() request: Request) {
+    return this.authService.refreshToken(request['sub'] || 0);
   }
 }

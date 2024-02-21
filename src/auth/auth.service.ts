@@ -1,23 +1,29 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UserService } from 'src/user/user.service';
 import { jwtConstants } from '../config/constant';
 import { SignIn } from 'src/types/signin.type';
+import { CreateUserDto } from 'src/user/dto/create-user.dto';
+import { User } from 'src/user/entities/user.entity';
+import { CryptographyService } from 'src/cryptography/cryptography.service';
+import { Token } from 'src/types/token.type';
 
 @Injectable()
 export class AuthService {
   constructor(
     private usersService: UserService,
     private jwtService: JwtService,
+    private cryptographyService: CryptographyService,
   ) {}
 
-  async signIn(username: string, pass: string): Promise<SignIn> {
-    const user = await this.usersService.findOne(username);
-    if (user?.password !== pass) {
-      throw new UnauthorizedException();
-    }
-    const { password, ...result } = user;
-    const payload = { sub: result.id, username: result.username };
+  private async generateTokens(id: number): Promise<Token> {
+    const user = await this.usersService.findOneById(id);
+    if (!user) throw new UnauthorizedException();
+    const payload = { sub: user.id, username: user.username };
     const [access_token, refresh_token] = await Promise.all([
       this.jwtService.signAsync(payload, {
         secret: jwtConstants.atSecretKey,
@@ -30,15 +36,47 @@ export class AuthService {
     ]);
 
     return {
+      access_token,
+      refresh_token,
+    };
+  }
+  async signIn(username: string, pass: string): Promise<SignIn> {
+    const user = await this.usersService.findOne(username);
+    const comparePassword = await this.cryptographyService.comparePassword({
+      hashedPassword: user?.password,
+      pass,
+    });
+    if (!comparePassword) throw new UnauthorizedException();
+
+    const { password, id, ...result } = user;
+    const { access_token, refresh_token } = await this.generateTokens(id);
+
+    return {
       result,
       access_token,
       refresh_token,
     };
   }
-  async register() {
-    return true;
+  async register(createUserDto: CreateUserDto): Promise<User | any> {
+    const { email } = createUserDto;
+    const findByEmail = await this.usersService.findOneByEmail(email);
+    if (findByEmail) throw new ConflictException(`this user alreay exists. `);
+
+    createUserDto['password'] = await this.cryptographyService.hashPassword(
+      createUserDto.password,
+    );
+    const user = await this.usersService.create(createUserDto);
+    const { password, ...result } = user;
+    return {
+      result,
+      message: `registered successfully. `,
+    };
   }
-  async refreshToken(): Promise<boolean> {
-    return true;
+  async refreshToken(id: number): Promise<Token> {
+    const { access_token, refresh_token } = await this.generateTokens(id);
+    return {
+      access_token,
+      refresh_token,
+    };
   }
 }

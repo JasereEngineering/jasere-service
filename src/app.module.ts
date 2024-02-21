@@ -6,6 +6,7 @@ import { CreatorService } from './creator/creator.service';
 import { AuthModule } from './auth/auth.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from './user/entities/user.entity';
+import { jwtConstants } from './config/constant';
 
 @Module({
   imports: [
@@ -13,16 +14,16 @@ import { User } from './user/entities/user.entity';
     AuthModule,
     TypeOrmModule.forRoot({
       type: 'mysql',
-      host: 'localhost',
-      port: 3306,
-      username: 'root',
-      password: 'root',
-      database: 'test',
+      host: jwtConstants.host,
+      port: Number.parseInt(jwtConstants.port) || 0,
+      username: jwtConstants.dbUsername,
+      password: jwtConstants.dbPassword,
+      database: jwtConstants.dbName,
       entities: [User],
-      synchronize: true,
       retryAttempts: 3,
       retryDelay: 3000,
       autoLoadEntities: false,
+      synchronize: true,
     }),
   ],
   controllers: [AppController],

@@ -6,6 +6,9 @@ export class User {
   id: number;
 
   @Column()
+  email: string;
+
+  @Column()
   username: string;
 
   @Column()
@@ -17,6 +20,6 @@ export class User {
   @Column()
   lastName: string;
 
-  @Column({ default: true })
+  @Column({ default: false })
   isActive: boolean;
 }

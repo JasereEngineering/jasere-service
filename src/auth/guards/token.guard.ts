@@ -20,13 +20,17 @@ export class TokenGuard {
 
       if (!token) throw new UnauthorizedException();
 
-      await jwtService.verifyAsync(token, { secret: secretKey });
+      const payload = await jwtService.verifyAsync(token, {
+        secret: secretKey,
+      });
+      const { sub } = payload;
       const roles = reflector.get<string[]>('roles', context.getHandler());
       if (!roles) throw new UnauthorizedException();
+      request['sub'] = sub;
 
       return true;
     } catch (e) {
-      return false;
+      throw new UnauthorizedException();
     }
   }
   private extractTokenFromHeader(request: Request | any): string | undefined {
