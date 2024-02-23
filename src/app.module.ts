@@ -5,8 +5,8 @@ import { UserModule } from './user/user.module';
 import { CreatorService } from './creator/creator.service';
 import { AuthModule } from './auth/auth.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { User } from './user/entities/user.entity';
 import { jwtConstants } from './config/constant';
+import { GameModule } from './game/game.module';
 
 @Module({
   imports: [
@@ -19,12 +19,12 @@ import { jwtConstants } from './config/constant';
       username: jwtConstants.dbUsername,
       password: jwtConstants.dbPassword,
       database: jwtConstants.dbName,
-      entities: [User],
       retryAttempts: 3,
       retryDelay: 3000,
-      autoLoadEntities: false,
+      autoLoadEntities: true,
       synchronize: true,
     }),
+    GameModule,
   ],
   controllers: [AppController],
   providers: [AppService, CreatorService],

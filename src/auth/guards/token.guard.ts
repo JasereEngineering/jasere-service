@@ -23,6 +23,7 @@ export class TokenGuard {
       const payload = await jwtService.verifyAsync(token, {
         secret: secretKey,
       });
+
       const { sub } = payload;
       const roles = reflector.get<string[]>('roles', context.getHandler());
       if (!roles) throw new UnauthorizedException();

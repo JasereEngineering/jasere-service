@@ -1,9 +1,4 @@
-import {
-  CanActivate,
-  ExecutionContext,
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { TokenGuard } from './token.guard';
@@ -24,7 +19,6 @@ export class AtGuard extends TokenGuard implements CanActivate {
       this.jwtService,
       jwtConstants.atSecretKey,
     );
-    if (!auth) throw new UnauthorizedException();
-    return true;
+    return auth;
   }
 }
