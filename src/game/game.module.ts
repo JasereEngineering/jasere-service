@@ -5,11 +5,14 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Game } from './entities/game.entity';
 import { CreateGame } from './entities/create-game.entity';
 import { HelperModule } from 'src/helper/helper.module';
+import { LoggerModule } from 'src/logger/logger.module';
 
 @Module({
   imports: [
     HelperModule,
-    TypeOrmModule.forFeature([Game,CreateGame])],
+    LoggerModule,
+    TypeOrmModule.forFeature([Game, CreateGame]),
+  ],
   controllers: [GameController],
   providers: [GameService],
   exports: [GameService],

@@ -58,14 +58,15 @@ export class AuthService {
     };
   }
   async register(createUserDto: CreateUserDto): Promise<User | any> {
-    const { email,username } = createUserDto;
+    const { email, username } = createUserDto;
     const findByEmail = await this.usersService.findOneByEmail(email);
     if (findByEmail) throw new ConflictException(`this user alreay exists. `);
 
     createUserDto['password'] = await this.cryptographyService.hashPassword(
       createUserDto.password,
     );
-    createUserDto['user_id'] = await this.cryptographyService.hashUsingShaMethod( `${username}-${email}` );
+    createUserDto['user_id'] =
+      await this.cryptographyService.hashUsingShaMethod(`${username}-${email}`);
     const user = await this.usersService.create(createUserDto);
     const { password, ...result } = user;
     return {

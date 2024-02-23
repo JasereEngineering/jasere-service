@@ -13,7 +13,7 @@ export class User {
 
   @Column()
   user_id: string;
-  
+
   @Column({ unique: true })
   email: string;
 

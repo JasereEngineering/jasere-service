@@ -8,6 +8,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { jwtConstants } from './config/constant';
 import { GameModule } from './game/game.module';
 import { HelperModule } from './helper/helper.module';
+import { LoggerModule } from './logger/logger.module';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { HelperModule } from './helper/helper.module';
     }),
     GameModule,
     HelperModule,
+    LoggerModule,
   ],
   controllers: [AppController],
   providers: [AppService, CreatorService],
