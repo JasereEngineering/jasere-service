@@ -11,6 +11,9 @@ export class User {
   @PrimaryGeneratedColumn()
   id: number;
 
+  @Column()
+  user_id: string;
+  
   @Column({ unique: true })
   email: string;
 

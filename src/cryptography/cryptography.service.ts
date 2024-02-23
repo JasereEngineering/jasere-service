@@ -14,4 +14,7 @@ export class CryptographyService {
   public async comparePassword({ hashedPassword, pass }) {
     return bcrypt.compare(pass, hashedPassword);
   }
+  public async hashUsingShaMethod(value:string){
+    return await bcrypt.hash( value,await this.getSaltRounds() );
+  }
 }

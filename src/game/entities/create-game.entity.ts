@@ -15,7 +15,10 @@ export class CreateGame {
   name: string;
 
   @Column()
-  game_id: string;
+  game_id: number;
+
+  @Column()
+  user_id: string;
 
   @Column({ default: false })
   isActive: boolean;

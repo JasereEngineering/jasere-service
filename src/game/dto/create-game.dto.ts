@@ -1,8 +1,10 @@
-import { IsNumber, IsString } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsString } from 'class-validator';
 
 export class CreateGameDto {
   @IsNumber()
   game_id: number;
   @IsString()
+  @IsNotEmpty()
   name: string;
+  user_id?:string;
 }

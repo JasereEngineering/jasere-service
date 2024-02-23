@@ -7,6 +7,7 @@ import { AuthModule } from './auth/auth.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { jwtConstants } from './config/constant';
 import { GameModule } from './game/game.module';
+import { HelperModule } from './helper/helper.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { GameModule } from './game/game.module';
       synchronize: true,
     }),
     GameModule,
+    HelperModule,
   ],
   controllers: [AppController],
   providers: [AppService, CreatorService],

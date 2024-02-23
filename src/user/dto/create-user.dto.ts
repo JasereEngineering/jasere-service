@@ -11,4 +11,5 @@ export class CreateUserDto {
   firstName: string;
   @IsString()
   lastName: string;
+  user_id?: string;
 }

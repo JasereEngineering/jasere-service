@@ -23,7 +23,7 @@ export class AuthService {
   private async generateTokens(id: number): Promise<Token> {
     const user = await this.usersService.findOneById(id);
     if (!user) throw new UnauthorizedException();
-    const payload = { sub: user.id, username: user.username };
+    const payload = { sub: user.user_id, username: user.username };
     const [access_token, refresh_token] = await Promise.all([
       this.jwtService.signAsync(payload, {
         secret: jwtConstants.atSecretKey,
@@ -58,13 +58,14 @@ export class AuthService {
     };
   }
   async register(createUserDto: CreateUserDto): Promise<User | any> {
-    const { email } = createUserDto;
+    const { email,username } = createUserDto;
     const findByEmail = await this.usersService.findOneByEmail(email);
     if (findByEmail) throw new ConflictException(`this user alreay exists. `);
 
     createUserDto['password'] = await this.cryptographyService.hashPassword(
       createUserDto.password,
     );
+    createUserDto['user_id'] = await this.cryptographyService.hashUsingShaMethod( `${username}-${email}` );
     const user = await this.usersService.create(createUserDto);
     const { password, ...result } = user;
     return {
