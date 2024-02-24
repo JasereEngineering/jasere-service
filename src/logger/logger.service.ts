@@ -15,10 +15,11 @@ export class LoggerService {
     response: Response | any,
     statusCode: number,
   ) {
-    const { body, url } = request;
+    const { body, url,method } = request;
     const logger = {
       url,
       body: JSON.stringify(body),
+      method,
       response: JSON.stringify(response),
       statusCode,
     };

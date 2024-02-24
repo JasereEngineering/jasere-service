@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
+import * as crypto from 'crypto';
 
 @Injectable()
 export class CryptographyService {
@@ -14,7 +15,9 @@ export class CryptographyService {
   public async comparePassword({ hashedPassword, pass }) {
     return bcrypt.compare(pass, hashedPassword);
   }
-  public async hashUsingShaMethod(value: string) {
-    return await bcrypt.hash(value, await this.getSaltRounds());
+  public async hashUsingShaMethod(value: string):Promise<string> {
+    const hash = crypto.createHash('sha256');
+    hash.update(value);
+    return hash.digest('hex');
   }
 }

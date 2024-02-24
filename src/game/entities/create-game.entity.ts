@@ -20,6 +20,18 @@ export class CreateGame {
   @Column()
   user_id: string;
 
+  @Column()
+  game_session_id: string;
+
+  @Column()
+  category_id?: string;
+
+  @Column()
+  game_pin: string;
+
+  @Column()
+  trivia: string;
+
   @Column({ default: false })
   isActive: boolean;
 

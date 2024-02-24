@@ -7,4 +7,5 @@ export class CreateGameDto {
   @IsNotEmpty()
   name: string;
   user_id?: string;
+  game_session_id?: string;
 }

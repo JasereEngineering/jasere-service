@@ -17,6 +17,9 @@ export class Logger {
   body: string;
 
   @Column()
+  method: string;
+
+  @Column()
   response: string;
 
   @Column()

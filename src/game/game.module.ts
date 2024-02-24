@@ -6,12 +6,15 @@ import { Game } from './entities/game.entity';
 import { CreateGame } from './entities/create-game.entity';
 import { HelperModule } from 'src/helper/helper.module';
 import { LoggerModule } from 'src/logger/logger.module';
+import { CryptographyModule } from 'src/cryptography/cryptography.module';
+import { GameCategory } from './entities/game-category.entity';
 
 @Module({
   imports: [
     HelperModule,
     LoggerModule,
-    TypeOrmModule.forFeature([Game, CreateGame]),
+    CryptographyModule,
+    TypeOrmModule.forFeature([Game, CreateGame, GameCategory]),
   ],
   controllers: [GameController],
   providers: [GameService],
