@@ -16,10 +16,11 @@ import { HelperService } from 'src/helper/helper.service';
 export class GameService {
   constructor(
     @InjectRepository(Game) private gameRepository: Repository<Game>,
-    @InjectRepository(CreateGame) private createGameRepository: Repository<CreateGame>,
-    @InjectRepository(GameCategory) private gameCategoryRepository: Repository<GameCategory>,
-    private readonly helperService:HelperService
-
+    @InjectRepository(CreateGame)
+    private createGameRepository: Repository<CreateGame>,
+    @InjectRepository(GameCategory)
+    private gameCategoryRepository: Repository<GameCategory>,
+    private readonly helperService: HelperService,
   ) {}
   private async getSystemGames(): Promise<Game[]> {
     return this.gameRepository.find();
@@ -27,8 +28,8 @@ export class GameService {
   private async getSystemGameByGameId(id: number): Promise<Game> {
     return this.gameRepository.findOneBy({ id });
   }
-  private async getCreatedGameBySessionId( game_session_id:string ){
-    return this.createGameRepository.findOneBy({game_session_id});
+  private async getCreatedGameBySessionId(game_session_id: string) {
+    return this.createGameRepository.findOneBy({ game_session_id });
   }
   private async isGameToCreateActive(
     createGameDto: CreateGameDto,
@@ -45,7 +46,7 @@ export class GameService {
       },
     });
 
-    return (isActiveGameExist.length > 0) ? true : false;
+    return isActiveGameExist.length > 0 ? true : false;
   }
   async setupGame(createGameDto: CreateGameDto): Promise<CreateGame> {
     const { game_id } = createGameDto;
@@ -58,31 +59,41 @@ export class GameService {
     if (!createGame) throw new BadRequestException();
 
     return createGame;
-
   }
-  async getGameCategoriesBySession( game_session_id:string ):Promise<GameCategory[]>{
-
-    const {game_id} = await this.createGameRepository.findOneBy({game_session_id});
-    if( !game_id ) throw new BadRequestException(`this game could not be found. `);
-    const categories = await this.gameCategoryRepository.find({
-      where:{
-        game_id
-      }
+  async getGameCategoriesBySession(
+    game_session_id: string,
+  ): Promise<GameCategory[]> {
+    const { game_id } = await this.createGameRepository.findOneBy({
+      game_session_id,
     });
-    if( !categories ) throw new BadRequestException(`not able to return list of categories. `);
+    if (!game_id)
+      throw new BadRequestException(`this game could not be found. `);
+    const categories = await this.gameCategoryRepository.find({
+      where: {
+        game_id,
+      },
+    });
+    if (!categories)
+      throw new BadRequestException(`not able to return list of categories. `);
     return categories;
-    
   }
-  async chooseGameCatgory(chooseGameCategoryDto:ChooseGameCategoryDto,game_session_id:string){
-    const {category_id} = chooseGameCategoryDto;
-    const category = await this.gameCategoryRepository.findOneBy({category_id});
-    if( !category ) throw new BadRequestException(`wrong data. we couldn't find this category. `);
+  async chooseGameCatgory(
+    chooseGameCategoryDto: ChooseGameCategoryDto,
+    game_session_id: string,
+  ) {
+    const { category_id } = chooseGameCategoryDto;
+    const category = await this.gameCategoryRepository.findOneBy({
+      category_id,
+    });
+    if (!category)
+      throw new BadRequestException(
+        `wrong data. we couldn't find this category. `,
+      );
 
     const game = await this.getCreatedGameBySessionId(game_session_id);
-    if( !game ) throw new BadRequestException(`this game does not exist. `);
-    this.helperService.assignObject(game,chooseGameCategoryDto);
+    if (!game) throw new BadRequestException(`this game does not exist. `);
+    this.helperService.assignObject(game, chooseGameCategoryDto);
 
     return this.createGameRepository.save(game);
-
   }
 }

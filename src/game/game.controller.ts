@@ -1,4 +1,13 @@
-import { Body, Controller, Post, UseGuards, Request, Get, Param, Put } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Post,
+  UseGuards,
+  Request,
+  Get,
+  Param,
+  Put,
+} from '@nestjs/common';
 import { AtGuard } from 'src/auth/guards/at.guard';
 import { Roles } from 'src/roles/roles.decorator';
 import { GameService } from './game.service';
@@ -14,7 +23,7 @@ export class GameController {
   constructor(
     private readonly gameService: GameService,
     private readonly loggerService: LoggerService,
-    private readonly cryptographyService:CryptographyService
+    private readonly cryptographyService: CryptographyService,
   ) {}
 
   @Post('create')
@@ -23,9 +32,12 @@ export class GameController {
   async create(@Body() createGameDto: CreateGameDto, @Request() req: Request) {
     try {
       const user_id = req['sub'];
-      const {game_id,name} = createGameDto;
+      const { game_id, name } = createGameDto;
       createGameDto['user_id'] = user_id;
-      createGameDto["game_session_id"] = await this.cryptographyService.hashUsingShaMethod(`${game_id}-${name}-${user_id}`);
+      createGameDto['game_session_id'] =
+        await this.cryptographyService.hashUsingShaMethod(
+          `${game_id}-${name}-${user_id}`,
+        );
       return await this.gameService.setupGame(createGameDto);
     } catch (e) {
       this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
@@ -35,37 +47,43 @@ export class GameController {
   @Get('categories/:game_session_id')
   @Roles('user')
   @UseGuards(AtGuard)
-  async getGameCategoryBySessionId( @Param('game_session_id') game_session_id:string,@Request() req:Request ):Promise<GameCategory[]>{
-    try{
+  async getGameCategoryBySessionId(
+    @Param('game_session_id') game_session_id: string,
+    @Request() req: Request,
+  ): Promise<GameCategory[]> {
+    try {
       return await this.gameService.getGameCategoriesBySession(game_session_id);
-    }
-    catch(e){
-      this.loggerService.logActivity(req,e.getResponse(),e.getStatus());
+    } catch (e) {
+      this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
     }
   }
   @Put('category/:game_session_id')
   @Roles('user')
   @UseGuards(AtGuard)
-  async chooseGameCategory(@Param('game_session_id') game_session_id:string,@Body() chooseGameCategoryDto:ChooseGameCategoryDto, @Request() req:Request ){
-    try{
-      return await this.gameService.chooseGameCatgory(chooseGameCategoryDto,game_session_id);
-    }
-    catch(e){
-      this.loggerService.logActivity(req,e.getResponse(),e.getStatus());
+  async chooseGameCategory(
+    @Param('game_session_id') game_session_id: string,
+    @Body() chooseGameCategoryDto: ChooseGameCategoryDto,
+    @Request() req: Request,
+  ) {
+    try {
+      return await this.gameService.chooseGameCatgory(
+        chooseGameCategoryDto,
+        game_session_id,
+      );
+    } catch (e) {
+      this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
     }
   }
   @Post('start')
   @Roles('user')
   @UseGuards(AtGuard)
-  async startGame( @Body() startGameDto:StartGameDto, @Request() req:Request ){
-    try{
-    }
-    catch(e){
-      this.loggerService.logActivity(req,e.getResponse(),e.getStatus());
+  async startGame(@Body() startGameDto: StartGameDto, @Request() req: Request) {
+    try {
+    } catch (e) {
+      this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
-    } 
+    }
   }
-
 }

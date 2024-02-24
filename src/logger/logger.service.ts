@@ -15,7 +15,7 @@ export class LoggerService {
     response: Response | any,
     statusCode: number,
   ) {
-    const { body, url,method } = request;
+    const { body, url, method } = request;
     const logger = {
       url,
       body: JSON.stringify(body),

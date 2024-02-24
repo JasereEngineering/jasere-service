@@ -15,7 +15,7 @@ export class CryptographyService {
   public async comparePassword({ hashedPassword, pass }) {
     return bcrypt.compare(pass, hashedPassword);
   }
-  public async hashUsingShaMethod(value: string):Promise<string> {
+  public async hashUsingShaMethod(value: string): Promise<string> {
     const hash = crypto.createHash('sha256');
     hash.update(value);
     return hash.digest('hex');
