@@ -81,7 +81,9 @@ export class GameController {
   @UseGuards(AtGuard)
   async startGame(@Body() startGameDto: StartGameDto, @Request() req: Request) {
     try {
+      return await this.gameService.startGame(startGameDto);
     } catch (e) {
+      console.log(e);
       this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
     }

@@ -11,15 +11,20 @@ import { CreateGame } from './entities/create-game.entity';
 import { GameCategory } from './entities/game-category.entity';
 import { ChooseGameCategoryDto } from './dto/choose-game-category.dto';
 import { HelperService } from 'src/helper/helper.service';
+import { StartGameDto } from './dto/start-game.dto';
+import { Trivia } from './entities/trivia.entity';
 
 @Injectable()
 export class GameService {
+  private pinCount = 6;
+  private limit = 3;
   constructor(
     @InjectRepository(Game) private gameRepository: Repository<Game>,
     @InjectRepository(CreateGame)
     private createGameRepository: Repository<CreateGame>,
     @InjectRepository(GameCategory)
     private gameCategoryRepository: Repository<GameCategory>,
+    @InjectRepository(Trivia) private triviaRepository: Repository<Trivia>,
     private readonly helperService: HelperService,
   ) {}
   private async getSystemGames(): Promise<Game[]> {
@@ -47,6 +52,17 @@ export class GameService {
     });
 
     return isActiveGameExist.length > 0 ? true : false;
+  }
+  private generateGamePin() {
+    let i = 0;
+    let gamePin = '';
+    while (i < this.pinCount) {
+      gamePin += this.helperService
+        .generateRandomNumberFromArrayLength(9)
+        .toString();
+      i++;
+    }
+    return gamePin;
   }
   async setupGame(createGameDto: CreateGameDto): Promise<CreateGame> {
     const { game_id } = createGameDto;
@@ -95,5 +111,55 @@ export class GameService {
     this.helperService.assignObject(game, chooseGameCategoryDto);
 
     return this.createGameRepository.save(game);
+  }
+  async startGame(startGameDto: StartGameDto): Promise<CreateGame> {
+    const { game_session_id } = startGameDto;
+    const game = await this.getCreatedGameBySessionId(game_session_id);
+    if (!game)
+      throw new BadRequestException(`this game session id is invalid. `);
+
+    const { category_id } = game;
+    const trivia = await this.triviaRepository.find({
+      where: {
+        category_id,
+        isActive: true,
+      },
+    });
+    const triviaLength = trivia.length || 0;
+    if (!triviaLength)
+      throw new BadRequestException(
+        `we were not able to pull trivia questions. `,
+      );
+
+    const limit = this.limit;
+    let tempTrivia = [];
+    const set = new Set();
+
+    while (tempTrivia.length < limit) {
+      const rand =
+        this.helperService.generateRandomNumberFromArrayLength(triviaLength);
+      if (!set.has(rand)) {
+        const questionTrivia = trivia[rand];
+        const { question, answer, hint } = questionTrivia;
+        const triviaPayload = {
+          question,
+          answer,
+          hint,
+        };
+
+        tempTrivia = [...tempTrivia, triviaPayload];
+        set.add(rand);
+      }
+    }
+    const stringifiedTrivia = JSON.stringify(tempTrivia);
+    const game_pin = this.generateGamePin();
+    const gameDataToBeUpdated = {
+      game_pin,
+      trivia: stringifiedTrivia,
+      isActive: true,
+    };
+
+    this.helperService.assignObject(game, gameDataToBeUpdated);
+    return game;
   }
 }

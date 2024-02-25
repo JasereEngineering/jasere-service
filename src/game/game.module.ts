@@ -8,13 +8,14 @@ import { HelperModule } from 'src/helper/helper.module';
 import { LoggerModule } from 'src/logger/logger.module';
 import { CryptographyModule } from 'src/cryptography/cryptography.module';
 import { GameCategory } from './entities/game-category.entity';
+import { Trivia } from './entities/trivia.entity';
 
 @Module({
   imports: [
     HelperModule,
     LoggerModule,
     CryptographyModule,
-    TypeOrmModule.forFeature([Game, CreateGame, GameCategory]),
+    TypeOrmModule.forFeature([Game, CreateGame, GameCategory, Trivia]),
   ],
   controllers: [GameController],
   providers: [GameService],
