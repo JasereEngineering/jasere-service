@@ -41,14 +41,18 @@ export class AuthService {
     };
   }
   async signIn(username: string, pass: string): Promise<SignIn> {
+    const errorResponse = {
+      message: `incorrect username/password combination`,
+    };
     const user = await this.usersService.findOne(username);
+    if (!user) throw new UnauthorizedException(errorResponse);
     const comparePassword = await this.cryptographyService.comparePassword({
       hashedPassword: user?.password,
       pass,
     });
-    if (!comparePassword) throw new UnauthorizedException();
+    if (!comparePassword) throw new UnauthorizedException(errorResponse);
 
-    const { password, id, ...result } = user;
+    const { id, ...result } = user;
     const { access_token, refresh_token } = await this.generateTokens(id);
 
     return {
@@ -68,7 +72,7 @@ export class AuthService {
     createUserDto['user_id'] =
       await this.cryptographyService.hashUsingShaMethod(`${username}-${email}`);
     const user = await this.usersService.create(createUserDto);
-    const { password, ...result } = user;
+    const { ...result } = user;
     return {
       result,
       message: `registered successfully. `,

@@ -1,6 +1,4 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { UserModule } from './user/user.module';
 import { CreatorService } from './creator/creator.service';
 import { AuthModule } from './auth/auth.module';
@@ -15,7 +13,7 @@ import { LoggerModule } from './logger/logger.module';
     UserModule,
     AuthModule,
     TypeOrmModule.forRoot({
-      type: 'mysql',
+      type: 'postgres',
       host: jwtConstants.host,
       port: Number.parseInt(jwtConstants.port) || 0,
       username: jwtConstants.dbUsername,
@@ -30,7 +28,6 @@ import { LoggerModule } from './logger/logger.module';
     HelperModule,
     LoggerModule,
   ],
-  controllers: [AppController],
-  providers: [AppService, CreatorService],
+  providers: [CreatorService],
 })
 export class AppModule {}
