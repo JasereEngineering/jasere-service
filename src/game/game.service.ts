@@ -13,6 +13,7 @@ import { ChooseGameCategoryDto } from './dto/choose-game-category.dto';
 import { HelperService } from 'src/helper/helper.service';
 import { StartGameDto } from './dto/start-game.dto';
 import { Trivia } from './entities/trivia.entity';
+import { JoinGameDto } from './dto/join-game.dto';
 
 @Injectable()
 export class GameService {
@@ -35,6 +36,14 @@ export class GameService {
   }
   private async getCreatedGameBySessionId(game_session_id: string) {
     return this.createGameRepository.findOneBy({ game_session_id });
+  }
+  private async getCreatedGameByGamePin(game_pin: string) {
+    return this.createGameRepository.findOne({
+      where: {
+        game_pin,
+        isActive: true,
+      },
+    });
   }
   private async isGameToCreateActive(
     createGameDto: CreateGameDto,
@@ -65,14 +74,16 @@ export class GameService {
     return gamePin;
   }
   async setupGame(createGameDto: CreateGameDto): Promise<CreateGame> {
-    const { game_id } = createGameDto;
+    const { game_id, name } = createGameDto;
     const game = await this.getSystemGameByGameId(game_id);
     if (!game) throw new BadRequestException(`this game does not exist`);
     const isActiveGameExist = await this.isGameToCreateActive(createGameDto);
     if (isActiveGameExist)
       throw new ConflictException(`this game session already exists. `);
+
     const createGame = await this.createGameRepository.save(createGameDto);
-    if (!createGame) throw new BadRequestException();
+    if (!createGame)
+      throw new BadRequestException(`error in setting up ${name}`);
 
     return createGame;
   }
@@ -159,10 +170,20 @@ export class GameService {
       isActive: true,
     };
 
+    // we would need to update the game data for it to be updated.
+
     this.helperService.assignObject(game, gameDataToBeUpdated);
     return game;
   }
   async getAllGames(): Promise<Game[]> {
     return this.getSystemGames();
+  }
+  async findGameByPin(joinGameDto: JoinGameDto): Promise<CreateGame> {
+    const { game_pin } = joinGameDto;
+    const createdGame = await this.getCreatedGameByGamePin(game_pin);
+    if (!createdGame)
+      throw new BadRequestException(`unable to find game with this game pin`);
+
+    return createdGame;
   }
 }

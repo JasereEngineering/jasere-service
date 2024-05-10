@@ -8,4 +8,5 @@ export class CreateGameDto {
   name: string;
   user_id?: string;
   game_session_id?: string;
+  game_pin?: string;
 }

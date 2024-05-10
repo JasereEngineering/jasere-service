@@ -1,0 +1,58 @@
+import {
+  ConnectedSocket,
+  MessageBody,
+  SubscribeMessage,
+  WebSocketGateway,
+  WebSocketServer,
+  WsResponse,
+} from '@nestjs/websockets';
+import { JoinGameDto } from './dto/join-game.dto';
+import { Server, Socket } from 'socket.io';
+import { GameService } from './game.service';
+import { JoinGame } from 'src/types/join-game.type';
+
+@WebSocketGateway({ namespace: 'game' })
+export class GameGateway {
+  constructor(private readonly gameService: GameService) {}
+
+  @WebSocketServer() server: Server;
+  @SubscribeMessage('message')
+  async joinGame(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() data: JoinGameDto,
+  ): Promise<WsResponse<JoinGame>> {
+    const { clientId } = client.handshake.query;
+    const { game_pin, event } = data;
+    if (!game_pin) {
+      this.disconnectClient(client);
+      return {
+        event,
+        data: { statusCode: `01`, statusMessage: `game pin cannot be empty` },
+      };
+    }
+    if (!clientId) {
+      this.disconnectClient(client);
+      return {
+        event,
+        data: { statusCode: `01`, statusMessage: `client id cannot be empty` },
+      };
+    }
+    const createdGame = await this.gameService.findGameByPin(data);
+
+    if (!createdGame) {
+      this.disconnectClient(client);
+      return {
+        event,
+        data: {
+          statusCode: `01`,
+          statusMessage: `unable to locate game with this pin.`,
+        },
+      };
+    }
+
+    return { event, data: { statusCode: `00`, statusMessage: `success` } };
+  }
+  private async disconnectClient(client: Socket) {
+    client.disconnect();
+  }
+}

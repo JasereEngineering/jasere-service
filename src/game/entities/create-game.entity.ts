@@ -23,13 +23,13 @@ export class CreateGame {
   @Column()
   game_session_id: string;
 
-  @Column()
+  @Column({ nullable: true })
   category_id?: string;
 
-  @Column()
+  @Column({ nullable: true })
   game_pin: string;
 
-  @Column()
+  @Column({ nullable: true })
   trivia: string;
 
   @Column({ default: false })

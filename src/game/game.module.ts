@@ -9,6 +9,7 @@ import { LoggerModule } from 'src/logger/logger.module';
 import { CryptographyModule } from 'src/cryptography/cryptography.module';
 import { GameCategory } from './entities/game-category.entity';
 import { Trivia } from './entities/trivia.entity';
+import { GameGateway } from './game.gateway';
 
 @Module({
   imports: [
@@ -18,7 +19,7 @@ import { Trivia } from './entities/trivia.entity';
     TypeOrmModule.forFeature([Game, CreateGame, GameCategory, Trivia]),
   ],
   controllers: [GameController],
-  providers: [GameService],
+  providers: [GameService, GameGateway],
   exports: [GameService],
 })
 export class GameModule {}
