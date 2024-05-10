@@ -162,7 +162,7 @@ export class GameService {
     this.helperService.assignObject(game, gameDataToBeUpdated);
     return game;
   }
-  async getAllGames():Promise<Game[]>{
-    return this.getSystemGames(); 
+  async getAllGames(): Promise<Game[]> {
+    return this.getSystemGames();
   }
 }

@@ -89,12 +89,11 @@ export class GameController {
   }
   @Get('all')
   @Roles('user')
-  async getAllGames(@Request() req:Request){
-    try{
+  async getAllGames(@Request() req: Request) {
+    try {
       return await this.gameService.getAllGames();
-    }
-    catch(e){
-      this.loggerService.logActivity(req,e.getResponse(),e.getStatus());
+    } catch (e) {
+      this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
     }
   }
