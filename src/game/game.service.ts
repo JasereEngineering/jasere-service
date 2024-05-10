@@ -71,7 +71,7 @@ export class GameService {
         .toString();
       i++;
     }
-    return gamePin;
+    return gamePin; 
   }
   async setupGame(createGameDto: CreateGameDto): Promise<CreateGame> {
     const { game_id, name } = createGameDto;
