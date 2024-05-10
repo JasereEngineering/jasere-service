@@ -17,6 +17,6 @@ export class UserController {
   @Roles('user')
   @UseGuards(AtGuard)
   async findAll(@Param('id', ParseIntPipe) id: number) {
-    return await this.userService.findOneById(id);
+    return await this.userService.findOneByUserPrimaryId(id);
   }
 }

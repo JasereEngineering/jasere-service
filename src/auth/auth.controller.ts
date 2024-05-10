@@ -2,8 +2,6 @@ import {
   Body,
   Controller,
   Get,
-  HttpCode,
-  HttpStatus,
   Post,
   UseGuards,
   Request,
@@ -18,7 +16,6 @@ import { Roles } from 'src/roles/roles.decorator';
 export class AuthController {
   constructor(private authService: AuthService) {}
 
-  @HttpCode(HttpStatus.OK)
   @Post('login')
   signIn(@Body() { username, password }: SignInDto) {
     return this.authService.signIn(username, password);
@@ -29,9 +26,9 @@ export class AuthController {
   }
 
   @Get('refresh-token')
-  @UseGuards(RtGuard)
   @Roles('system')
+  @UseGuards(RtGuard)
   refreshToken(@Request() request: Request) {
-    return this.authService.refreshToken(request['sub'] || 0);
+    return this.authService.refreshToken(request['sub'] || '');
   }
 }

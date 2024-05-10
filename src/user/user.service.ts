@@ -21,7 +21,10 @@ export class UserService {
   async findOne(username: string): Promise<User> {
     return this.findOneBy({ username });
   }
-  async findOneById(id: number): Promise<User> {
+  async findOneById(user_id: string): Promise<User> {
+    return this.findOneBy({ user_id });
+  }
+  async findOneByUserPrimaryId(id: number): Promise<User> {
     return this.findOneBy({ id });
   }
   async findOneByEmail(email: string): Promise<User> {

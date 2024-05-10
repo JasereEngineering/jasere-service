@@ -32,7 +32,6 @@ export class GameController {
   async create(@Body() createGameDto: CreateGameDto, @Request() req: Request) {
     try {
       const user_id = req['sub'];
-      console.log(user_id);
       const { game_id, name } = createGameDto;
       createGameDto['user_id'] = user_id;
       createGameDto['game_session_id'] =
@@ -41,7 +40,6 @@ export class GameController {
         );
       return await this.gameService.setupGame(createGameDto);
     } catch (e) {
-      console.log(e);
       this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
     }

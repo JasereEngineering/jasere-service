@@ -21,8 +21,8 @@ export class AuthService {
     private cryptographyService: CryptographyService,
   ) {}
 
-  private async generateTokens(id: number): Promise<Token> {
-    const user = await this.usersService.findOneById(id);
+  private async generateTokens(user_id: string): Promise<Token> {
+    const user = await this.usersService.findOneById(user_id);
     if (!user) throw new UnauthorizedException();
     const payload = { sub: user.user_id, username: user.username };
     const [access_token, refresh_token] = await Promise.all([
@@ -51,8 +51,8 @@ export class AuthService {
     });
     if (!comparePassword) throw new BadRequestException(errorResponse);
 
-    const { password, id, ...result } = user;
-    const { access_token, refresh_token } = await this.generateTokens(id);
+    const { password, user_id, ...result } = user;
+    const { access_token, refresh_token } = await this.generateTokens(user_id);
 
     return {
       result,
@@ -77,8 +77,8 @@ export class AuthService {
       message: `registered successfully. `,
     };
   }
-  async refreshToken(id: number): Promise<Token> {
-    const { access_token, refresh_token } = await this.generateTokens(id);
+  async refreshToken(user_id: string): Promise<Token> {
+    const { access_token, refresh_token } = await this.generateTokens(user_id);
     return {
       access_token,
       refresh_token,

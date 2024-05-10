@@ -13,7 +13,7 @@ export class AtGuard extends TokenGuard implements CanActivate {
     super();
   }
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const auth = this.handleAuthentication(
+    const auth = await this.handleAuthentication(
       context,
       this.reflector,
       this.jwtService,
