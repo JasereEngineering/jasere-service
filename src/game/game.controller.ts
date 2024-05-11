@@ -83,7 +83,8 @@ export class GameController {
     try {
       return await this.gameService.startGame(startGameDto);
     } catch (e) {
-      this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
+      //console.log(e);
+      //this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
     }
   }
