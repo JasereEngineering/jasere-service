@@ -4,5 +4,8 @@ export class JoinGameDto {
   @IsString()
   @IsNotEmpty()
   game_pin: string;
+  @IsString()
+  @IsNotEmpty()
+  player_name: string;
   event?: string;
 }

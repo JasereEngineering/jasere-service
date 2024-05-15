@@ -1,0 +1,21 @@
+version: '3.8'
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      - postgres
+    environment:
+      DATABASE_URL: postgres://user:jaserepassword123@postgres:5432/jasere
+      PORT: 4000
+    ports:
+      - "8080:4000"
+  postgres:
+    image: postgres:14.2
+    ports:
+      - "35000:5432"
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: jaserepassword123
+      POSTGRES_DB: jasere  

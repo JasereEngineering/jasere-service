@@ -17,18 +17,14 @@ export class TokenGuard {
     try {
       const request = context.switchToHttp().getRequest();
       const token = this.extractTokenFromHeader(request);
-
       if (!token) throw new UnauthorizedException();
-
       const payload = await jwtService.verifyAsync(token, {
         secret: secretKey,
       });
-
       const { sub } = payload;
       const roles = reflector.get<string[]>('roles', context.getHandler());
-      if (!roles) throw new UnauthorizedException();
+      if (!roles || !payload) throw new UnauthorizedException();
       request['sub'] = sub;
-
       return true;
     } catch (e) {
       throw new UnauthorizedException();

@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  InternalServerErrorException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Game } from './entities/game.entity';
@@ -71,11 +72,24 @@ export class GameService {
         .toString();
       i++;
     }
-    return gamePin; 
+    return gamePin;
+  }
+  private async isGameAlreadyCreated(
+    game_session_id: string,
+  ): Promise<boolean> {
+    const createdGame = await this.createGameRepository.findOneBy({
+      game_session_id,
+    });
+    return createdGame ? true : false;
   }
   async setupGame(createGameDto: CreateGameDto): Promise<CreateGame> {
-    const { game_id, name } = createGameDto;
+    const { game_id, name, game_session_id } = createGameDto;
     const game = await this.getSystemGameByGameId(game_id);
+    const isDuplicate = await this.isGameAlreadyCreated(game_session_id);
+    if (isDuplicate)
+      throw new BadRequestException(
+        `cannot create game with the same name for the same game. `,
+      );
     if (!game) throw new BadRequestException(`this game does not exist`);
     const isActiveGameExist = await this.isGameToCreateActive(createGameDto);
     if (isActiveGameExist)
@@ -124,56 +138,68 @@ export class GameService {
     return this.createGameRepository.save(game);
   }
   async startGame(startGameDto: StartGameDto): Promise<CreateGame> {
-    const { game_session_id } = startGameDto;
-    const game = await this.getCreatedGameBySessionId(game_session_id);
-    if (!game)
-      throw new BadRequestException(`this game session id is invalid. `);
-
-    const { category_id } = game;
-    const trivia = await this.triviaRepository.find({
-      where: {
-        category_id,
-        isActive: true,
-      },
-    });
-    const triviaLength = trivia.length || 0;
-    if (!triviaLength)
-      throw new BadRequestException(
-        `we were not able to pull trivia questions. `,
-      );
-
-    const limit = this.limit;
-    let tempTrivia = [];
-    const set = new Set();
-
-    while (tempTrivia.length < limit) {
-      const rand =
-        this.helperService.generateRandomNumberFromArrayLength(triviaLength);
-      if (!set.has(rand)) {
-        const questionTrivia = trivia[rand];
-        const { question, answer, hint } = questionTrivia;
-        const triviaPayload = {
-          question,
-          answer,
-          hint,
-        };
-
-        tempTrivia = [...tempTrivia, triviaPayload];
-        set.add(rand);
+    try {
+      const { game_session_id } = startGameDto;
+      const game = await this.getCreatedGameBySessionId(game_session_id);
+      if (!game) {
+        throw new BadRequestException(`this game session id is invalid. `);
       }
+
+      const { id, category_id, game_pin, game_id } = game;
+      const trivia = await this.triviaRepository.find({
+        where: {
+          category_id,
+          isActive: true,
+        },
+      });
+      const triviaLength = trivia.length || 0;
+      if (!triviaLength)
+        throw new BadRequestException(
+          `we were not able to pull trivia questions. `,
+        );
+
+      const limit = this.limit;
+      let tempTrivia = [];
+      const set = new Set();
+
+      while (tempTrivia.length < limit) {
+        const rand =
+          this.helperService.generateRandomNumberFromArrayLength(triviaLength);
+        if (!set.has(rand)) {
+          const questionTrivia = trivia[rand];
+          const { question, answer, hint } = questionTrivia;
+          const triviaPayload = {
+            question,
+            answer,
+            hint,
+          };
+
+          tempTrivia = [...tempTrivia, triviaPayload];
+          set.add(rand);
+        }
+      }
+      const stringifiedTrivia = JSON.stringify(tempTrivia);
+      const gameDataToBeUpdated = {
+        game_pin: !game_pin ? this.generateGamePin() : game_pin,
+        trivia: stringifiedTrivia,
+        isActive: true,
+      };
+
+      // we would need to update the game data for it to be updated.
+
+      this.helperService.assignObject(game, gameDataToBeUpdated);
+      const updateCreatedGame = await this.createGameRepository.update(
+        { id, game_session_id, game_id },
+        game,
+      );
+      if (!updateCreatedGame)
+        throw new InternalServerErrorException(
+          `oops! hit a snag while starting game. `,
+        );
+      return game;
+    } catch (e) {
+      throw e;
     }
-    const stringifiedTrivia = JSON.stringify(tempTrivia);
-    const game_pin = this.generateGamePin();
-    const gameDataToBeUpdated = {
-      game_pin,
-      trivia: stringifiedTrivia,
-      isActive: true,
-    };
-
-    // we would need to update the game data for it to be updated.
-
-    this.helperService.assignObject(game, gameDataToBeUpdated);
-    return game;
   }
   async getAllGames(): Promise<Game[]> {
     return this.getSystemGames();
@@ -181,9 +207,6 @@ export class GameService {
   async findGameByPin(joinGameDto: JoinGameDto): Promise<CreateGame> {
     const { game_pin } = joinGameDto;
     const createdGame = await this.getCreatedGameByGamePin(game_pin);
-    if (!createdGame)
-      throw new BadRequestException(`unable to find game with this game pin`);
-
     return createdGame;
   }
 }

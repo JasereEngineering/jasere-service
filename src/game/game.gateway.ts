@@ -16,7 +16,7 @@ export class GameGateway {
   constructor(private readonly gameService: GameService) {}
 
   @WebSocketServer() server: Server;
-  @SubscribeMessage('message')
+  @SubscribeMessage('join')
   async joinGame(
     @ConnectedSocket() client: Socket,
     @MessageBody() data: JoinGameDto,
@@ -38,7 +38,6 @@ export class GameGateway {
       };
     }
     const createdGame = await this.gameService.findGameByPin(data);
-
     if (!createdGame) {
       this.disconnectClient(client);
       return {
@@ -49,8 +48,14 @@ export class GameGateway {
         },
       };
     }
-
     return { event, data: { statusCode: `00`, statusMessage: `success` } };
+  }
+  @SubscribeMessage('poll')
+  async pollResults(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() pollDataDto: any,
+  ): Promise<WsResponse<unknown>> {
+    return { event: ``, data: `` };
   }
   private async disconnectClient(client: Socket) {
     client.disconnect();
