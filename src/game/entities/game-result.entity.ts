@@ -22,7 +22,7 @@ export class GameResult {
 
   @Column()
   is_correct: boolean;
-  
+
   @CreateDateColumn({ type: 'timestamp' })
   createdAt: Date;
 

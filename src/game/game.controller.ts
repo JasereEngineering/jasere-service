@@ -44,15 +44,14 @@ export class GameController {
       throw e;
     }
   }
-  @Get('categories/:game_session_id')
+  @Get('categories/:game_id')
   @Roles('user')
-  @UseGuards(AtGuard)
   async getGameCategoryBySessionId(
-    @Param('game_session_id') game_session_id: string,
+    @Param('game_id') game_id: string,
     @Request() req: Request,
   ): Promise<GameCategory[]> {
     try {
-      return await this.gameService.getGameCategoriesBySession(game_session_id);
+      return await this.gameService.getGameCategoriesBySession(game_id);
     } catch (e) {
       this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
@@ -100,9 +99,12 @@ export class GameController {
   }
   @Get('result/:game_session_id')
   @Roles('user')
-  async getResults(@Request() req: Request,@Param('game_session_id') game_session_id: string,) {
+  async getResults(
+    @Request() req: Request,
+    @Param('game_session_id') game_session_id: string,
+  ) {
     try {
-      return await this.gameService.getResults( game_session_id );
+      return await this.gameService.getResults(game_session_id);
     } catch (e) {
       this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;

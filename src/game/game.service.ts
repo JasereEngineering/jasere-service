@@ -29,7 +29,8 @@ export class GameService {
     @InjectRepository(GameCategory)
     private gameCategoryRepository: Repository<GameCategory>,
     @InjectRepository(Trivia) private triviaRepository: Repository<Trivia>,
-    @InjectRepository( GameResult )private gameResultRepository: Repository<GameResult>,
+    @InjectRepository(GameResult)
+    private gameResultRepository: Repository<GameResult>,
     private readonly helperService: HelperService,
   ) {}
   private async getSystemGames(): Promise<Game[]> {
@@ -105,17 +106,15 @@ export class GameService {
 
     return createGame;
   }
-  async getGameCategoriesBySession(
-    game_session_id: string,
-  ): Promise<GameCategory[]> {
-    const { game_id } = await this.createGameRepository.findOneBy({
-      game_session_id,
-    });
+  async getGameCategoriesBySession(game_id: string): Promise<GameCategory[]> {
+    // const { game_id } = await this.createGameRepository.findOneBy({
+    //   game_session_id,
+    // });
     if (!game_id)
       throw new BadRequestException(`this game could not be found. `);
     const categories = await this.gameCategoryRepository.find({
       where: {
-        game_id,
+        game_id: Number.parseInt(game_id),
       },
     });
     if (!categories)
@@ -213,44 +212,48 @@ export class GameService {
     const createdGame = await this.getCreatedGameByGamePin(game_pin);
     return createdGame;
   }
-  async pollResult( pollResultDto:PollResultDto){
-    const {game_session_id} = pollResultDto;
-    const isValidGameSessionId = await this.getCreatedGameBySessionId( game_session_id );
-    if( !isValidGameSessionId ) return false;
+  async pollResult(pollResultDto: PollResultDto) {
+    const { game_session_id } = pollResultDto;
+    const isValidGameSessionId = await this.getCreatedGameBySessionId(
+      game_session_id,
+    );
+    if (!isValidGameSessionId) return false;
 
-    const {game_id} = isValidGameSessionId;
-    const saveResult = await this.gameResultRepository.save({ ...pollResultDto,game_id } );
-    return saveResult ? true: false;
+    const { game_id } = isValidGameSessionId;
+    const saveResult = await this.gameResultRepository.save({
+      ...pollResultDto,
+      game_id,
+    });
+    return saveResult ? true : false;
   }
-  async getResults(game_session_id:string){
+  async getResults(game_session_id: string) {
     const POINT = 5;
-    const results = await this.gameResultRepository.findBy( {game_session_id} );
-    if( !results ) return [];
+    const results = await this.gameResultRepository.findBy({ game_session_id });
+    if (!results) return [];
 
     let players = [];
     const resultMap = new Map();
-    results.forEach( (result)=>{
-      const { player_name,is_correct } = result;
-      if( resultMap.has( player_name ) ){
+    results.forEach((result) => {
+      const { player_name, is_correct } = result;
+      if (resultMap.has(player_name)) {
         const value = resultMap[player_name];
-        resultMap[player_name] = is_correct ? value+POINT:value;
-      }
-      else resultMap[player_name] = is_correct ? POINT:0;
+        resultMap[player_name] = is_correct ? value + POINT : value;
+      } else resultMap[player_name] = is_correct ? POINT : 0;
     });
 
-    for( const key in resultMap ){
-      
-      players = [ ...players, {
-        player_name:key,
-        point: resultMap[key]
-      } ];
-      
+    for (const key in resultMap) {
+      players = [
+        ...players,
+        {
+          player_name: key,
+          point: resultMap[key],
+        },
+      ];
     }
 
     return {
       game_session_id,
-      results:players
-    }
-
+      results: players,
+    };
   }
 }

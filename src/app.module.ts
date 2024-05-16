@@ -11,7 +11,7 @@ import { ConfigModule } from '@nestjs/config';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({isGlobal:true}),
+    ConfigModule.forRoot({ isGlobal: true }),
     UserModule,
     AuthModule,
     TypeOrmModule.forRoot({
@@ -30,7 +30,7 @@ import { ConfigModule } from '@nestjs/config';
       retryDelay: 3000,
       autoLoadEntities: true,
       synchronize: true,
-      retryAttempts:3
+      retryAttempts: 3,
     }),
     GameModule,
     HelperModule,

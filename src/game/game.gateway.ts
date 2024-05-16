@@ -54,10 +54,16 @@ export class GameGateway {
   async pollResults(
     @MessageBody() pollResultDto: any,
   ): Promise<WsResponse<unknown>> {
-
-    const pollResult = await this.gameService.pollResult( pollResultDto );
-    if( !pollResult) return {event:`poll`, data:{ statusCode:'01', statusMessage:`error in polling result.. ` }};
-    return { event: `poll`, data: { statusCode:'00', statusMessage:`success in polling result.. ` } };
+    const pollResult = await this.gameService.pollResult(pollResultDto);
+    if (!pollResult)
+      return {
+        event: `poll`,
+        data: { statusCode: '01', statusMessage: `error in polling result.. ` },
+      };
+    return {
+      event: `poll`,
+      data: { statusCode: '00', statusMessage: `success in polling result.. ` },
+    };
   }
   private async disconnectClient(client: Socket) {
     client.disconnect();

@@ -11,5 +11,5 @@ export const jwtConstants = {
   dbUsername: `${process.env.DB_USERNAME}`,
   dbPassword: `${process.env.DB_PASSWORD}`,
   dbName: `${process.env.DB_NAME}`,
-  dbUrl: `${process.env.DATBASE_URL}` 
+  dbUrl: `${process.env.DATBASE_URL}`,
 };

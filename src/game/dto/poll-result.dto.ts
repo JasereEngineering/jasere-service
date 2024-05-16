@@ -11,5 +11,4 @@ export class PollResultDto {
   transtion: number;
   trivia_id?: string;
   answer: string;
-
 }
