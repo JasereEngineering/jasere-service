@@ -10,13 +10,14 @@ import { CryptographyModule } from 'src/cryptography/cryptography.module';
 import { GameCategory } from './entities/game-category.entity';
 import { Trivia } from './entities/trivia.entity';
 import { GameGateway } from './game.gateway';
+import { GameResult } from './entities/game-result.entity';
 
 @Module({
   imports: [
     HelperModule,
     LoggerModule,
     CryptographyModule,
-    TypeOrmModule.forFeature([Game, CreateGame, GameCategory, Trivia]),
+    TypeOrmModule.forFeature([Game, CreateGame, GameCategory, Trivia,GameResult]),
   ],
   controllers: [GameController],
   providers: [GameService, GameGateway],

@@ -98,4 +98,14 @@ export class GameController {
       throw e;
     }
   }
+  @Get('result/:game_session_id')
+  @Roles('user')
+  async getResults(@Request() req: Request,@Param('game_session_id') game_session_id: string,) {
+    try {
+      return await this.gameService.getResults( game_session_id );
+    } catch (e) {
+      this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
+      throw e;
+    }
+  }
 }

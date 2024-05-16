@@ -15,6 +15,8 @@ import { HelperService } from 'src/helper/helper.service';
 import { StartGameDto } from './dto/start-game.dto';
 import { Trivia } from './entities/trivia.entity';
 import { JoinGameDto } from './dto/join-game.dto';
+import { PollResultDto } from './dto/poll-result.dto';
+import { GameResult } from './entities/game-result.entity';
 
 @Injectable()
 export class GameService {
@@ -27,6 +29,7 @@ export class GameService {
     @InjectRepository(GameCategory)
     private gameCategoryRepository: Repository<GameCategory>,
     @InjectRepository(Trivia) private triviaRepository: Repository<Trivia>,
+    @InjectRepository( GameResult )private gameResultRepository: Repository<GameResult>,
     private readonly helperService: HelperService,
   ) {}
   private async getSystemGames(): Promise<Game[]> {
@@ -36,7 +39,7 @@ export class GameService {
     return this.gameRepository.findOneBy({ id });
   }
   private async getCreatedGameBySessionId(game_session_id: string) {
-    return this.createGameRepository.findOneBy({ game_session_id });
+    return await this.createGameRepository.findOneBy({ game_session_id });
   }
   private async getCreatedGameByGamePin(game_pin: string) {
     return this.createGameRepository.findOne({
@@ -46,6 +49,7 @@ export class GameService {
       },
     });
   }
+
   private async isGameToCreateActive(
     createGameDto: CreateGameDto,
   ): Promise<boolean> {
@@ -208,5 +212,45 @@ export class GameService {
     const { game_pin } = joinGameDto;
     const createdGame = await this.getCreatedGameByGamePin(game_pin);
     return createdGame;
+  }
+  async pollResult( pollResultDto:PollResultDto){
+    const {game_session_id} = pollResultDto;
+    const isValidGameSessionId = await this.getCreatedGameBySessionId( game_session_id );
+    if( !isValidGameSessionId ) return false;
+
+    const {game_id} = isValidGameSessionId;
+    const saveResult = await this.gameResultRepository.save({ ...pollResultDto,game_id } );
+    return saveResult ? true: false;
+  }
+  async getResults(game_session_id:string){
+    const POINT = 5;
+    const results = await this.gameResultRepository.findBy( {game_session_id} );
+    if( !results ) return [];
+
+    let players = [];
+    const resultMap = new Map();
+    results.forEach( (result)=>{
+      const { player_name,is_correct } = result;
+      if( resultMap.has( player_name ) ){
+        const value = resultMap[player_name];
+        resultMap[player_name] = is_correct ? value+POINT:value;
+      }
+      else resultMap[player_name] = is_correct ? POINT:0;
+    });
+
+    for( const key in resultMap ){
+      
+      players = [ ...players, {
+        player_name:key,
+        point: resultMap[key]
+      } ];
+      
+    }
+
+    return {
+      game_session_id,
+      results:players
+    }
+
   }
 }
