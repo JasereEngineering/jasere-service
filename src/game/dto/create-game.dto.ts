@@ -9,4 +9,5 @@ export class CreateGameDto {
   user_id?: string;
   game_session_id?: string;
   game_pin?: string;
+  category_id?: string;
 }
