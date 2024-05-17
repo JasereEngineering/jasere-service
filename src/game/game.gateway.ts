@@ -11,7 +11,7 @@ import { Server, Socket } from 'socket.io';
 import { GameService } from './game.service';
 import { JoinGame } from 'src/types/join-game.type';
 
-@WebSocketGateway({ namespace: 'game' })
+@WebSocketGateway({ namespace: 'game',cors:true })
 export class GameGateway {
   constructor(private readonly gameService: GameService) {}
 
