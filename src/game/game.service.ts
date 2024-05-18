@@ -54,7 +54,7 @@ export class GameService {
   private async isGameToCreateActive(
     createGameDto: CreateGameDto,
   ): Promise<boolean> {
-    const { game_id, user_id,name } = createGameDto;
+    const { game_id, user_id, name } = createGameDto;
     const isActiveGameExist = await this.createGameRepository.find({
       select: {
         game_id: true,
@@ -67,7 +67,7 @@ export class GameService {
       },
     });
 
-    return (isActiveGameExist.length > 0);
+    return isActiveGameExist.length > 0;
   }
   private generateGamePin() {
     let i = 0;
