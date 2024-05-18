@@ -46,7 +46,7 @@ export class GameGateway {
       });
     }
 
-    const { category_id, game_id, name } = createdGame;
+    const { category_id, game_id, name, game_session_id } = createdGame;
     const trivias = await this.gameService.getTrivia(category_id);
     const game = await this.gameService.getGameByGameId(game_id);
 
@@ -68,10 +68,10 @@ export class GameGateway {
       statusCode: `00`,
       statusMessage: `success`,
       game_name: name,
+      game_session_id,
       trivia: stringifiedTrivia,
       game: game.name || '',
     });
-    //return { event:'join', data: { statusCode: `00`, statusMessage: `success` } };
   }
   @SubscribeMessage('poll')
   async pollResults(
