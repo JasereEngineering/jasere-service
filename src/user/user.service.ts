@@ -29,5 +29,5 @@ export class UserService {
   }
   async findOneByEmail(email: string): Promise<User> {
     return this.findOneBy({ email });
-  }
+  } 
 }

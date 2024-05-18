@@ -64,7 +64,8 @@ export class AuthService {
     try {
       const { email, username } = createUserDto;
       const findByEmail = await this.usersService.findOneByEmail(email);
-      if (findByEmail) throw new ConflictException(`this user alreay exists. `);
+      const findByUsername = await this.usersService.findOne(username);
+      if (findByEmail || findByUsername) throw new ConflictException(`this user alreay exists. `);
       const user_id = await this.cryptographyService.hashUsingShaMethod(
         `${username}-${email}`,
       );
