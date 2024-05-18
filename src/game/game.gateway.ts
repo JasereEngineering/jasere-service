@@ -48,7 +48,7 @@ export class GameGateway {
         },
       };
     }
-    return { event, data: { statusCode: `00`, statusMessage: `success` } };
+    return { event:'join', data: { statusCode: `00`, statusMessage: `success` } };
   }
   @SubscribeMessage('poll')
   async pollResults(
