@@ -21,7 +21,7 @@ export class GameGateway {
     @ConnectedSocket() client: Socket,
     @MessageBody() data: JoinGameDto,
   ): Promise<WsResponse<JoinGame>> {
-    const { clientId } = client.handshake.query;
+    // const { clientId } = client.handshake.query;
     const { game_pin, event } = data;
     if (!game_pin) {
       this.disconnectClient(client);
@@ -30,13 +30,13 @@ export class GameGateway {
         data: { statusCode: `01`, statusMessage: `game pin cannot be empty` },
       };
     }
-    if (!clientId) {
-      this.disconnectClient(client);
-      return {
-        event,
-        data: { statusCode: `01`, statusMessage: `client id cannot be empty` },
-      };
-    }
+    // if (!clientId) {
+    //   this.disconnectClient(client);
+    //   return {
+    //     event,
+    //     data: { statusCode: `01`, statusMessage: `client id cannot be empty` },
+    //   };
+    // }
     const createdGame = await this.gameService.findGameByPin(data);
     if (!createdGame) {
       this.disconnectClient(client);
