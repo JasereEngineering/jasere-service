@@ -48,7 +48,8 @@ export class GameGateway {
         },
       };
     }
-    return { event:'join', data: { statusCode: `00`, statusMessage: `success` } };
+    client.emit('join', { text: 'Hello, client!', receivedData: data });
+    //return { event:'join', data: { statusCode: `00`, statusMessage: `success` } };
   }
   @SubscribeMessage('poll')
   async pollResults(
