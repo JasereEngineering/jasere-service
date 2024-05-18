@@ -20,15 +20,15 @@ export class GameGateway {
   async joinGame(
     @ConnectedSocket() client: Socket,
     @MessageBody() data: JoinGameDto,
-  ): Promise<WsResponse<JoinGame>> {
+  ): Promise<any> {
     // const { clientId } = client.handshake.query;
     const { game_pin, event } = data;
     if (!game_pin) {
       this.disconnectClient(client);
-      return {
-        event,
-        data: { statusCode: `01`, statusMessage: `game pin cannot be empty` },
-      };
+      client.emit('join', {
+        statusCode: `01`,
+        statusMessage: `game pin cannot be empty`,
+      });
     }
     // if (!clientId) {
     //   this.disconnectClient(client);
@@ -40,31 +40,56 @@ export class GameGateway {
     const createdGame = await this.gameService.findGameByPin(data);
     if (!createdGame) {
       this.disconnectClient(client);
-      return {
-        event,
-        data: {
-          statusCode: `01`,
-          statusMessage: `unable to locate game with this pin.`,
-        },
-      };
+      client.emit('join', {
+        statusCode: `01`,
+        statusMessage: `unable to locate game with this pin.`,
+      });
     }
-    client.emit('join', { text: 'Hello, client!', receivedData: data });
+
+    const { category_id, game_id, name } = createdGame;
+    const trivias = await this.gameService.getTrivia(category_id);
+    const game = await this.gameService.getGameByGameId(game_id);
+
+    let tempTrivia = [];
+
+    for (const trivia of trivias) {
+      const { question, answer, hint } = trivia;
+      const triviaPayload = {
+        question,
+        answer,
+        hint,
+      };
+      tempTrivia = [...tempTrivia, triviaPayload];
+    }
+
+    const stringifiedTrivia = JSON.stringify(tempTrivia);
+
+    client.emit('join', {
+      statusCode: `00`,
+      statusMessage: `success`,
+      game_name: name,
+      trivia: stringifiedTrivia,
+      game: game.name || '',
+    });
     //return { event:'join', data: { statusCode: `00`, statusMessage: `success` } };
   }
   @SubscribeMessage('poll')
   async pollResults(
+    @ConnectedSocket() client: Socket,
     @MessageBody() pollResultDto: any,
-  ): Promise<WsResponse<unknown>> {
+  ): Promise<any> {
     const pollResult = await this.gameService.pollResult(pollResultDto);
-    if (!pollResult)
-      return {
-        event: `poll`,
-        data: { statusCode: '01', statusMessage: `error in polling result.. ` },
-      };
-    return {
-      event: `poll`,
-      data: { statusCode: '00', statusMessage: `success in polling result.. ` },
-    };
+    if (!pollResult) {
+      client.emit('poll', {
+        statusCode: `01`,
+        statusMessage: `error in polling result....`,
+      });
+    }
+
+    client.emit('poll', {
+      statusCode: `00`,
+      statusMessage: `success in polling result.. `,
+    });
   }
   private async disconnectClient(client: Socket) {
     client.disconnect();

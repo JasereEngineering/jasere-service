@@ -257,4 +257,18 @@ export class GameService {
       results: players,
     };
   }
+  async getTrivia(category_id) {
+    const trivia = await this.triviaRepository.find({
+      where: {
+        category_id,
+        isActive: true,
+      },
+    });
+    return trivia;
+  }
+
+  async getGameByGameId(game_id) {
+    const game = await this.gameRepository.findOneBy({ id: game_id });
+    return game;
+  }
 }
