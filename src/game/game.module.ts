@@ -11,9 +11,14 @@ import { GameCategory } from './entities/game-category.entity';
 import { Trivia } from './entities/trivia.entity';
 import { GameGateway } from './game.gateway';
 import { GameResult } from './entities/game-result.entity';
+import { ScrambledWords } from './scrambled/scrambledwords';
+import { GameSetup } from './game-setup/gamesetup';
+import { ConfigService } from 'src/config/config.service';
 
 @Module({
   imports: [
+    GameSetup,
+    ScrambledWords,
     HelperModule,
     LoggerModule,
     CryptographyModule,
@@ -26,7 +31,13 @@ import { GameResult } from './entities/game-result.entity';
     ]),
   ],
   controllers: [GameController],
-  providers: [GameService, GameGateway],
+  providers: [
+    GameService,
+    GameGateway,
+    GameSetup,
+    ScrambledWords,
+    ConfigService,
+  ],
   exports: [GameService],
 })
 export class GameModule {}

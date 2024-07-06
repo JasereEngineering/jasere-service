@@ -17,6 +17,8 @@ import { CryptographyService } from 'src/cryptography/cryptography.service';
 import { ChooseGameCategoryDto } from './dto/choose-game-category.dto';
 import { GameCategory } from './entities/game-category.entity';
 import { StartGameDto } from './dto/start-game.dto';
+// import { ScrambledWords } from './scrambled/scrambledwords';
+// import { IGameSetup } from './game-setup/gamesetup';
 
 @Controller('game')
 export class GameController {
@@ -77,7 +79,7 @@ export class GameController {
   }
   @Post('start')
   @Roles('user')
-  @UseGuards(AtGuard)
+  //@UseGuards(AtGuard)
   async startGame(@Body() startGameDto: StartGameDto, @Request() req: Request) {
     try {
       return await this.gameService.startGame(startGameDto);

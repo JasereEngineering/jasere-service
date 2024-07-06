@@ -17,12 +17,18 @@ import { Trivia } from './entities/trivia.entity';
 import { JoinGameDto } from './dto/join-game.dto';
 import { PollResultDto } from './dto/poll-result.dto';
 import { GameResult } from './entities/game-result.entity';
+import { GameSetup } from './game-setup/gamesetup';
+import { ScrambledWords } from './scrambled/scrambledwords';
 
 @Injectable()
 export class GameService {
   private pinCount = 6;
   private limit = 3;
+  private gameId;
+
   constructor(
+    private gamesetup: GameSetup,
+    private scrambled: ScrambledWords,
     @InjectRepository(Game) private gameRepository: Repository<Game>,
     @InjectRepository(CreateGame)
     private createGameRepository: Repository<CreateGame>,
@@ -33,9 +39,6 @@ export class GameService {
     private gameResultRepository: Repository<GameResult>,
     private readonly helperService: HelperService,
   ) {}
-  private async getSystemGames(): Promise<Game[]> {
-    return this.gameRepository.find();
-  }
   private async getSystemGameByGameId(id: number): Promise<Game> {
     return this.gameRepository.findOneBy({ id });
   }
@@ -141,72 +144,13 @@ export class GameService {
 
     return this.createGameRepository.save(game);
   }
-  async startGame(startGameDto: StartGameDto): Promise<CreateGame> {
-    try {
-      const { game_session_id } = startGameDto;
-      const game = await this.getCreatedGameBySessionId(game_session_id);
-      if (!game) {
-        throw new BadRequestException(`this game session id is invalid. `);
-      }
-
-      const { id, category_id, game_pin, game_id } = game;
-      const trivia = await this.triviaRepository.find({
-        where: {
-          category_id,
-          isActive: true,
-        },
-      });
-      const triviaLength = trivia.length || 0;
-      if (!triviaLength)
-        throw new BadRequestException(
-          `we were not able to pull trivia questions. `,
-        );
-
-      const limit = this.limit;
-      let tempTrivia = [];
-      const set = new Set();
-
-      while (tempTrivia.length < limit) {
-        const rand =
-          this.helperService.generateRandomNumberFromArrayLength(triviaLength);
-        if (!set.has(rand)) {
-          const questionTrivia = trivia[rand];
-          const { question, answer, hint } = questionTrivia;
-          const triviaPayload = {
-            question,
-            answer,
-            hint,
-          };
-
-          tempTrivia = [...tempTrivia, triviaPayload];
-          set.add(rand);
-        }
-      }
-      const stringifiedTrivia = JSON.stringify(tempTrivia);
-      const gameDataToBeUpdated = {
-        game_pin: !game_pin ? this.generateGamePin() : game_pin,
-        trivia: stringifiedTrivia,
-        isActive: true,
-      };
-
-      // we would need to update the game data for it to be updated.
-
-      this.helperService.assignObject(game, gameDataToBeUpdated);
-      const updateCreatedGame = await this.createGameRepository.update(
-        { id, game_session_id, game_id },
-        game,
-      );
-      if (!updateCreatedGame)
-        throw new InternalServerErrorException(
-          `oops! hit a snag while starting game. `,
-        );
-      return game;
-    } catch (e) {
-      throw e;
-    }
+  //async startGame(startGameDto: StartGameDto): Promise<CreateGame> {
+  async startGame(startGameDto: StartGameDto) {
+    // based on the dto value, we will determine what object to pass to initiate the game
+    this.gamesetup.startGame(this.scrambled);
   }
   async getAllGames(): Promise<Game[]> {
-    return this.getSystemGames();
+    return this.gameRepository.find();
   }
   async findGameByPin(joinGameDto: JoinGameDto): Promise<CreateGame> {
     const { game_pin } = joinGameDto;
@@ -266,7 +210,6 @@ export class GameService {
     });
     return trivia;
   }
-
   async getGameByGameId(game_id) {
     const game = await this.gameRepository.findOneBy({ id: game_id });
     return game;

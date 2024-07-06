@@ -11,13 +11,17 @@ import { SignInDto } from './dto/sign-in.dto';
 import { CreateUserDto } from 'src/user/dto/create-user.dto';
 import { RtGuard } from './guards/rt.guard';
 import { Roles } from 'src/roles/roles.decorator';
+import { ConfigService } from 'src/config/config.service';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private authService: AuthService) {}
+  constructor(
+    private authService: AuthService,
+    private readonly configService: ConfigService,
+  ) {}
 
   @Post('login')
-  signIn(@Body() { username, password }: SignInDto) {
+  login(@Body() { username, password }: SignInDto) {
     return this.authService.signIn(username, password);
   }
   @Post('register')
