@@ -17,6 +17,7 @@ import { CryptographyService } from 'src/cryptography/cryptography.service';
 import { ChooseGameCategoryDto } from './dto/choose-game-category.dto';
 import { GameCategory } from './entities/game-category.entity';
 import { StartGameDto } from './dto/start-game.dto';
+import { GameManager } from './game-manager/gamemanager';
 // import { ScrambledWords } from './scrambled/scrambledwords';
 // import { IGameSetup } from './game-setup/gamesetup';
 
@@ -33,14 +34,16 @@ export class GameController {
   @UseGuards(AtGuard)
   async create(@Body() createGameDto: CreateGameDto, @Request() req: Request) {
     try {
-      const user_id = req['sub'];
-      const { game_id, name } = createGameDto;
-      createGameDto['user_id'] = user_id;
-      createGameDto['game_session_id'] =
-        await this.cryptographyService.hashUsingShaMethod(
-          `${game_id}-${name}-${user_id}`,
-        );
-      return await this.gameService.setupGame(createGameDto);
+      // const user_id = req['sub'];
+      // const { game_id, name } = createGameDto;
+      // createGameDto['user_id'] = user_id;
+      // createGameDto['game_session_id'] =
+      //   await this.cryptographyService.hashUsingShaMethod(
+      //     `${game_id}-${name}-${user_id}`,
+      //   );
+      // return await this.gameService.setupGame(createGameDto);
+
+      this.gameService.createGame(createGameDto);
     } catch (e) {
       this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
@@ -49,9 +52,9 @@ export class GameController {
   @Get('categories/:game_id')
   @Roles('user')
   async getGameCategoryBySessionId(
-    @Param('game_id') game_id: string,
+    @Param('game_id') game_id: number,
     @Request() req: Request,
-  ): Promise<GameCategory[]> {
+  ): Promise<GameCategory[] | void> {
     try {
       return await this.gameService.getGameCategoriesBySession(game_id);
     } catch (e) {

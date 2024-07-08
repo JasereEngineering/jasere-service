@@ -1,90 +1,97 @@
 import { Repository } from 'typeorm';
-import { GameService } from '../game.service';
-//import { Game } from "../entities/game.entity";
-import { InjectRepository } from '@nestjs/typeorm';
 import { Game } from '../game';
-import { IGameSetup } from '../interfaces/igamesetup';
+import { IGameSetup } from '../interface/igamesetup.interface';
+import { CreateGameDto } from '../dto/create-game.dto';
+import { CreateGame } from '../entities/create-game.entity';
+import { BadRequestException, ConflictException } from '@nestjs/common';
+import { HelperService } from 'src/helper/helper.service';
+import { ICategoryBasedGameSetup } from '../interface/icategorybasedgamesetup.interface';
+import { GameCategory } from '../entities/game-category.entity';
+import { Trivia } from '../entities/trivia.entity';
+import { IScrambledGame } from '../interface/iscrambledgame.interface';
+import { ChooseGameCategoryDto } from '../dto/choose-game-category.dto';
 
-export class ScrambledWords extends Game implements IGameSetup {
-  // @InjectRepository(Game) private gameRepository: Repository<Game>,
-  // @InjectRepository(CreateGame)
-  // private createGameRepository: Repository<CreateGame>,
-  // @InjectRepository(GameCategory)
-  // private gameCategoryRepository: Repository<GameCategory>,
-  // @InjectRepository(Trivia) private triviaRepository: Repository<Trivia>,
-  // @InjectRepository(GameResult)
-  // private gameResultRepository: Repository<GameResult>,
-  // private readonly helperService: HelperService,
-
-  constructor() {
-    super();
+export class ScrambledWords
+  extends Game
+  implements IGameSetup, ICategoryBasedGameSetup, IScrambledGame
+{
+  constructor(helperService: HelperService) {
+    super(helperService);
   }
-  public startGame() {
-    console.log('playing scrambled words');
+  public async createGame(
+    createGameDto: CreateGameDto,
+    createGameRepository: Repository<CreateGame>,
+  ): Promise<CreateGame> {
+    const isGameCreated = await this.isGameAlreadyCreated(
+      createGameDto,
+      createGameRepository,
+    );
+    const isActiveGameExist = await this.isGameToCreateActive(
+      createGameDto,
+      createGameRepository,
+    );
+    if (isGameCreated)
+      throw new BadRequestException(
+        `cannot create game with the same name for the same game. `,
+      );
+    if (isActiveGameExist)
+      throw new ConflictException(`this game session already exists. `);
 
-    // try {
-    //     const { game_session_id } = startGameDto;
-    //     const game = await this.getCreatedGameBySessionId(game_session_id);
-    //     if (!game) {
-    //       throw new BadRequestException(`this game session id is invalid. `);
-    //     }
+    const createGame = await createGameRepository.save(createGameDto);
+    if (!createGame)
+      throw new BadRequestException(`error in setting up ${name}`);
 
-    //     const { id, category_id, game_pin, game_id } = game;
-    //     const trivia = await this.triviaRepository.find({
-    //       where: {
-    //         category_id,
-    //         isActive: true,
-    //       },
-    //     });
-    //     const triviaLength = trivia.length || 0;
-    //     if (!triviaLength)
-    //       throw new BadRequestException(
-    //         `we were not able to pull trivia questions. `,
-    //       );
-
-    //     const limit = this.limit;
-    //     let tempTrivia = [];
-    //     const set = new Set();
-
-    //     while (tempTrivia.length < limit) {
-    //       const rand =
-    //         this.helperService.generateRandomNumberFromArrayLength(triviaLength);
-    //       if (!set.has(rand)) {
-    //         const questionTrivia = trivia[rand];
-    //         const { question, answer, hint } = questionTrivia;
-    //         const triviaPayload = {
-    //           question,
-    //           answer,
-    //           hint,
-    //         };
-
-    //         tempTrivia = [...tempTrivia, triviaPayload];
-    //         set.add(rand);
-    //       }
-    //     }
-    //     const stringifiedTrivia = JSON.stringify(tempTrivia);
-    //     const gameDataToBeUpdated = {
-    //       game_pin: !game_pin ? this.generateGamePin() : game_pin,
-    //       trivia: stringifiedTrivia,
-    //       isActive: true,
-    //     };
-
-    //     // we would need to update the game data for it to be updated.
-
-    //     this.helperService.assignObject(game, gameDataToBeUpdated);
-    //     const updateCreatedGame = await this.createGameRepository.update(
-    //       { id, game_session_id, game_id },
-    //       game,
-    //     );
-    //     if (!updateCreatedGame)
-    //       throw new InternalServerErrorException(
-    //         `oops! hit a snag while starting game. `,
-    //       );
-    //     return game;
-    //   } catch (e) {
-    //     throw e;
-    //   }
+    return createGame;
   }
-  public setupGame() {}
-  public deactivateGame() {}
+  public async loadCategories(
+    game_id: number,
+    gameCategoryRepository: Repository<GameCategory>,
+  ): Promise<GameCategory[]> {
+    console.log('load scambled word categories. ');
+    if (!game_id)
+      throw new BadRequestException(`this game could not be found. `);
+    const categories = await gameCategoryRepository.find({
+      where: {
+        game_id,
+      },
+    });
+    if (!categories)
+      throw new BadRequestException(`not able to return list of categories. `);
+    return categories;
+  }
+  public getTrivia = async (
+    category_id,
+    triviaRepository: Repository<Trivia>,
+  ): Promise<Trivia[]> => {
+    const trivia = await triviaRepository.find({
+      where: {
+        category_id,
+        isActive: true,
+      },
+    });
+    return trivia;
+  };
+  public chooseCategory = async (
+    game_session_id: string,
+    chooseGameCategoryDto: ChooseGameCategoryDto,
+    gameCategoryRepository: Repository<GameCategory>,
+    createGameRepository: Repository<CreateGame>,
+  ): Promise<CreateGame> => {
+    const { category_id } = chooseGameCategoryDto;
+    const category = await gameCategoryRepository.findOneBy({
+      category_id,
+    });
+    if (!category)
+      throw new BadRequestException(
+        `wrong data. we couldn't find this category. `,
+      );
+
+    const game = await this.getCreatedGameBySessionId(
+      game_session_id,
+      createGameRepository,
+    );
+    if (!game) throw new BadRequestException(`this game does not exist. `);
+    this.helperService.assignObject(game, chooseGameCategoryDto);
+    return createGameRepository.save(game);
+  };
 }

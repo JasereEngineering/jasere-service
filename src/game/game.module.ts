@@ -12,12 +12,13 @@ import { Trivia } from './entities/trivia.entity';
 import { GameGateway } from './game.gateway';
 import { GameResult } from './entities/game-result.entity';
 import { ScrambledWords } from './scrambled/scrambledwords';
-import { GameSetup } from './game-setup/gamesetup';
 import { ConfigService } from 'src/config/config.service';
+import { GameManager } from './game-manager/gamemanager';
+import { GameResolver } from './game-resolver/gameresolver';
+import { CategoryManager } from './game-manager/categorymanager';
 
 @Module({
   imports: [
-    GameSetup,
     ScrambledWords,
     HelperModule,
     LoggerModule,
@@ -34,9 +35,11 @@ import { ConfigService } from 'src/config/config.service';
   providers: [
     GameService,
     GameGateway,
-    GameSetup,
     ScrambledWords,
     ConfigService,
+    GameManager,
+    GameResolver,
+    CategoryManager,
   ],
   exports: [GameService],
 })

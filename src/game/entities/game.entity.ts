@@ -17,6 +17,9 @@ export class Game {
   @Column({ unique: true })
   description: string;
 
+  @Column({ nullable: true })
+  tag: string;
+
   @Column({ default: false })
   isActive: boolean;
 

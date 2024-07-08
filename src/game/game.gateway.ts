@@ -30,13 +30,6 @@ export class GameGateway {
         statusMessage: `game pin cannot be empty`,
       });
     }
-    // if (!clientId) {
-    //   this.disconnectClient(client);
-    //   return {
-    //     event,
-    //     data: { statusCode: `01`, statusMessage: `client id cannot be empty` },
-    //   };
-    // }
     const createdGame = await this.gameService.findGameByPin(data);
     if (!createdGame) {
       this.disconnectClient(client);
@@ -47,7 +40,8 @@ export class GameGateway {
     }
 
     const { category_id, game_id, name, game_session_id } = createdGame;
-    const trivias = await this.gameService.getTrivia(category_id);
+    //const trivias = await this.gameService.getTrivia(category_id);
+    const trivias = [];
     const game = await this.gameService.getGameByGameId(game_id);
 
     let tempTrivia = [];
