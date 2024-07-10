@@ -11,7 +11,7 @@ import {
 export class GamePlayer {
   @PrimaryGeneratedColumn()
   id: number;
-  
+
   @Column()
   player_name: string;
 

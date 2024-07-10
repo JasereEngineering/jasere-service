@@ -96,13 +96,16 @@ export class ScrambledWords
     this.helperService.assignObject(game, chooseGameCategoryDto);
     return createGameRepository.save(game);
   };
-  public pollResult = async( game_id:number,pollResultDto:PollResultDto,gameResultRepository:Repository<GameResult> ): Promise<GameResult> => {
+  public pollResult = async (
+    game_id: number,
+    pollResultDto: PollResultDto,
+    gameResultRepository: Repository<GameResult>,
+  ): Promise<GameResult> => {
     return await gameResultRepository.save({
       ...pollResultDto,
       game_id,
     });
-
-  }
+  };
   public loadGameData(): string {
     return 'load game data for scrambled words';
   }

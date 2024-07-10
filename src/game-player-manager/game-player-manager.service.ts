@@ -5,21 +5,22 @@ import { Repository } from 'typeorm';
 
 @Injectable()
 export class GamePlayerManagerService {
-
-    constructor(@InjectRepository(GamePlayer)     private gamePlayerRepository: Repository<GamePlayer>){
-    }
-    public add = async(player) => {
-        const {player_name,game_pin} = player;
-        const tempPlayer = await this.gamePlayerRepository.findOne({
-            where:{
-                player_name,
-                game_pin
-            }
-        });
-        const updateCriteria = {player_name,game_pin};
-        if( tempPlayer ) return await this.gamePlayerRepository.update(updateCriteria,player);
-        return await this.gamePlayerRepository.save(player);
-    }
-    public delete = async(): Promise<string> => '';
-
+  constructor(
+    @InjectRepository(GamePlayer)
+    private gamePlayerRepository: Repository<GamePlayer>,
+  ) {}
+  public add = async (player) => {
+    const { player_name, game_pin } = player;
+    const tempPlayer = await this.gamePlayerRepository.findOne({
+      where: {
+        player_name,
+        game_pin,
+      },
+    });
+    const updateCriteria = { player_name, game_pin };
+    if (tempPlayer)
+      return await this.gamePlayerRepository.update(updateCriteria, player);
+    return await this.gamePlayerRepository.save(player);
+  };
+  public delete = async (): Promise<string> => '';
 }

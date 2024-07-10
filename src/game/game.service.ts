@@ -42,10 +42,7 @@ export class GameService {
     game_id: number,
   ): Promise<GameCategory[] | void> => {
     const resolvedGame = await this.gameManager.setGameStrategy(game_id);
-    return this.categoryManager.loadCategories(
-      game_id,
-      resolvedGame,
-    );
+    return this.categoryManager.loadCategories(game_id, resolvedGame);
   };
   public chooseGameCatgory = async (
     chooseGameCategoryDto: ChooseGameCategoryDto,
@@ -68,10 +65,15 @@ export class GameService {
   public getGameByGameId = async (game_id): Promise<Game> =>
     this.gameManager.getGame(game_id);
 
-  public findGameByPin = async(joinGameDto: JoinGameDto): Promise<CreateGame> => {
-    const {game_pin} = joinGameDto;
-    return await this.gameManager.findGameByPin(game_pin,this.createGameRepository);
-  }
+  public findGameByPin = async (
+    joinGameDto: JoinGameDto,
+  ): Promise<CreateGame> => {
+    const { game_pin } = joinGameDto;
+    return await this.gameManager.findGameByPin(
+      game_pin,
+      this.createGameRepository,
+    );
+  };
 
   async getResults(game_session_id: string) {
     const POINT = 5;

@@ -31,7 +31,7 @@ import { GamePlayer } from 'src/game-player-manager/entities/game-player.entity'
       GameCategory,
       Trivia,
       GameResult,
-      GamePlayer
+      GamePlayer,
     ]),
   ],
   controllers: [GameController],
@@ -43,7 +43,7 @@ import { GamePlayer } from 'src/game-player-manager/entities/game-player.entity'
     GameManager,
     GameResolver,
     CategoryManager,
-    GamePlayerManagerService
+    GamePlayerManagerService,
   ],
   exports: [GameService],
 })

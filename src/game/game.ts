@@ -57,5 +57,4 @@ export abstract class Game {
   ): Promise<CreateGame> => {
     return createGameRepository.findOneBy({ game_session_id });
   };
-
 }
