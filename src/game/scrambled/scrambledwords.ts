@@ -10,6 +10,8 @@ import { GameCategory } from '../entities/game-category.entity';
 import { Trivia } from '../entities/trivia.entity';
 import { IScrambledGame } from '../interface/iscrambledgame.interface';
 import { ChooseGameCategoryDto } from '../dto/choose-game-category.dto';
+import { GameResult } from '../entities/game-result.entity';
+import { PollResultDto } from '../dto/poll-result.dto';
 
 export class ScrambledWords
   extends Game
@@ -94,4 +96,14 @@ export class ScrambledWords
     this.helperService.assignObject(game, chooseGameCategoryDto);
     return createGameRepository.save(game);
   };
+  public pollResult = async( game_id:number,pollResultDto:PollResultDto,gameResultRepository:Repository<GameResult> ): Promise<GameResult> => {
+    return await gameResultRepository.save({
+      ...pollResultDto,
+      game_id,
+    });
+
+  }
+  public loadGameData(): string {
+    return 'load game data for scrambled words';
+  }
 }

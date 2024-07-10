@@ -5,6 +5,7 @@ import { ICategoryBasedGameSetup } from '../interface/icategorybasedgamesetup.in
 import { GameCategory } from '../entities/game-category.entity';
 import { CreateGame } from '../entities/create-game.entity';
 import { ChooseGameCategoryDto } from '../dto/choose-game-category.dto';
+import { IGameSetup } from '../interface/igamesetup.interface';
 
 @Injectable()
 export class CategoryManager {
@@ -14,12 +15,12 @@ export class CategoryManager {
   ) {}
   public async loadCategories(
     id: number,
-    gameStrategy: ICategoryBasedGameSetup,
+    gameStrategy: IGameSetup,
   ): Promise<GameCategory[] | void> {
     return gameStrategy.loadCategories(id, this.gameCategoryRepository);
   }
   public chooseCategory = async (
-    gameStrategy: ICategoryBasedGameSetup,
+    gameStrategy: IGameSetup,
     chooseGameCategoryDto: ChooseGameCategoryDto,
     game_session_id: string,
     gameCategoryRepository: Repository<GameCategory>,

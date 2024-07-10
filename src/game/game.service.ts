@@ -13,16 +13,12 @@ import { ChooseGameCategoryDto } from './dto/choose-game-category.dto';
 import { HelperService } from 'src/helper/helper.service';
 import { StartGameDto } from './dto/start-game.dto';
 import { JoinGameDto } from './dto/join-game.dto';
-import { PollResultDto } from './dto/poll-result.dto';
 import { GameResult } from './entities/game-result.entity';
 import { GameManager } from './game-manager/gamemanager';
-import { GameResolver } from './game-resolver/gameresolver';
 import { CategoryManager } from './game-manager/categorymanager';
 
 @Injectable()
 export class GameService {
-  private resolvedCategoryBasedGame;
-
   constructor(
     @InjectRepository(CreateGame)
     private createGameRepository: Repository<CreateGame>,
@@ -32,31 +28,11 @@ export class GameService {
     private gameResultRepository: Repository<GameResult>,
     private readonly helperService: HelperService,
     private readonly gameManager: GameManager,
-    private readonly gameResolver: GameResolver,
     private readonly categoryManager: CategoryManager,
   ) {}
-  private async getCreatedGameByGamePin(game_pin: string) {
-    return this.createGameRepository.findOne({
-      where: {
-        game_pin,
-        isActive: true,
-      },
-    });
-  }
-  private async computeGameType(game_id: number): Promise<void> {
-    const game = await this.gameManager.getGame(game_id);
-    const resolvedGame = await this.gameResolver.load(game);
-    if (!resolvedGame)
-      throw new InternalServerErrorException(
-        'unable to resolve the game type. ',
-      );
-
-    this.resolvedCategoryBasedGame = resolvedGame;
-    this.gameManager.setGameStrategy(resolvedGame);
-  }
   async createGame(createGameDto: CreateGameDto): Promise<CreateGame | void> {
     const { game_id } = createGameDto;
-    await this.computeGameType(game_id);
+    await this.gameManager.setGameStrategy(game_id);
     return this.gameManager.createGame(
       createGameDto,
       this.createGameRepository,
@@ -65,10 +41,10 @@ export class GameService {
   public getGameCategoriesBySession = async (
     game_id: number,
   ): Promise<GameCategory[] | void> => {
-    await this.computeGameType(game_id);
+    const resolvedGame = await this.gameManager.setGameStrategy(game_id);
     return this.categoryManager.loadCategories(
       game_id,
-      this.resolvedCategoryBasedGame,
+      resolvedGame,
     );
   };
   public chooseGameCatgory = async (
@@ -76,9 +52,9 @@ export class GameService {
     game_session_id: string,
   ): Promise<CreateGame> => {
     const { game_id } = chooseGameCategoryDto;
-    await this.computeGameType(game_id);
+    const resolvedGame = await this.gameManager.setGameStrategy(game_id);
     return this.categoryManager.chooseCategory(
-      this.resolvedCategoryBasedGame,
+      resolvedGame,
       chooseGameCategoryDto,
       game_session_id,
       this.gameCategoryRepository,
@@ -92,27 +68,11 @@ export class GameService {
   public getGameByGameId = async (game_id): Promise<Game> =>
     this.gameManager.getGame(game_id);
 
-  async findGameByPin(joinGameDto: JoinGameDto): Promise<CreateGame> {
-    const { game_pin } = joinGameDto;
-    const createdGame = await this.getCreatedGameByGamePin(game_pin);
-    return createdGame;
+  public findGameByPin = async(joinGameDto: JoinGameDto): Promise<CreateGame> => {
+    const {game_pin} = joinGameDto;
+    return await this.gameManager.findGameByPin(game_pin,this.createGameRepository);
   }
-  async pollResult(pollResultDto: PollResultDto) {
-    const { game_session_id } = pollResultDto;
-    // const isValidGameSessionId = await this.getCreatedGameBySessionId(
-    //   game_session_id,
-    // );
 
-    const isValidGameSessionId = { game_id: 1 };
-    if (!isValidGameSessionId) return false;
-
-    const { game_id } = isValidGameSessionId;
-    const saveResult = await this.gameResultRepository.save({
-      ...pollResultDto,
-      game_id,
-    });
-    return saveResult ? true : false;
-  }
   async getResults(game_session_id: string) {
     const POINT = 5;
     const results = await this.gameResultRepository.findBy({ game_session_id });

@@ -17,9 +17,6 @@ import { CryptographyService } from 'src/cryptography/cryptography.service';
 import { ChooseGameCategoryDto } from './dto/choose-game-category.dto';
 import { GameCategory } from './entities/game-category.entity';
 import { StartGameDto } from './dto/start-game.dto';
-import { GameManager } from './game-manager/gamemanager';
-// import { ScrambledWords } from './scrambled/scrambledwords';
-// import { IGameSetup } from './game-setup/gamesetup';
 
 @Controller('game')
 export class GameController {
@@ -34,16 +31,14 @@ export class GameController {
   @UseGuards(AtGuard)
   async create(@Body() createGameDto: CreateGameDto, @Request() req: Request) {
     try {
-      // const user_id = req['sub'];
-      // const { game_id, name } = createGameDto;
-      // createGameDto['user_id'] = user_id;
-      // createGameDto['game_session_id'] =
-      //   await this.cryptographyService.hashUsingShaMethod(
-      //     `${game_id}-${name}-${user_id}`,
-      //   );
-      // return await this.gameService.setupGame(createGameDto);
-
-      this.gameService.createGame(createGameDto);
+      const user_id = req['sub'];
+      const { game_id, name } = createGameDto;
+      createGameDto['user_id'] = user_id;
+      createGameDto['game_session_id'] =
+        await this.cryptographyService.hashUsingShaMethod(
+          `${game_id}-${name}-${user_id}`,
+        );
+      return await this.gameService.createGame(createGameDto);
     } catch (e) {
       this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
@@ -80,18 +75,18 @@ export class GameController {
       throw e;
     }
   }
-  @Post('start')
-  @Roles('user')
-  //@UseGuards(AtGuard)
-  async startGame(@Body() startGameDto: StartGameDto, @Request() req: Request) {
-    try {
-      return await this.gameService.startGame(startGameDto);
-    } catch (e) {
-      //console.log(e);
-      //this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
-      throw e;
-    }
-  }
+  // @Post('start')
+  // @Roles('user')
+  // //@UseGuards(AtGuard)
+  // async startGame(@Body() startGameDto: StartGameDto) {
+  //   try {
+  //     return await this.gameService.startGame(startGameDto);
+  //   } catch (e) {
+  //     //console.log(e);
+  //     //this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
+  //     throw e;
+  //   }
+  // }
   @Get('all')
   @Roles('user')
   async getAllGames(@Request() req: Request) {

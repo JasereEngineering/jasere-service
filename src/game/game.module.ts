@@ -16,6 +16,8 @@ import { ConfigService } from 'src/config/config.service';
 import { GameManager } from './game-manager/gamemanager';
 import { GameResolver } from './game-resolver/gameresolver';
 import { CategoryManager } from './game-manager/categorymanager';
+import { GamePlayerManagerService } from 'src/game-player-manager/game-player-manager.service';
+import { GamePlayer } from 'src/game-player-manager/entities/game-player.entity';
 
 @Module({
   imports: [
@@ -29,6 +31,7 @@ import { CategoryManager } from './game-manager/categorymanager';
       GameCategory,
       Trivia,
       GameResult,
+      GamePlayer
     ]),
   ],
   controllers: [GameController],
@@ -40,6 +43,7 @@ import { CategoryManager } from './game-manager/categorymanager';
     GameManager,
     GameResolver,
     CategoryManager,
+    GamePlayerManagerService
   ],
   exports: [GameService],
 })
