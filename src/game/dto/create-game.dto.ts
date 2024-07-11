@@ -12,4 +12,5 @@ export class CreateGameDto {
   @IsString()
   @IsNotEmpty()
   category_id: string;
+  trivia?: string;
 }

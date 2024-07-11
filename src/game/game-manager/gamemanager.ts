@@ -41,8 +41,12 @@ export class GameManager {
       createGameRepository,
     );
   }
-  public loadGameData = async (): Promise<string> => {
-    return this.gameStrategy.loadGameData();
+  public loadGameData = async (
+    game_id: number,
+    game_session_id: string,
+  ): Promise<string> => {
+    await this.setGameStrategy(game_id);
+    return this.gameStrategy.loadGameData(game_id, game_session_id);
   };
   public async getGame(id: number): Promise<Game> {
     return this.gameRepository.findOneBy({ id });

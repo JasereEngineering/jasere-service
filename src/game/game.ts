@@ -2,11 +2,16 @@ import { Repository } from 'typeorm';
 import { CreateGame } from './entities/create-game.entity';
 import { CreateGameDto } from './dto/create-game.dto';
 import { GameOptions } from './enum/game.enum';
+import { InjectRepository } from '@nestjs/typeorm';
 
 export abstract class Game {
   protected helperService;
-  constructor(helperService) {
+  protected createGameRepository;
+  protected triviaRepository;
+  constructor(helperService, createGameRepository, triviaRepository) {
     this.helperService = helperService;
+    this.createGameRepository = createGameRepository;
+    this.triviaRepository = triviaRepository;
   }
 
   protected async isGameAlreadyCreated(
@@ -53,8 +58,7 @@ export abstract class Game {
   }
   protected getCreatedGameBySessionId = async (
     game_session_id,
-    createGameRepository: Repository<CreateGame>,
   ): Promise<CreateGame> => {
-    return createGameRepository.findOneBy({ game_session_id });
+    return this.createGameRepository.findOneBy({ game_session_id });
   };
 }

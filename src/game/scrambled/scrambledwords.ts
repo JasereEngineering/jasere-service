@@ -3,7 +3,11 @@ import { Game } from '../game';
 import { IGameSetup } from '../interface/igamesetup.interface';
 import { CreateGameDto } from '../dto/create-game.dto';
 import { CreateGame } from '../entities/create-game.entity';
-import { BadRequestException, ConflictException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+} from '@nestjs/common';
 import { HelperService } from 'src/helper/helper.service';
 import { ICategoryBasedGameSetup } from '../interface/icategorybasedgamesetup.interface';
 import { GameCategory } from '../entities/game-category.entity';
@@ -12,25 +16,31 @@ import { IScrambledGame } from '../interface/iscrambledgame.interface';
 import { ChooseGameCategoryDto } from '../dto/choose-game-category.dto';
 import { GameResult } from '../entities/game-result.entity';
 import { PollResultDto } from '../dto/poll-result.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { TriviaManager } from '../trivia/trivia-manager';
 
+@Injectable()
 export class ScrambledWords
   extends Game
   implements IGameSetup, ICategoryBasedGameSetup, IScrambledGame
 {
-  constructor(helperService: HelperService) {
-    super(helperService);
+  constructor(
+    private readonly triviaManagerService: TriviaManager,
+    helperService: HelperService,
+    @InjectRepository(CreateGame) createGameRepository: Repository<CreateGame>,
+    @InjectRepository(Trivia) triviaRepository: Repository<Trivia>,
+  ) {
+    super(helperService, createGameRepository, triviaRepository);
   }
-  public async createGame(
-    createGameDto: CreateGameDto,
-    createGameRepository: Repository<CreateGame>,
-  ): Promise<CreateGame> {
+  public async createGame(createGameDto: CreateGameDto): Promise<CreateGame> {
+    const { name, category_id } = createGameDto;
     const isGameCreated = await this.isGameAlreadyCreated(
       createGameDto,
-      createGameRepository,
+      this.createGameRepository,
     );
     const isActiveGameExist = await this.isGameToCreateActive(
       createGameDto,
-      createGameRepository,
+      this.createGameRepository,
     );
     if (isGameCreated)
       throw new BadRequestException(
@@ -39,7 +49,18 @@ export class ScrambledWords
     if (isActiveGameExist)
       throw new ConflictException(`this game session already exists. `);
 
-    const createGame = await createGameRepository.save(createGameDto);
+    /*
+    if trivia is empty, this could mean two things, either 
+    the category id is invalid or the user is creating custom category
+    */
+
+    const trivia = await this.triviaManagerService.load(category_id);
+    const game_pin = this.generateGamePin();
+    const createGame = await this.createGameRepository.save({
+      ...createGameDto,
+      game_pin,
+      trivia,
+    });
     if (!createGame)
       throw new BadRequestException(`error in setting up ${name}`);
 
@@ -61,11 +82,8 @@ export class ScrambledWords
       throw new BadRequestException(`not able to return list of categories. `);
     return categories;
   }
-  public getTrivia = async (
-    category_id,
-    triviaRepository: Repository<Trivia>,
-  ): Promise<Trivia[]> => {
-    const trivia = await triviaRepository.find({
+  public getTrivia = async (category_id): Promise<Trivia[]> => {
+    const trivia = await this.triviaRepository.find({
       where: {
         category_id,
         isActive: true,
@@ -88,10 +106,7 @@ export class ScrambledWords
         `wrong data. we couldn't find this category. `,
       );
 
-    const game = await this.getCreatedGameBySessionId(
-      game_session_id,
-      createGameRepository,
-    );
+    const game = await this.getCreatedGameBySessionId(game_session_id);
     if (!game) throw new BadRequestException(`this game does not exist. `);
     this.helperService.assignObject(game, chooseGameCategoryDto);
     return createGameRepository.save(game);
@@ -106,7 +121,14 @@ export class ScrambledWords
       game_id,
     });
   };
-  public loadGameData(): string {
+  public loadGameData = async (
+    game_id: number,
+    game_session_id: string,
+  ): Promise<string> => {
+    console.log(game_session_id);
+    const game = await this.getCreatedGameBySessionId(game_session_id);
+    console.log(game);
+    //const trivia = this.getTrivia()
     return 'load game data for scrambled words';
-  }
+  };
 }

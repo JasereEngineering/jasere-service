@@ -10,7 +10,6 @@ import {
 } from '@nestjs/websockets';
 import { JoinGameDto } from './dto/join-game.dto';
 import { Server, Socket } from 'socket.io';
-import { GameService } from './game.service';
 import { JoinGame } from 'src/types/join-game.type';
 import { GameManager } from './game-manager/gamemanager';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -19,27 +18,23 @@ import { Repository } from 'typeorm';
 import { GamePlayerManagerService } from 'src/game-player-manager/game-player-manager.service';
 
 @WebSocketGateway({ namespace: 'game', cors: true })
-export class GameGateway implements OnGatewayConnection {
+export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
   private room: string;
   @WebSocketServer() server: Server;
 
   constructor(
-    private readonly gameService: GameService,
     private readonly gameManager: GameManager,
     @InjectRepository(CreateGame)
     private createGameRepository: Repository<CreateGame>,
     private readonly gamePlayer: GamePlayerManagerService,
   ) {}
-
-  handleConnection(client: Socket, ...args: any[]) {
-    //const {id} = client;
-    // console.log( `client is connected. ${client.id}` );
-    // this.clients.set( id,client );
-  }
   handleDisconnect(client: Socket) {
     console.log(`client is disconnected. ${client.id}`);
     //this.clients.delete( client.id );
-    this.leaveRoom(this.room, client);
+    //this.leaveRoom(this.room, client);
+  }
+  handleConnection(client: any, ...args: any[]) {
+    console.log(`client is connected. ${client.id}`);
   }
   joinRoom(room: string, client: Socket) {
     client.join(room);
@@ -88,7 +83,7 @@ export class GameGateway implements OnGatewayConnection {
         statusMessage: `an error occured while adding game player. `,
       });
 
-    this.joinRoom(`room-${game_pin}`, client);
+    this.joinRoom(`${game_pin}`, client);
 
     client.emit('join', {
       statusCode: `00`,
@@ -118,13 +113,20 @@ export class GameGateway implements OnGatewayConnection {
     @ConnectedSocket() client: Socket,
     @MessageBody() data: JoinGameDto,
   ) {
-    //await this.gameManager.setGameStrategy(game_id);
-    //const gameData = await this.gameManager.loadGameData();
-    const { game_pin } = data;
-    console.log(client.id);
-    const readyPlayers = this.getClientsInRoom(game_pin);
-
-    // we will write all the players into a data store such taht we are able to keep the client id
-    //and the player name and the game pin
+    const { game_pin, event } = data;
+    const createdGame = await this.gameManager.findGameByPin(
+      game_pin,
+      this.createGameRepository,
+    );
+    const { game_id, game_session_id } = createdGame;
+    const gameData = await this.gameManager.loadGameData(
+      game_id,
+      game_session_id,
+    );
+    this.server.to(game_pin).emit('start', {
+      statusCode: `00`,
+      statusMessage: `success`,
+      gameData,
+    }); // this will notify all the clients in the room and the client can start the game
   }
 }
