@@ -121,14 +121,4 @@ export class ScrambledWords
       game_id,
     });
   };
-  public loadGameData = async (
-    game_id: number,
-    game_session_id: string,
-  ): Promise<string> => {
-    console.log(game_session_id);
-    const game = await this.getCreatedGameBySessionId(game_session_id);
-    console.log(game);
-    //const trivia = this.getTrivia()
-    return 'load game data for scrambled words';
-  };
 }

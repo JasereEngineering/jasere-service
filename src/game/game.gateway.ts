@@ -114,19 +114,9 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     @MessageBody() data: JoinGameDto,
   ) {
     const { game_pin, event } = data;
-    const createdGame = await this.gameManager.findGameByPin(
-      game_pin,
-      this.createGameRepository,
-    );
-    const { game_id, game_session_id } = createdGame;
-    const gameData = await this.gameManager.loadGameData(
-      game_id,
-      game_session_id,
-    );
-    this.server.to(game_pin).emit('start', {
+     this.server.to(game_pin).emit(event, {
       statusCode: `00`,
-      statusMessage: `success`,
-      gameData,
+      statusMessage: `success`
     }); // this will notify all the clients in the room and the client can start the game
   }
 }
