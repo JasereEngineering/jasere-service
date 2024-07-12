@@ -110,4 +110,15 @@ export class GameController {
       throw e;
     }
   }
+  @Get('levels')
+  @Roles('user')
+  @UseGuards(AtGuard)
+  async getLevels() {
+    try {
+      return await this.gameService.getLevels();
+    } catch (e) {
+      //this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
+      throw e;
+    }
+  }
 }

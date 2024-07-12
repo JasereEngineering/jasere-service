@@ -16,6 +16,7 @@ import { JoinGameDto } from './dto/join-game.dto';
 import { GameResult } from './entities/game-result.entity';
 import { GameManager } from './game-manager/gamemanager';
 import { CategoryManager } from './game-manager/categorymanager';
+import { GameLevel } from './entities/game-level.entity';
 
 @Injectable()
 export class GameService {
@@ -60,6 +61,8 @@ export class GameService {
   };
 
   public startGame = (startGameDto: StartGameDto): string => '';
+  public getLevels = async (): Promise<GameLevel[]> =>
+    await this.gameManager.getLevels();
   public getAllGames = async (): Promise<Game[]> =>
     await this.gameManager.getAllGames();
   public getGameByGameId = async (game_id): Promise<Game> =>

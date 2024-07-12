@@ -1,3 +1,4 @@
+import { Exclude } from 'class-transformer';
 import {
   Entity,
   Column,
@@ -8,6 +9,7 @@ import {
 
 @Entity()
 export class Game {
+  @Exclude()
   @PrimaryGeneratedColumn()
   id: number;
 
@@ -23,9 +25,11 @@ export class Game {
   @Column({ default: false })
   isActive: boolean;
 
+  @Exclude()
   @CreateDateColumn({ type: 'timestamp' })
   createdAt: Date;
 
+  @Exclude()
   @UpdateDateColumn({ type: 'timestamp' })
   updatedAt: Date;
 }

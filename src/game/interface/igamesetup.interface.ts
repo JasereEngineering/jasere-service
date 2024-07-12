@@ -16,7 +16,7 @@ export interface IGameSetup {
     pollResultDto: PollResultDto,
     gameResultRepository: Repository<GameResult>,
   ): Promise<GameResult>;
-  loadGameData(game_id: number, game_session_id: string): Promise<string>;
+  //loadGameData(game_id: number, game_session_id: string): Promise<string>;
   loadCategories(
     game_id: number,
     gameCategoryRepository: Repository<GameCategory>,

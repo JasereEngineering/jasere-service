@@ -5,10 +5,11 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Game } from '../entities/game.entity';
 import { CreateGame } from '../entities/create-game.entity';
-import { GameCategory } from '../entities/game-category.entity';
 import { PollResultDto } from '../dto/poll-result.dto';
 import { GameResult } from '../entities/game-result.entity';
 import { GameResolver } from '../game-resolver/gameresolver';
+import { GameLevel } from '../entities/game-level.entity';
+import { plainToClass, plainToInstance } from 'class-transformer';
 
 @Injectable()
 export class GameManager {
@@ -17,6 +18,8 @@ export class GameManager {
     @InjectRepository(Game) private gameRepository: Repository<Game>,
     @InjectRepository(GameResult)
     private gameResultRepository: Repository<GameResult>,
+    @InjectRepository(GameLevel)
+    private readonly gameLevelRepository: Repository<GameLevel>,
     private readonly gameResolver: GameResolver,
   ) {}
   async setGameStrategy(
@@ -45,7 +48,7 @@ export class GameManager {
     return this.gameRepository.findOneBy({ id });
   }
   public async getAllGames(): Promise<Game[]> {
-    return this.gameRepository.find();
+    return plainToInstance(Game, await this.gameRepository.find());
   }
   public findGameByPin = async (
     game_pin: string,
@@ -68,7 +71,10 @@ export class GameManager {
       this.gameResultRepository,
     );
   };
-  public startGame = async () => {
-    // this will start the game...
+  public getLevels = async (): Promise<GameLevel[]> => {
+    const levels = await this.gameLevelRepository.find({
+      order: { level_value: 'ASC' },
+    });
+    return plainToInstance(GameLevel, levels);
   };
 }

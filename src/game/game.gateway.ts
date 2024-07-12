@@ -6,11 +6,9 @@ import {
   SubscribeMessage,
   WebSocketGateway,
   WebSocketServer,
-  WsResponse,
 } from '@nestjs/websockets';
 import { JoinGameDto } from './dto/join-game.dto';
 import { Server, Socket } from 'socket.io';
-import { JoinGame } from 'src/types/join-game.type';
 import { GameManager } from './game-manager/gamemanager';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateGame } from './entities/create-game.entity';
@@ -114,9 +112,9 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     @MessageBody() data: JoinGameDto,
   ) {
     const { game_pin, event } = data;
-     this.server.to(game_pin).emit(event, {
+    this.server.to(game_pin).emit(event, {
       statusCode: `00`,
-      statusMessage: `success`
+      statusMessage: `success`,
     }); // this will notify all the clients in the room and the client can start the game
   }
 }

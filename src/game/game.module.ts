@@ -18,12 +18,11 @@ import { GameResolver } from './game-resolver/gameresolver';
 import { CategoryManager } from './game-manager/categorymanager';
 import { GamePlayerManagerService } from 'src/game-player-manager/game-player-manager.service';
 import { GamePlayer } from 'src/game-player-manager/entities/game-player.entity';
-import { HelperService } from 'src/helper/helper.service';
 import { TriviaManager } from './trivia/trivia-manager';
+import { GameLevel } from './entities/game-level.entity';
 
 @Module({
   imports: [
-    //ScrambledWords,
     HelperModule,
     LoggerModule,
     CryptographyModule,
@@ -34,6 +33,7 @@ import { TriviaManager } from './trivia/trivia-manager';
       Trivia,
       GameResult,
       GamePlayer,
+      GameLevel,
     ]),
   ],
   controllers: [GameController],
