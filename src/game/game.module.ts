@@ -10,16 +10,44 @@ import { CryptographyModule } from 'src/cryptography/cryptography.module';
 import { GameCategory } from './entities/game-category.entity';
 import { Trivia } from './entities/trivia.entity';
 import { GameGateway } from './game.gateway';
+import { GameResult } from './entities/game-result.entity';
+import { ScrambledWords } from './scrambled/scrambledwords';
+import { ConfigService } from 'src/config/config.service';
+import { GameManager } from './game-manager/gamemanager';
+import { GameResolver } from './game-resolver/gameresolver';
+import { CategoryManager } from './game-manager/categorymanager';
+import { GamePlayerManagerService } from 'src/game-player-manager/game-player-manager.service';
+import { GamePlayer } from 'src/game-player-manager/entities/game-player.entity';
+import { TriviaManager } from './trivia/trivia-manager';
+import { GameLevel } from './entities/game-level.entity';
 
 @Module({
   imports: [
     HelperModule,
     LoggerModule,
     CryptographyModule,
-    TypeOrmModule.forFeature([Game, CreateGame, GameCategory, Trivia]),
+    TypeOrmModule.forFeature([
+      Game,
+      CreateGame,
+      GameCategory,
+      Trivia,
+      GameResult,
+      GamePlayer,
+      GameLevel,
+    ]),
   ],
   controllers: [GameController],
-  providers: [GameService, GameGateway],
+  providers: [
+    GameService,
+    GameGateway,
+    ScrambledWords,
+    ConfigService,
+    GameManager,
+    GameResolver,
+    CategoryManager,
+    GamePlayerManagerService,
+    TriviaManager,
+  ],
   exports: [GameService],
 })
 export class GameModule {}

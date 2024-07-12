@@ -1,0 +1,55 @@
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { ITrivia } from '../interface/itrivia.interface';
+import { Trivia } from '../entities/trivia.entity';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { HelperService } from 'src/helper/helper.service';
+
+@Injectable()
+export class TriviaManager implements ITrivia {
+  constructor(
+    private readonly helperService: HelperService,
+    @InjectRepository(Trivia)
+    private readonly triviaRepository: Repository<Trivia>,
+  ) {}
+  public load = async (category_id: string): Promise<string> => {
+    const triviaList = (await this.load(category_id)) || [];
+    const triviaLength = triviaList.length || 0;
+    if (!triviaLength)
+      throw new BadRequestException(
+        `we were not able to pull trivia questions. `,
+      );
+
+    const limit = 5;
+    let tempTrivia = [];
+    const set = new Set();
+
+    while (tempTrivia.length < limit) {
+      const rand =
+        this.helperService.generateRandomNumberFromArrayLength(triviaLength);
+      if (!set.has(rand)) {
+        const questionTrivia = triviaList[rand];
+        const { question, answer, hint } = questionTrivia;
+        const triviaPayload = {
+          question,
+          answer,
+          hint,
+        };
+
+        tempTrivia = [...tempTrivia, triviaPayload];
+        set.add(rand);
+      }
+    }
+    const trivia = JSON.stringify(tempTrivia);
+    return trivia;
+  };
+  public get = async (category_id: string): Promise<Trivia[]> => {
+    const trivia = await this.triviaRepository.find({
+      where: {
+        category_id,
+        isActive: true,
+      },
+    });
+    return trivia;
+  };
+}

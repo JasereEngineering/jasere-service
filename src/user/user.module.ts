@@ -4,11 +4,12 @@ import { UserController } from './user.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from './entities/user.entity';
 import { GameModule } from 'src/game/game.module';
+import { ConfigService } from 'src/config/config.service';
 
 @Module({
   imports: [GameModule, TypeOrmModule.forFeature([User])],
   controllers: [UserController],
-  providers: [UserService],
+  providers: [UserService, ConfigService],
   exports: [UserService],
 })
 export class UserModule {}

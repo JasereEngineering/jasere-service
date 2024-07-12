@@ -9,4 +9,8 @@ export class CreateGameDto {
   user_id?: string;
   game_session_id?: string;
   game_pin?: string;
+  @IsString()
+  @IsNotEmpty()
+  category_id: string;
+  trivia?: string;
 }

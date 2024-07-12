@@ -17,7 +17,7 @@ export class AuthController {
   constructor(private authService: AuthService) {}
 
   @Post('login')
-  signIn(@Body() { username, password }: SignInDto) {
+  login(@Body() { username, password }: SignInDto) {
     return this.authService.signIn(username, password);
   }
   @Post('register')

@@ -2,13 +2,14 @@ import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { TokenGuard } from './token.guard';
-import { jwtConstants } from '../../config/constant';
+import { ConfigService } from 'src/config/config.service';
 
 @Injectable()
 export class AtGuard extends TokenGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
     private jwtService: JwtService,
+    private readonly configService: ConfigService,
   ) {
     super();
   }
@@ -17,7 +18,7 @@ export class AtGuard extends TokenGuard implements CanActivate {
       context,
       this.reflector,
       this.jwtService,
-      jwtConstants.atSecretKey,
+      this.configService.get('AT_SECRET'),
     );
     return auth;
   }
