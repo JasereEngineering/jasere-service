@@ -5,6 +5,7 @@ import { PollResultDto } from '../dto/poll-result.dto';
 import { GameResult } from '../entities/game-result.entity';
 import { GameCategory } from '../entities/game-category.entity';
 import { ChooseGameCategoryDto } from '../dto/choose-game-category.dto';
+import { CreateGameCategoryDto } from '../dto/create-game-category.dto';
 
 export interface IGameSetup {
   createGame<T>(
@@ -23,5 +24,8 @@ export interface IGameSetup {
     gameCategoryRepository: Repository<GameCategory>,
     createGameRepository: Repository<CreateGame>,
   ): Promise<CreateGame>;
-  retrieveResult(game_session_id:string, game_id:number): void;
+  retrieveResult(game_session_id: string, game_id: number): void;
+  createCustomCategory(
+    createGameCategory: CreateGameCategoryDto,
+  ): Promise<GameCategory>;
 }

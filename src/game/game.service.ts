@@ -17,6 +17,7 @@ import { GameResult } from './entities/game-result.entity';
 import { GameManager } from './game-manager/gamemanager';
 import { CategoryManager } from './game-manager/categorymanager';
 import { GameLevel } from './entities/game-level.entity';
+import { CreateGameCategoryDto } from './dto/create-game-category.dto';
 
 @Injectable()
 export class GameService {
@@ -63,9 +64,12 @@ export class GameService {
     await this.gameManager.getLevels();
   public getAllGames = async (): Promise<Game[]> =>
     await this.gameManager.getAllGames();
-  public getGameByGameId = async (game_id): Promise<Game> =>
+  public getGameByGameId = async (game_id: number): Promise<Game> =>
     this.gameManager.getGame(game_id);
-
+  public createCustomCategory = async (
+    createGameCategory: CreateGameCategoryDto,
+  ): Promise<GameCategory> =>
+    await this.gameManager.createCustomCategory(createGameCategory);
   public findGameByPin = async (
     joinGameDto: JoinGameDto,
   ): Promise<CreateGame> => {
@@ -74,6 +78,6 @@ export class GameService {
   };
 
   async getResults(game_session_id: string, game_id: number) {
-    return this.gameManager.retrieveResult(game_id,game_session_id);
+    return this.gameManager.retrieveResult(game_id, game_session_id);
   }
 }

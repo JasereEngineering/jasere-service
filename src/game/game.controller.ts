@@ -17,6 +17,7 @@ import { CryptographyService } from 'src/cryptography/cryptography.service';
 import { ChooseGameCategoryDto } from './dto/choose-game-category.dto';
 import { GameCategory } from './entities/game-category.entity';
 import { StartGameDto } from './dto/start-game.dto';
+import { CreateGameCategoryDto } from './dto/create-game-category.dto';
 
 @Controller('game')
 export class GameController {
@@ -33,12 +34,15 @@ export class GameController {
     try {
       const user_id = req['sub'];
       const { game_id, name } = createGameDto;
-      createGameDto['user_id'] = user_id;
-      createGameDto['game_session_id'] =
-        await this.cryptographyService.hashUsingShaMethod(
-          `${game_id}-${name}-${user_id}`,
-        );
-      return await this.gameService.createGame(createGameDto);
+      const game_session_id = await this.cryptographyService.hashUsingShaMethod(
+        `${game_id}-${name}-${user_id}`,
+      );
+      const updatedCreateGameDto = {
+        ...createGameDto,
+        user_id,
+        game_session_id,
+      };
+      return await this.gameService.createGame(updatedCreateGameDto);
     } catch (e) {
       this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
@@ -105,6 +109,22 @@ export class GameController {
   async getLevels() {
     try {
       return await this.gameService.getLevels();
+    } catch (e) {
+      //this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
+      throw e;
+    }
+  }
+  @Post('category/create')
+  @Roles('user')
+  @UseGuards(AtGuard)
+  async createCustomCategory(
+    @Body() createGameCategory: CreateGameCategoryDto,
+    @Request() req: Request,
+  ) {
+    try {
+      const user_id = req['sub'];
+      const updatedCreateGameCategoryDto = { ...createGameCategory, user_id };
+      return await this.gameService.createCustomCategory(createGameCategory);
     } catch (e) {
       //this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;

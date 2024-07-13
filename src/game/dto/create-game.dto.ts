@@ -13,4 +13,6 @@ export class CreateGameDto {
   @IsNotEmpty()
   category_id: string;
   trivia?: string;
+  description?: string;
+  player_count?: number;
 }

@@ -18,6 +18,9 @@ import { GameResult } from '../entities/game-result.entity';
 import { PollResultDto } from '../dto/poll-result.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { TriviaManager } from '../trivia/trivia-manager';
+import { GameOptions } from '../enum/game.enum';
+import { Result } from '../types/gameresult.type';
+import { CreateGameCategoryDto } from '../dto/create-game-category.dto';
 
 @Injectable()
 export class ScrambledWords
@@ -31,6 +34,8 @@ export class ScrambledWords
     @InjectRepository(Trivia) triviaRepository: Repository<Trivia>,
     @InjectRepository(GameResult)
     private readonly gameResultRepository: Repository<GameResult>,
+    @InjectRepository(GameCategory)
+    private readonly gameCategoryRepository: Repository<GameCategory>,
   ) {
     super(helperService, createGameRepository, triviaRepository);
   }
@@ -139,35 +144,58 @@ export class ScrambledWords
       polls: JSON.stringify(parsedPolls || ''),
     });
   };
-  public retrieveResult = async (game_session_id:string,game_id:number): Promise<[]> => {
-
-    // console.log( game_session_id );
-    // console.log( game_id );
-    // console.log( 'load results for scrambled words' );
+  public retrieveResult = async (game_session_id: string): Promise<Result> => {
     const results = await this.gameResultRepository.findBy({ game_session_id });
-    if (!results) return [];
-    // let players = [];
-    // const resultMap = new Map();
-    // results.forEach((result) => {
-    //   const { polls, player_name } = result;
-    //   const { is_correct } = JSON.parse(polls) || {};
-    //   if (resultMap.has(player_name)) {
-    //     const value = resultMap[player_name];
-    //     resultMap[player_name] = is_correct ? value + POINT : value;
-    //   } else resultMap[player_name] = is_correct ? POINT : 0;
-    // });
-    // for (const key in resultMap) {
-    //   players = [
-    //     ...players,
-    //     {
-    //       player_name: key,
-    //       point: resultMap[key],
-    //     },
-    //   ];
-    // }
-    // return {
-    //   game_session_id,
-    //   results: players,
-    // };
+    if (!results) return {};
+    let players = [];
+    const { GAME_POINT, TIME_DEPENDANT } = GameOptions;
+    const resultMap = new Map();
+    results.forEach((result) => {
+      const { polls, player_name } = result;
+      const parsedPolls = JSON.parse(polls);
+      resultMap[player_name] = parsedPolls.reduce((acc, value) => {
+        const { is_correct, time_to_answer } = value;
+        return is_correct
+          ? acc + GAME_POINT + TIME_DEPENDANT / time_to_answer
+          : acc;
+      }, 0);
+    });
+
+    for (const key in resultMap) {
+      players = [
+        ...players,
+        {
+          player_name: key,
+          point: resultMap[key],
+        },
+      ];
+    }
+    return {
+      game_session_id,
+      results: players,
+    };
+  };
+  public createCustomCategory = async (
+    createGameCategory: CreateGameCategoryDto,
+  ): Promise<GameCategory> => {
+    const { category_name, user_id } = createGameCategory;
+    const category = await this.gameCategoryRepository.findOneBy({
+      category_name,
+      user_id,
+    });
+    if (!category) return this.gameCategoryRepository.save(createGameCategory);
+
+    const categoryDbKeys = Object.keys(category) || [];
+    const categoryDtoKeys = Object.keys(createGameCategory) || [];
+
+    for (const key of categoryDbKeys) {
+      if (categoryDtoKeys.includes(key)) {
+        category[key] =
+          category[key] === createGameCategory[key]
+            ? category[key]
+            : createGameCategory[key];
+      }
+    }
+    return this.gameCategoryRepository.save(category);
   };
 }

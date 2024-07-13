@@ -10,6 +10,8 @@ import { GameResult } from '../entities/game-result.entity';
 import { GameResolver } from '../game-resolver/gameresolver';
 import { GameLevel } from '../entities/game-level.entity';
 import { plainToInstance } from 'class-transformer';
+import { CreateGameCategoryDto } from '../dto/create-game-category.dto';
+import { GameCategory } from '../entities/game-category.entity';
 
 @Injectable()
 export class GameManager {
@@ -69,6 +71,20 @@ export class GameManager {
     });
     return plainToInstance(GameLevel, levels);
   };
-  public retrieveResult = async (game_id: number,game_session_id:string): Promise<void> =>
-    (await this.setGameStrategy(game_id)).retrieveResult(game_session_id,game_id);
+  public retrieveResult = async (
+    game_id: number,
+    game_session_id: string,
+  ): Promise<void> =>
+    (await this.setGameStrategy(game_id)).retrieveResult(
+      game_session_id,
+      game_id,
+    );
+  public createCustomCategory = async (
+    createGameCategory: CreateGameCategoryDto,
+  ): Promise<GameCategory> => {
+    const { game_id } = createGameCategory;
+    return (await this.setGameStrategy(game_id)).createCustomCategory(
+      createGameCategory,
+    );
+  };
 }

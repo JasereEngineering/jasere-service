@@ -17,11 +17,14 @@ export class GameCategory {
   @Column()
   category_name: string;
 
-  @Column()
+  @Column({ nullable: true })
   category_description: string;
 
   @Column({ unique: true })
   category_id: string;
+
+  @Column({ nullable: true })
+  user_id: string;
 
   @Column({ default: false })
   isActive: boolean;
