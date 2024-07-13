@@ -58,10 +58,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
         statusMessage: `game pin cannot be empty`,
       });
     }
-    const createdGame = await this.gameManager.findGameByPin(
-      game_pin,
-      this.createGameRepository,
-    );
+    const createdGame = await this.gameManager.findGame({ game_pin });
     if (!createdGame) {
       return client.emit(event, {
         statusCode: `01`,
@@ -89,11 +86,28 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
       player_name,
     });
   }
-  @SubscribeMessage('poll')
+  @SubscribeMessage('poll-answer')
   async pollResults(
     @ConnectedSocket() client: Socket,
     @MessageBody() pollResultDto: any,
   ): Promise<any> {
+    const { game_id, game_session_id } = pollResultDto;
+    const game = await this.gameManager.findGame({ game_session_id });
+    const gameStrategy = await this.gameManager.setGameStrategy(game_id);
+    const poll = gameStrategy.pollResult(pollResultDto);
+    if (poll)
+      return client.emit('poll-answer', {
+        statusCode: `00`,
+        statusMessage: `success`,
+      });
+    return client.emit('poll-answer', {
+      statusCode: `01`,
+      statusMessage: `error in polling result...`,
+    });
+
+    //we have to poll result for each session that happens within the game.
+    // after every client sends in the result, we will need to submit that data to the db
+    //
     // const pollResult = await this.gameService.pollResult(pollResultDto);
     // if (!pollResult) {
     //   client.emit('poll', {

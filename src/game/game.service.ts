@@ -59,8 +59,6 @@ export class GameService {
       this.createGameRepository,
     );
   };
-
-  public startGame = (startGameDto: StartGameDto): string => '';
   public getLevels = async (): Promise<GameLevel[]> =>
     await this.gameManager.getLevels();
   public getAllGames = async (): Promise<Game[]> =>
@@ -72,40 +70,10 @@ export class GameService {
     joinGameDto: JoinGameDto,
   ): Promise<CreateGame> => {
     const { game_pin } = joinGameDto;
-    return await this.gameManager.findGameByPin(
-      game_pin,
-      this.createGameRepository,
-    );
+    return await this.gameManager.findGame({ game_pin });
   };
 
-  async getResults(game_session_id: string) {
-    const POINT = 5;
-    const results = await this.gameResultRepository.findBy({ game_session_id });
-    if (!results) return [];
-
-    let players = [];
-    const resultMap = new Map();
-    results.forEach((result) => {
-      const { player_name, is_correct } = result;
-      if (resultMap.has(player_name)) {
-        const value = resultMap[player_name];
-        resultMap[player_name] = is_correct ? value + POINT : value;
-      } else resultMap[player_name] = is_correct ? POINT : 0;
-    });
-
-    for (const key in resultMap) {
-      players = [
-        ...players,
-        {
-          player_name: key,
-          point: resultMap[key],
-        },
-      ];
-    }
-
-    return {
-      game_session_id,
-      results: players,
-    };
+  async getResults(game_session_id: string, game_id: number) {
+    return this.gameManager.retrieveResult(game_id,game_session_id);
   }
 }

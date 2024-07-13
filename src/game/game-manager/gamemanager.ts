@@ -9,7 +9,7 @@ import { PollResultDto } from '../dto/poll-result.dto';
 import { GameResult } from '../entities/game-result.entity';
 import { GameResolver } from '../game-resolver/gameresolver';
 import { GameLevel } from '../entities/game-level.entity';
-import { plainToClass, plainToInstance } from 'class-transformer';
+import { plainToInstance } from 'class-transformer';
 
 @Injectable()
 export class GameManager {
@@ -20,6 +20,8 @@ export class GameManager {
     private gameResultRepository: Repository<GameResult>,
     @InjectRepository(GameLevel)
     private readonly gameLevelRepository: Repository<GameLevel>,
+    @InjectRepository(CreateGame)
+    private readonly createGameRepository: Repository<CreateGame>,
     private readonly gameResolver: GameResolver,
   ) {}
   async setGameStrategy(
@@ -35,41 +37,31 @@ export class GameManager {
     this.gameStrategy = resolvedGame;
     return resolvedGame;
   }
-  public async createGame(
+  public createGame = async (
     createGameDto: CreateGameDto,
     createGameRepository: Repository<CreateGame>,
-  ): Promise<CreateGame> {
+  ): Promise<CreateGame> => {
     return this.gameStrategy.createGame<Repository<CreateGame>>(
       createGameDto,
       createGameRepository,
     );
-  }
-  public async getGame(id: number): Promise<Game> {
+  };
+  public getGame = async (id: number): Promise<Game> => {
     return this.gameRepository.findOneBy({ id });
-  }
-  public async getAllGames(): Promise<Game[]> {
+  };
+  public getAllGames = async (): Promise<Game[]> => {
     return plainToInstance(Game, await this.gameRepository.find());
-  }
-  public findGameByPin = async (
-    game_pin: string,
-    createGameRepository: Repository<CreateGame>,
-  ): Promise<CreateGame> => {
-    return createGameRepository.findOne({
-      where: {
-        game_pin,
-        isActive: true,
-      },
+  };
+  public findGame = async (where: any): Promise<CreateGame> => {
+    return this.createGameRepository.findOne({
+      where,
     });
   };
   public pollResult = async (
     game_id: number,
     pollResultDto: PollResultDto,
   ): Promise<GameResult> => {
-    return this.gameStrategy.pollResult(
-      game_id,
-      pollResultDto,
-      this.gameResultRepository,
-    );
+    return this.gameStrategy.pollResult(pollResultDto);
   };
   public getLevels = async (): Promise<GameLevel[]> => {
     const levels = await this.gameLevelRepository.find({
@@ -77,4 +69,6 @@ export class GameManager {
     });
     return plainToInstance(GameLevel, levels);
   };
+  public retrieveResult = async (game_id: number,game_session_id:string): Promise<void> =>
+    (await this.setGameStrategy(game_id)).retrieveResult(game_session_id,game_id);
 }

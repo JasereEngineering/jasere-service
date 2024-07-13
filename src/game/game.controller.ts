@@ -75,18 +75,6 @@ export class GameController {
       throw e;
     }
   }
-  // @Post('start')
-  // @Roles('user')
-  // //@UseGuards(AtGuard)
-  // async startGame(@Body() startGameDto: StartGameDto) {
-  //   try {
-  //     return await this.gameService.startGame(startGameDto);
-  //   } catch (e) {
-  //     //console.log(e);
-  //     //this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
-  //     throw e;
-  //   }
-  // }
   @Get('all')
   @Roles('user')
   async getAllGames(@Request() req: Request) {
@@ -97,14 +85,15 @@ export class GameController {
       throw e;
     }
   }
-  @Get('result/:game_session_id')
+  @Get('result/:game_session_id/:game_id')
   @Roles('user')
   async getResults(
     @Request() req: Request,
-    @Param('game_session_id') game_session_id: string,
+    @Param() params: { game_session_id: string; game_id: number },
   ) {
     try {
-      return await this.gameService.getResults(game_session_id);
+      const { game_session_id, game_id } = params;
+      return await this.gameService.getResults(game_session_id, game_id);
     } catch (e) {
       this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;

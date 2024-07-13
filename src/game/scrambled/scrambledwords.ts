@@ -29,6 +29,8 @@ export class ScrambledWords
     helperService: HelperService,
     @InjectRepository(CreateGame) createGameRepository: Repository<CreateGame>,
     @InjectRepository(Trivia) triviaRepository: Repository<Trivia>,
+    @InjectRepository(GameResult)
+    private readonly gameResultRepository: Repository<GameResult>,
   ) {
     super(helperService, createGameRepository, triviaRepository);
   }
@@ -112,13 +114,60 @@ export class ScrambledWords
     return createGameRepository.save(game);
   };
   public pollResult = async (
-    game_id: number,
     pollResultDto: PollResultDto,
-    gameResultRepository: Repository<GameResult>,
   ): Promise<GameResult> => {
-    return await gameResultRepository.save({
-      ...pollResultDto,
-      game_id,
+    const { player_name, game_session_id, info } = pollResultDto;
+    const result = await this.gameResultRepository.findOneBy({
+      player_name,
+      game_session_id,
     });
+    if (!result) {
+      const poll = { ...pollResultDto, polls: JSON.stringify([info]) };
+      return await this.gameResultRepository.save(poll);
+    }
+    const { polls } = result;
+    const { transition_id } = info;
+    const parsedPolls = JSON.parse(polls) || [];
+    const pollIndex = parsedPolls.findIndex(
+      (poll) => poll.transition_id === transition_id,
+    );
+
+    if (pollIndex < 0) parsedPolls.push(info);
+    else parsedPolls[pollIndex] = info;
+    return await this.gameResultRepository.save({
+      ...result,
+      polls: JSON.stringify(parsedPolls || ''),
+    });
+  };
+  public retrieveResult = async (game_session_id:string,game_id:number): Promise<[]> => {
+
+    // console.log( game_session_id );
+    // console.log( game_id );
+    // console.log( 'load results for scrambled words' );
+    const results = await this.gameResultRepository.findBy({ game_session_id });
+    if (!results) return [];
+    // let players = [];
+    // const resultMap = new Map();
+    // results.forEach((result) => {
+    //   const { polls, player_name } = result;
+    //   const { is_correct } = JSON.parse(polls) || {};
+    //   if (resultMap.has(player_name)) {
+    //     const value = resultMap[player_name];
+    //     resultMap[player_name] = is_correct ? value + POINT : value;
+    //   } else resultMap[player_name] = is_correct ? POINT : 0;
+    // });
+    // for (const key in resultMap) {
+    //   players = [
+    //     ...players,
+    //     {
+    //       player_name: key,
+    //       point: resultMap[key],
+    //     },
+    //   ];
+    // }
+    // return {
+    //   game_session_id,
+    //   results: players,
+    // };
   };
 }

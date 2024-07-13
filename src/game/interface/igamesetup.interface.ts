@@ -11,11 +11,7 @@ export interface IGameSetup {
     createGameDto: CreateGameDto,
     createGameRepository: Repository<CreateGame>,
   ): Promise<CreateGame>;
-  pollResult(
-    game_id: number,
-    pollResultDto: PollResultDto,
-    gameResultRepository: Repository<GameResult>,
-  ): Promise<GameResult>;
+  pollResult(pollResultDto: PollResultDto): Promise<GameResult>;
   //loadGameData(game_id: number, game_session_id: string): Promise<string>;
   loadCategories(
     game_id: number,
@@ -27,4 +23,5 @@ export interface IGameSetup {
     gameCategoryRepository: Repository<GameCategory>,
     createGameRepository: Repository<CreateGame>,
   ): Promise<CreateGame>;
+  retrieveResult(game_session_id:string, game_id:number): void;
 }
