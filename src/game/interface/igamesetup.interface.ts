@@ -6,6 +6,8 @@ import { GameResult } from '../entities/game-result.entity';
 import { GameCategory } from '../entities/game-category.entity';
 import { ChooseGameCategoryDto } from '../dto/choose-game-category.dto';
 import { CreateGameCategoryDto } from '../dto/create-game-category.dto';
+import { Trivia } from '../entities/trivia.entity';
+import { ScrambledTriviaDto } from '../dto/scrambled-trivia.dto';
 
 export interface IGameSetup {
   createGame<T>(
@@ -28,4 +30,5 @@ export interface IGameSetup {
   createCustomCategory(
     createGameCategory: CreateGameCategoryDto,
   ): Promise<GameCategory>;
+  createGameTrivias(scrambledTriviasDto: ScrambledTriviaDto): Promise<Trivia>;
 }

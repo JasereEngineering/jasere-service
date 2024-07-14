@@ -10,4 +10,5 @@ export class CreateGameCategoryDto {
   questions_per_game?: number;
   rounds_per_game?: number;
   user_id: string;
+  category_description?: string;
 }

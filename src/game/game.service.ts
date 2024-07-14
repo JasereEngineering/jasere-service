@@ -18,6 +18,8 @@ import { GameManager } from './game-manager/gamemanager';
 import { CategoryManager } from './game-manager/categorymanager';
 import { GameLevel } from './entities/game-level.entity';
 import { CreateGameCategoryDto } from './dto/create-game-category.dto';
+import { ScrambledTriviaDto } from './dto/scrambled-trivia.dto';
+import { Trivia } from './entities/trivia.entity';
 
 @Injectable()
 export class GameService {
@@ -76,6 +78,10 @@ export class GameService {
     const { game_pin } = joinGameDto;
     return await this.gameManager.findGame({ game_pin });
   };
+  public createScrambledTrivias = async (
+    scrambledTriviasDto: ScrambledTriviaDto,
+  ): Promise<Trivia> =>
+    await this.gameManager.createGameTrivias(scrambledTriviasDto);
 
   async getResults(game_session_id: string, game_id: number) {
     return this.gameManager.retrieveResult(game_id, game_session_id);

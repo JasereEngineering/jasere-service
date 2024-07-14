@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { ICategoryBasedGameSetup } from '../interface/icategorybasedgamesetup.interface';
 import { GameCategory } from '../entities/game-category.entity';
 import { CreateGame } from '../entities/create-game.entity';
 import { ChooseGameCategoryDto } from '../dto/choose-game-category.dto';

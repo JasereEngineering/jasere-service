@@ -12,6 +12,8 @@ import { GameLevel } from '../entities/game-level.entity';
 import { plainToInstance } from 'class-transformer';
 import { CreateGameCategoryDto } from '../dto/create-game-category.dto';
 import { GameCategory } from '../entities/game-category.entity';
+import { Trivia } from '../entities/trivia.entity';
+import { ScrambledTriviaDto } from '../dto/scrambled-trivia.dto';
 
 @Injectable()
 export class GameManager {
@@ -85,6 +87,14 @@ export class GameManager {
     const { game_id } = createGameCategory;
     return (await this.setGameStrategy(game_id)).createCustomCategory(
       createGameCategory,
+    );
+  };
+  public createGameTrivias = async (
+    scrambledTriviasDto: ScrambledTriviaDto,
+  ): Promise<Trivia> => {
+    const { game_id } = scrambledTriviasDto;
+    return (await this.setGameStrategy(game_id)).createGameTrivias(
+      scrambledTriviasDto,
     );
   };
 }

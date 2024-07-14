@@ -21,6 +21,9 @@ import { TriviaManager } from '../trivia/trivia-manager';
 import { GameOptions } from '../enum/game.enum';
 import { Result } from '../types/gameresult.type';
 import { CreateGameCategoryDto } from '../dto/create-game-category.dto';
+import { plainToInstance } from 'class-transformer';
+import { ScrambledTriviaDto } from '../dto/scrambled-trivia.dto';
+import { TriviaDto } from '../dto/trivia.dto';
 
 @Injectable()
 export class ScrambledWords
@@ -183,7 +186,11 @@ export class ScrambledWords
       category_name,
       user_id,
     });
-    if (!category) return this.gameCategoryRepository.save(createGameCategory);
+    if (!category)
+      return plainToInstance(
+        GameCategory,
+        this.gameCategoryRepository.save({ ...createGameCategory }),
+      );
 
     const categoryDbKeys = Object.keys(category) || [];
     const categoryDtoKeys = Object.keys(createGameCategory) || [];
@@ -196,6 +203,26 @@ export class ScrambledWords
             : createGameCategory[key];
       }
     }
-    return this.gameCategoryRepository.save(category);
+    return plainToInstance(
+      GameCategory,
+      this.gameCategoryRepository.save(category),
+    );
+  };
+  public createGameTrivias = async (
+    scrambledTriviasDto: ScrambledTriviaDto,
+  ): Promise<Trivia> => {
+    const { trivias, category_id, user_id } = scrambledTriviasDto;
+    const category = await this.gameCategoryRepository.findOneBy({
+      category_id,
+    });
+    if (!category)
+      throw new BadRequestException(
+        'Invalid category supplied. Ensure the right category is selected. ',
+      );
+    const mutate = (trivia: TriviaDto) => {
+      return { ...trivia, category_id, user_id };
+    };
+    const mutatedTrivias: TriviaDto[] = trivias.map(mutate);
+    return plainToInstance(Trivia, this.triviaRepository.save(mutatedTrivias));
   };
 }

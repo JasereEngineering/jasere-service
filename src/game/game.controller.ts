@@ -18,6 +18,7 @@ import { ChooseGameCategoryDto } from './dto/choose-game-category.dto';
 import { GameCategory } from './entities/game-category.entity';
 import { StartGameDto } from './dto/start-game.dto';
 import { CreateGameCategoryDto } from './dto/create-game-category.dto';
+import { ScrambledTriviaDto } from './dto/scrambled-trivia.dto';
 
 @Controller('game')
 export class GameController {
@@ -48,7 +49,7 @@ export class GameController {
       throw e;
     }
   }
-  @Get('categories/:game_id')
+  @Get('categories/:game_id/:type')
   @Roles('user')
   async getGameCategoryBySessionId(
     @Param('game_id') game_id: number,
@@ -123,8 +124,37 @@ export class GameController {
   ) {
     try {
       const user_id = req['sub'];
-      const updatedCreateGameCategoryDto = { ...createGameCategory, user_id };
-      return await this.gameService.createCustomCategory(createGameCategory);
+      const { category_name, game_id } = createGameCategory;
+      const category_id = await this.cryptographyService.hashUsingShaMethod(
+        `${category_name}-${game_id}-${user_id}`,
+      );
+      const updatedCreateGameCategoryDto = {
+        ...createGameCategory,
+        user_id,
+        category_id,
+        type: 'custom',
+      };
+      return await this.gameService.createCustomCategory(
+        updatedCreateGameCategoryDto,
+      );
+    } catch (e) {
+      //this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
+      throw e;
+    }
+  }
+  @Post('category/create/scrambled')
+  @Roles('user')
+  @UseGuards(AtGuard)
+  async createScrambledTrivias(
+    @Body() scrambledTriviasDto: ScrambledTriviaDto,
+    @Request() req: Request,
+  ) {
+    try {
+      const user_id = req['sub'];
+      const updatedScrambledTriviasDto = { ...scrambledTriviasDto, user_id };
+      return await this.gameService.createScrambledTrivias(
+        updatedScrambledTriviasDto,
+      );
     } catch (e) {
       //this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
