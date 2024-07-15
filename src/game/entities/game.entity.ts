@@ -9,7 +9,6 @@ import {
 
 @Entity()
 export class Game {
-  @Exclude()
   @PrimaryGeneratedColumn()
   id: number;
 
