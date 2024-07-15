@@ -7,6 +7,7 @@ import {
   Get,
   Param,
   Put,
+  Patch,
 } from '@nestjs/common';
 import { AtGuard } from 'src/auth/guards/at.guard';
 import { Roles } from 'src/roles/roles.decorator';
@@ -16,9 +17,9 @@ import { LoggerService } from 'src/logger/logger.service';
 import { CryptographyService } from 'src/cryptography/cryptography.service';
 import { ChooseGameCategoryDto } from './dto/choose-game-category.dto';
 import { GameCategory } from './entities/game-category.entity';
-import { StartGameDto } from './dto/start-game.dto';
 import { CreateGameCategoryDto } from './dto/create-game-category.dto';
 import { ScrambledTriviaDto } from './dto/scrambled-trivia.dto';
+import { CompleteCategoryDto } from './dto/complete-category.dto';
 
 @Controller('game')
 export class GameController {
@@ -49,14 +50,27 @@ export class GameController {
       throw e;
     }
   }
-  @Get('categories/:game_id/:type')
+  @Get('categories/:game_id')
   @Roles('user')
   async getGameCategoryBySessionId(
-    @Param('game_id') game_id: number,
+    @Param() params: { game_id: number; type: string },
     @Request() req: Request,
   ): Promise<GameCategory[] | void> {
     try {
-      return await this.gameService.getGameCategoriesBySession(game_id);
+      return await this.gameService.getGameCategories(params);
+    } catch (e) {
+      this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
+      throw e;
+    }
+  }
+  @Get('categories/:game_id/:type')
+  @Roles('user')
+  async getCustomGameCategory(
+    @Param() params: { game_id: number; type: string },
+    @Request() req: Request,
+  ): Promise<GameCategory[] | void> {
+    try {
+      return await this.gameService.getGameCategories(params);
     } catch (e) {
       this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
@@ -154,6 +168,24 @@ export class GameController {
       const updatedScrambledTriviasDto = { ...scrambledTriviasDto, user_id };
       return await this.gameService.createScrambledTrivias(
         updatedScrambledTriviasDto,
+      );
+    } catch (e) {
+      //this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
+      throw e;
+    }
+  }
+
+  @Patch('category/create/complete/:category_id')
+  @Roles('user')
+  @UseGuards(AtGuard)
+  async completeCustomCategorySetup(
+    @Param('category_id') category_id: string,
+    @Body() completeCustomCategorySetup: CompleteCategoryDto,
+  ) {
+    try {
+      return await this.gameService.completeCategorySetup(
+        category_id,
+        completeCustomCategorySetup,
       );
     } catch (e) {
       //this.loggerService.logActivity(req, e.getResponse(), e.getStatus());

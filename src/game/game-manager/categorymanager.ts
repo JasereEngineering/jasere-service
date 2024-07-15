@@ -13,10 +13,11 @@ export class CategoryManager {
     private gameCategoryRepository: Repository<GameCategory>,
   ) {}
   public async loadCategories(
-    id: number,
+    params: { game_id: number; type: string },
     gameStrategy: IGameSetup,
   ): Promise<GameCategory[] | void> {
-    return gameStrategy.loadCategories(id, this.gameCategoryRepository);
+    const { game_id } = params;
+    return gameStrategy.loadCategories(params, this.gameCategoryRepository);
   }
   public chooseCategory = async (
     gameStrategy: IGameSetup,
@@ -31,5 +32,8 @@ export class CategoryManager {
       gameCategoryRepository,
       createGameRepository,
     );
+  };
+  public getCategoryById = async (category_id): Promise<GameCategory> => {
+    return await this.gameCategoryRepository.findOneBy({ category_id });
   };
 }

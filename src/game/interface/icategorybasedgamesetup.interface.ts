@@ -4,10 +4,6 @@ import { ChooseGameCategoryDto } from '../dto/choose-game-category.dto';
 import { CreateGame } from '../entities/create-game.entity';
 
 export interface ICategoryBasedGameSetup {
-  loadCategories(
-    game_id: number,
-    gameCategoryRepository: Repository<GameCategory>,
-  ): void;
   chooseCategory(
     game_session_id: string,
     chooseGameCategoryDto: ChooseGameCategoryDto,

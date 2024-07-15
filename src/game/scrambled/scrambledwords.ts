@@ -24,6 +24,8 @@ import { CreateGameCategoryDto } from '../dto/create-game-category.dto';
 import { plainToInstance } from 'class-transformer';
 import { ScrambledTriviaDto } from '../dto/scrambled-trivia.dto';
 import { TriviaDto } from '../dto/trivia.dto';
+import { CompleteCategoryDto } from '../dto/complete-category.dto';
+import { GameCategoryResponse } from '../types/gameresponse.type';
 
 @Injectable()
 export class ScrambledWords
@@ -77,15 +79,16 @@ export class ScrambledWords
     return createGame;
   }
   public async loadCategories(
-    game_id: number,
+    params: { game_id: number; type: string },
     gameCategoryRepository: Repository<GameCategory>,
   ): Promise<GameCategory[]> {
-    console.log('load scambled word categories. ');
+    const { game_id, type } = params;
     if (!game_id)
       throw new BadRequestException(`this game could not be found. `);
     const categories = await gameCategoryRepository.find({
       where: {
         game_id,
+        type,
       },
     });
     if (!categories)
@@ -180,17 +183,21 @@ export class ScrambledWords
   };
   public createCustomCategory = async (
     createGameCategory: CreateGameCategoryDto,
-  ): Promise<GameCategory> => {
+  ): Promise<GameCategoryResponse> => {
+    const message = `category created successfully. `;
     const { category_name, user_id } = createGameCategory;
     const category = await this.gameCategoryRepository.findOneBy({
       category_name,
       user_id,
     });
     if (!category)
-      return plainToInstance(
-        GameCategory,
-        this.gameCategoryRepository.save({ ...createGameCategory }),
-      );
+      return {
+        message,
+        data: await plainToInstance(
+          GameCategory,
+          this.gameCategoryRepository.save({ ...createGameCategory }),
+        ),
+      };
 
     const categoryDbKeys = Object.keys(category) || [];
     const categoryDtoKeys = Object.keys(createGameCategory) || [];
@@ -203,10 +210,13 @@ export class ScrambledWords
             : createGameCategory[key];
       }
     }
-    return plainToInstance(
-      GameCategory,
-      this.gameCategoryRepository.save(category),
-    );
+    return {
+      message,
+      data: await plainToInstance(
+        GameCategory,
+        this.gameCategoryRepository.save(category),
+      ),
+    };
   };
   public createGameTrivias = async (
     scrambledTriviasDto: ScrambledTriviaDto,
@@ -224,5 +234,25 @@ export class ScrambledWords
     };
     const mutatedTrivias: TriviaDto[] = trivias.map(mutate);
     return plainToInstance(Trivia, this.triviaRepository.save(mutatedTrivias));
+  };
+  public completeCategorySetup = async (
+    category: GameCategory,
+    completeCategory: CompleteCategoryDto,
+  ): Promise<GameCategoryResponse> => {
+    if (!category) throw new BadRequestException('could not load category. ');
+    const { points, team_count, player_count } = completeCategory;
+    const updatedCategoryDto = {
+      ...category,
+      points,
+      team_count,
+      player_count,
+    };
+    return {
+      message: `category setup completed successfully.`,
+      data: await plainToInstance(
+        GameCategory,
+        this.gameCategoryRepository.save(updatedCategoryDto),
+      ),
+    };
   };
 }

@@ -8,6 +8,9 @@ import { ChooseGameCategoryDto } from '../dto/choose-game-category.dto';
 import { CreateGameCategoryDto } from '../dto/create-game-category.dto';
 import { Trivia } from '../entities/trivia.entity';
 import { ScrambledTriviaDto } from '../dto/scrambled-trivia.dto';
+import { CompleteCategoryDto } from '../dto/complete-category.dto';
+import { Result } from '../types/gameresult.type';
+import { GameCategoryResponse } from '../types/gameresponse.type';
 
 export interface IGameSetup {
   createGame<T>(
@@ -17,18 +20,22 @@ export interface IGameSetup {
   pollResult(pollResultDto: PollResultDto): Promise<GameResult>;
   //loadGameData(game_id: number, game_session_id: string): Promise<string>;
   loadCategories(
-    game_id: number,
+    params: { game_id: number; type: string },
     gameCategoryRepository: Repository<GameCategory>,
-  ): void;
+  ): Promise<GameCategory[]>;
   chooseCategory(
     game_session_id: string,
     chooseGameCategoryDto: ChooseGameCategoryDto,
     gameCategoryRepository: Repository<GameCategory>,
     createGameRepository: Repository<CreateGame>,
   ): Promise<CreateGame>;
-  retrieveResult(game_session_id: string, game_id: number): void;
+  retrieveResult(game_session_id: string, game_id: number): Promise<Result>;
   createCustomCategory(
     createGameCategory: CreateGameCategoryDto,
-  ): Promise<GameCategory>;
+  ): Promise<GameCategoryResponse>;
   createGameTrivias(scrambledTriviasDto: ScrambledTriviaDto): Promise<Trivia>;
+  completeCategorySetup(
+    category_id: GameCategory,
+    completeCategorySetup: CompleteCategoryDto,
+  ): Promise<GameCategoryResponse>;
 }

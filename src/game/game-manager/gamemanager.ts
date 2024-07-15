@@ -1,4 +1,8 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { CreateGameDto } from '../dto/create-game.dto';
 import { IGameSetup } from '../interface/igamesetup.interface';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -14,6 +18,10 @@ import { CreateGameCategoryDto } from '../dto/create-game-category.dto';
 import { GameCategory } from '../entities/game-category.entity';
 import { Trivia } from '../entities/trivia.entity';
 import { ScrambledTriviaDto } from '../dto/scrambled-trivia.dto';
+import { CategoryManager } from './categorymanager';
+import { CompleteCategoryDto } from '../dto/complete-category.dto';
+import { Result } from '../types/gameresult.type';
+import { GameCategoryResponse } from '../types/gameresponse.type';
 
 @Injectable()
 export class GameManager {
@@ -27,6 +35,7 @@ export class GameManager {
     @InjectRepository(CreateGame)
     private readonly createGameRepository: Repository<CreateGame>,
     private readonly gameResolver: GameResolver,
+    private readonly categoryManager: CategoryManager,
   ) {}
   async setGameStrategy(
     game_id: number,
@@ -76,14 +85,14 @@ export class GameManager {
   public retrieveResult = async (
     game_id: number,
     game_session_id: string,
-  ): Promise<void> =>
+  ): Promise<Result> =>
     (await this.setGameStrategy(game_id)).retrieveResult(
       game_session_id,
       game_id,
     );
   public createCustomCategory = async (
     createGameCategory: CreateGameCategoryDto,
-  ): Promise<GameCategory> => {
+  ): Promise<GameCategoryResponse> => {
     const { game_id } = createGameCategory;
     return (await this.setGameStrategy(game_id)).createCustomCategory(
       createGameCategory,
@@ -95,6 +104,23 @@ export class GameManager {
     const { game_id } = scrambledTriviasDto;
     return (await this.setGameStrategy(game_id)).createGameTrivias(
       scrambledTriviasDto,
+    );
+  };
+  public completeCategorySetup = async (
+    category_id: string,
+    completeCategorySetup: CompleteCategoryDto,
+  ): Promise<GameCategoryResponse> => {
+    const category = await this.categoryManager.getCategoryById(category_id);
+    if (!category)
+      throw new BadRequestException(
+        'unable to load category. Invalid category id is supplied. ',
+      );
+    const { game_id } = category;
+    if (!game_id)
+      throw new BadRequestException('unable to load game with game id. ');
+    return (await this.setGameStrategy(game_id)).completeCategorySetup(
+      category,
+      completeCategorySetup,
     );
   };
 }

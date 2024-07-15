@@ -35,6 +35,15 @@ export class GameCategory {
   @Column({ nullable: true })
   type: string;
 
+  @Column({ nullable: true })
+  points: number;
+
+  @Column({ nullable: true })
+  team_count: number;
+
+  @Column({ nullable: true })
+  player_count: number;
+
   @Exclude()
   @Column({ nullable: true })
   user_id: string;
