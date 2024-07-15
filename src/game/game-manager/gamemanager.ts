@@ -59,12 +59,10 @@ export class GameManager {
       createGameRepository,
     );
   };
-  public getGame = async (id: number): Promise<Game> => {
-    return this.gameRepository.findOneBy({ id });
-  };
-  public getAllGames = async (): Promise<Game[]> => {
-    return plainToInstance(Game, await this.gameRepository.find());
-  };
+  public getGame = async (id: number): Promise<Game> =>
+    this.gameRepository.findOneBy({ id });
+  public getAllGames = async (): Promise<Game[]> =>
+    plainToInstance(Game, await this.gameRepository.find());
   public findGame = async (where: any): Promise<CreateGame> => {
     return this.createGameRepository.findOne({
       where,

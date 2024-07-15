@@ -46,7 +46,7 @@ export class GameController {
       };
       return await this.gameService.createGame(updatedCreateGameDto);
     } catch (e) {
-      this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
+      //this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
     }
   }
@@ -59,7 +59,7 @@ export class GameController {
     try {
       return await this.gameService.getGameCategories(params);
     } catch (e) {
-      this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
+      //this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
     }
   }
@@ -72,7 +72,7 @@ export class GameController {
     try {
       return await this.gameService.getGameCategories(params);
     } catch (e) {
-      this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
+      //this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
     }
   }
@@ -100,7 +100,7 @@ export class GameController {
     try {
       return await this.gameService.getAllGames();
     } catch (e) {
-      this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
+      //this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
     }
   }
@@ -114,7 +114,7 @@ export class GameController {
       const { game_session_id, game_id } = params;
       return await this.gameService.getResults(game_session_id, game_id);
     } catch (e) {
-      this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
+      //this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
     }
   }

@@ -1,6 +1,4 @@
-import {
-  Injectable,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Game } from './entities/game.entity';
 import { Repository } from 'typeorm';
@@ -26,7 +24,6 @@ export class GameService {
     private createGameRepository: Repository<CreateGame>,
     @InjectRepository(GameCategory)
     private gameCategoryRepository: Repository<GameCategory>,
-    @InjectRepository(GameResult)
     private readonly gameManager: GameManager,
     private readonly categoryManager: CategoryManager,
   ) {}
@@ -62,8 +59,9 @@ export class GameService {
   };
   public getLevels = async (): Promise<GameLevel[]> =>
     await this.gameManager.getLevels();
-  public getAllGames = async (): Promise<Game[]> =>
-    await this.gameManager.getAllGames();
+  public getAllGames = async (): Promise<Game[]> => {
+    return await this.gameManager.getAllGames();
+  };
   public getGameByGameId = async (game_id: number): Promise<Game> =>
     this.gameManager.getGame(game_id);
   public createCustomCategory = async (
