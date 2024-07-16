@@ -13,7 +13,7 @@ export class TriviaManager implements ITrivia {
     private readonly triviaRepository: Repository<Trivia>,
   ) {}
   public load = async (category_id: string): Promise<string> => {
-    const triviaList = (await this.load(category_id)) || [];
+    const triviaList = (await this.get(category_id)) || [];
     const triviaLength = triviaList.length || 0;
     if (!triviaLength)
       throw new BadRequestException(

@@ -22,8 +22,6 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
 
   constructor(
     private readonly gameManager: GameManager,
-    @InjectRepository(CreateGame)
-    private createGameRepository: Repository<CreateGame>,
     private readonly gamePlayer: GamePlayerManagerService,
   ) {}
   handleDisconnect(client: Socket) {
