@@ -107,10 +107,11 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     @ConnectedSocket() client: Socket,
     @MessageBody() data: JoinGameDto,
   ) {
-    const { game_pin, event } = data;
+    const { game_pin, event, game_data } = data;
     this.server.to(game_pin).emit(event, {
       statusCode: `00`,
       statusMessage: `success`,
+      game_data,
     }); // this will notify all the clients in the room and the client can start the game
   }
 }
