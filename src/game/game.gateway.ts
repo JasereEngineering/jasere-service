@@ -92,7 +92,6 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     @MessageBody() pollResultDto: any,
   ): Promise<any> {
     const { game_id, game_session_id } = pollResultDto;
-    const game = await this.gameManager.findGame({ game_session_id });
     const gameStrategy = await this.gameManager.setGameStrategy(game_id);
     const poll = gameStrategy.pollResult(pollResultDto);
     if (poll)
@@ -104,21 +103,6 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
       statusCode: `01`,
       statusMessage: `error in polling result...`,
     });
-
-    //we have to poll result for each session that happens within the game.
-    // after every client sends in the result, we will need to submit that data to the db
-    //
-    // const pollResult = await this.gameService.pollResult(pollResultDto);
-    // if (!pollResult) {
-    //   client.emit('poll', {
-    //     statusCode: `01`,
-    //     statusMessage: `error in polling result....`,
-    //   });
-    // }
-    // client.emit('poll', {
-    //   statusCode: `00`,
-    //   statusMessage: `success in polling result.. `,
-    // });
   }
   @SubscribeMessage('start')
   async startGame(

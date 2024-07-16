@@ -36,6 +36,8 @@ export class CreateGame {
   description: string;
   @Column({ nullable: true })
   player_count: number;
+  @Column({ nullable: true })
+  difficulty_level: number;
 
   @Column({ default: false })
   isActive: boolean;

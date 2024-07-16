@@ -15,4 +15,5 @@ export class CreateGameDto {
   trivia?: string;
   description?: string;
   player_count?: number;
+  difficulty_level: number;
 }
