@@ -10,9 +10,6 @@ import {
 import { JoinGameDto } from './dto/join-game.dto';
 import { Server, Socket } from 'socket.io';
 import { GameManager } from './game-manager/gamemanager';
-import { InjectRepository } from '@nestjs/typeorm';
-import { CreateGame } from './entities/create-game.entity';
-import { Repository } from 'typeorm';
 import { GamePlayerManagerService } from 'src/game-player-manager/game-player-manager.service';
 
 @WebSocketGateway({ namespace: 'game', cors: true })
@@ -110,20 +107,10 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     @MessageBody() data: JoinGameDto,
   ) {
     const { game_pin, event, game_data } = data;
-    this.server.to(game_pin).emit(event, {
+    this.server.to(game_pin).emit('start', {
       statusCode: `00`,
       statusMessage: `success`,
       game_data,
     }); // this will notify all the clients in the room and the client can start the game
   }
 }
-
-/*
-
-1: broadcast list of players to the join event
-2: return time for each trivia question to be used by the client
-
-{"statusCode":"00","statusMessage":"success", "players":[]}
-
-
-*/
