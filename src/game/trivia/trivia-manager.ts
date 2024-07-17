@@ -29,11 +29,12 @@ export class TriviaManager implements ITrivia {
         this.helperService.generateRandomNumberFromArrayLength(triviaLength);
       if (!set.has(rand)) {
         const questionTrivia = triviaList[rand];
-        const { question, answer, hint } = questionTrivia;
+        const { question, answer, hint, id } = questionTrivia;
         const triviaPayload = {
           question,
           answer,
           hint,
+          id,
         };
 
         tempTrivia = [...tempTrivia, triviaPayload];

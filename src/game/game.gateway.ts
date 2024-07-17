@@ -106,11 +106,25 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     @ConnectedSocket() client: Socket,
     @MessageBody() data: JoinGameDto,
   ) {
-    const { game_pin, event, game_data } = data;
+    const { game_pin, game_data } = data;
+    const game = await this.gameManager.findGame({ game_pin });
+    if (!game)
+      return client.emit('start', {
+        statusCode: `01`,
+        statusMessage: `it appears this game pin is incorrect. `,
+      });
+
+    const { difficulty_level, name, game_session_id } = game;
+
     this.server.to(game_pin).emit('start', {
       statusCode: `00`,
       statusMessage: `success`,
-      game_data,
+      game_data: {
+        trivia: game_data,
+        difficulty_level,
+        name,
+        game_session_id,
+      },
     }); // this will notify all the clients in the room and the client can start the game
   }
 }
