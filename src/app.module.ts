@@ -1,4 +1,9 @@
-import { Module } from '@nestjs/common';
+import {
+  MiddlewareConsumer,
+  Module,
+  NestModule,
+  RequestMethod,
+} from '@nestjs/common';
 import { UserModule } from './user/user.module';
 import { CreatorService } from './creator/creator.service';
 import { AuthModule } from './auth/auth.module';
@@ -8,6 +13,8 @@ import { HelperModule } from './helper/helper.module';
 import { LoggerModule } from './logger/logger.module';
 import { ConfigModule } from './config/config.module';
 import { ConfigService } from './config/config.service';
+import { LoggerMiddleware } from './logger/logger.middleware';
+import { Logger } from './logger/entities/logger.entity';
 
 @Module({
   imports: [
@@ -27,10 +34,17 @@ import { ConfigService } from './config/config.service';
         retryAttempts: 3,
       }),
     }),
+    TypeOrmModule.forFeature([Logger]),
     GameModule,
     HelperModule,
     LoggerModule,
   ],
   providers: [CreatorService],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer
+      .apply(LoggerMiddleware)
+      .forRoutes({ path: '*', method: RequestMethod.ALL });
+  }
+}

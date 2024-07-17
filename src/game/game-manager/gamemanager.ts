@@ -21,7 +21,10 @@ import { ScrambledTriviaDto } from '../dto/scrambled-trivia.dto';
 import { CategoryManager } from './categorymanager';
 import { CompleteCategoryDto } from '../dto/complete-category.dto';
 import { Result } from '../types/gameresult.type';
-import { GameCategoryResponse } from '../types/gameresponse.type';
+import {
+  CreateGameResponse,
+  GameCategoryResponse,
+} from '../types/gameresponse.type';
 
 @Injectable()
 export class GameManager {
@@ -53,7 +56,7 @@ export class GameManager {
   public createGame = async (
     createGameDto: CreateGameDto,
     createGameRepository: Repository<CreateGame>,
-  ): Promise<CreateGame> => {
+  ): Promise<CreateGameResponse> => {
     return this.gameStrategy.createGame<Repository<CreateGame>>(
       createGameDto,
       createGameRepository,

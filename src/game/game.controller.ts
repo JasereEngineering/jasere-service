@@ -13,7 +13,6 @@ import { AtGuard } from 'src/auth/guards/at.guard';
 import { Roles } from 'src/roles/roles.decorator';
 import { GameService } from './game.service';
 import { CreateGameDto } from './dto/create-game.dto';
-import { LoggerService } from 'src/logger/logger.service';
 import { CryptographyService } from 'src/cryptography/cryptography.service';
 import { ChooseGameCategoryDto } from './dto/choose-game-category.dto';
 import { GameCategory } from './entities/game-category.entity';
@@ -25,7 +24,6 @@ import { CompleteCategoryDto } from './dto/complete-category.dto';
 export class GameController {
   constructor(
     private readonly gameService: GameService,
-    private readonly loggerService: LoggerService,
     private readonly cryptographyService: CryptographyService,
   ) {}
 
@@ -90,7 +88,6 @@ export class GameController {
         game_session_id,
       );
     } catch (e) {
-      this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
     }
   }
@@ -100,7 +97,6 @@ export class GameController {
     try {
       return await this.gameService.getAllGames();
     } catch (e) {
-      //this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
     }
   }
@@ -114,7 +110,6 @@ export class GameController {
       const { game_session_id, game_id } = params;
       return await this.gameService.getResults(game_session_id, game_id);
     } catch (e) {
-      //this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
     }
   }
@@ -125,7 +120,6 @@ export class GameController {
     try {
       return await this.gameService.getLevels();
     } catch (e) {
-      //this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
     }
   }
@@ -152,7 +146,6 @@ export class GameController {
         updatedCreateGameCategoryDto,
       );
     } catch (e) {
-      //this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
     }
   }
@@ -174,7 +167,6 @@ export class GameController {
       throw e;
     }
   }
-
   @Patch('category/create/complete/:category_id')
   @Roles('user')
   @UseGuards(AtGuard)
@@ -188,7 +180,6 @@ export class GameController {
         completeCustomCategorySetup,
       );
     } catch (e) {
-      //this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
     }
   }

@@ -25,7 +25,10 @@ import { plainToInstance } from 'class-transformer';
 import { ScrambledTriviaDto } from '../dto/scrambled-trivia.dto';
 import { TriviaDto } from '../dto/trivia.dto';
 import { CompleteCategoryDto } from '../dto/complete-category.dto';
-import { GameCategoryResponse } from '../types/gameresponse.type';
+import {
+  CreateGameResponse,
+  GameCategoryResponse,
+} from '../types/gameresponse.type';
 
 @Injectable()
 export class ScrambledWords
@@ -44,7 +47,9 @@ export class ScrambledWords
   ) {
     super(helperService, createGameRepository, triviaRepository);
   }
-  public async createGame(createGameDto: CreateGameDto): Promise<CreateGame> {
+  public async createGame(
+    createGameDto: CreateGameDto,
+  ): Promise<CreateGameResponse> {
     const { name, category_id } = createGameDto;
     const isGameCreated = await this.isGameAlreadyCreated(
       createGameDto,
@@ -61,11 +66,6 @@ export class ScrambledWords
     if (isActiveGameExist)
       throw new ConflictException(`this game session already exists. `);
 
-    /*
-    if trivia is empty, this could mean two things, either 
-    the category id is invalid or the user is creating custom category
-    */
-
     const trivia = await this.triviaManagerService.load(category_id);
     const game_pin = this.generateGamePin();
     const createGame = await this.createGameRepository.save({
@@ -76,7 +76,10 @@ export class ScrambledWords
     if (!createGame)
       throw new BadRequestException(`error in setting up ${name}`);
 
-    return createGame;
+    return {
+      message: `${name} has been created succesfully. `,
+      data: createGame,
+    };
   }
   public async loadCategories(
     params: { game_id: number; type: string },

@@ -10,18 +10,10 @@ export class LoggerService {
     @InjectRepository(Logger)
     private readonly loggerRepository: Repository<Logger>,
   ) {}
-  async logActivity(
-    request: Request,
-    response: Response | any,
-    statusCode: number,
-  ) {
-    const { body, url, method } = request;
+  async logActivity(request: any, response: any) {
     const logger = {
-      url,
-      body: JSON.stringify(body),
-      method,
-      response: JSON.stringify(response),
-      statusCode,
+      request,
+      response,
     };
     return this.loggerRepository.save(logger);
   }

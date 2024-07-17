@@ -15,7 +15,10 @@ import { CreateGameCategoryDto } from './dto/create-game-category.dto';
 import { ScrambledTriviaDto } from './dto/scrambled-trivia.dto';
 import { Trivia } from './entities/trivia.entity';
 import { Result } from './types/gameresult.type';
-import { GameCategoryResponse } from './types/gameresponse.type';
+import {
+  CreateGameResponse,
+  GameCategoryResponse,
+} from './types/gameresponse.type';
 
 @Injectable()
 export class GameService {
@@ -27,7 +30,9 @@ export class GameService {
     private readonly gameManager: GameManager,
     private readonly categoryManager: CategoryManager,
   ) {}
-  async createGame(createGameDto: CreateGameDto): Promise<CreateGame | void> {
+  async createGame(
+    createGameDto: CreateGameDto,
+  ): Promise<CreateGameResponse | void> {
     const { game_id } = createGameDto;
     await this.gameManager.setGameStrategy(game_id);
     return this.gameManager.createGame(

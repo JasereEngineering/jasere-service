@@ -10,13 +10,16 @@ import { Trivia } from '../entities/trivia.entity';
 import { ScrambledTriviaDto } from '../dto/scrambled-trivia.dto';
 import { CompleteCategoryDto } from '../dto/complete-category.dto';
 import { Result } from '../types/gameresult.type';
-import { GameCategoryResponse } from '../types/gameresponse.type';
+import {
+  CreateGameResponse,
+  GameCategoryResponse,
+} from '../types/gameresponse.type';
 
 export interface IGameSetup {
   createGame<T>(
     createGameDto: CreateGameDto,
     createGameRepository: Repository<CreateGame>,
-  ): Promise<CreateGame>;
+  ): Promise<CreateGameResponse>;
   pollResult(pollResultDto: PollResultDto): Promise<GameResult>;
   //loadGameData(game_id: number, game_session_id: string): Promise<string>;
   loadCategories(
