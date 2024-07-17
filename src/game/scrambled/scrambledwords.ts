@@ -128,23 +128,30 @@ export class ScrambledWords
     pollResultDto: PollResultDto,
   ): Promise<GameResult> => {
     const { player_name, game_session_id, info } = pollResultDto;
+    const { trivia_id, selected_answer } = info;
+    const question = await this.triviaManagerService.getById(trivia_id);
+    if (!question) return null;
+    const { answer } = question;
+
+    const is_correct = selected_answer.toLowerCase() === answer.toLowerCase();
+    const updatedInfo = { ...info, answer, is_correct };
     const result = await this.gameResultRepository.findOneBy({
       player_name,
       game_session_id,
     });
     if (!result) {
-      const poll = { ...pollResultDto, polls: JSON.stringify([info]) };
+      const poll = { ...pollResultDto, polls: JSON.stringify([updatedInfo]) };
       return await this.gameResultRepository.save(poll);
     }
     const { polls } = result;
-    const { transition_id } = info;
+    const { transition_id } = updatedInfo;
     const parsedPolls = JSON.parse(polls) || [];
     const pollIndex = parsedPolls.findIndex(
       (poll) => poll.transition_id === transition_id,
     );
 
-    if (pollIndex < 0) parsedPolls.push(info);
-    else parsedPolls[pollIndex] = info;
+    if (pollIndex < 0) parsedPolls.push(updatedInfo);
+    else parsedPolls[pollIndex] = updatedInfo;
     return await this.gameResultRepository.save({
       ...result,
       polls: JSON.stringify(parsedPolls || ''),

@@ -77,11 +77,13 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
       });
 
     this.joinRoom(`${game_pin}`, client);
+    const players = await this.gamePlayer.get(game_pin);
 
-    client.emit('join', {
+    this.server.to(game_pin).emit('join', {
       statusCode: `00`,
       statusMessage: `success`,
       player_name,
+      players,
     });
   }
   @SubscribeMessage('poll-answer')
@@ -115,3 +117,13 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     }); // this will notify all the clients in the room and the client can start the game
   }
 }
+
+/*
+
+1: broadcast list of players to the join event
+2: return time for each trivia question to be used by the client
+
+{"statusCode":"00","statusMessage":"success", "players":[]}
+
+
+*/

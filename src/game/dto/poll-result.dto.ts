@@ -8,6 +8,9 @@ export class PollResultDto {
   player_name: string;
   info: {
     transition_id: string;
+    trivia_id: number;
+    selected_answer: string;
+    time_to_answer: number;
   };
   polls?: string;
 }

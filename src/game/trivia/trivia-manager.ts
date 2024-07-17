@@ -52,4 +52,7 @@ export class TriviaManager implements ITrivia {
     });
     return trivia;
   };
+  public getById = async (id: number): Promise<Trivia> => {
+    return await this.triviaRepository.findOneBy({ id });
+  };
 }

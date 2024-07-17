@@ -1,3 +1,4 @@
+import { Exclude } from 'class-transformer';
 import {
   Entity,
   Column,
@@ -14,15 +15,17 @@ export class GamePlayer {
   @Column()
   player_name: string;
 
+  @Exclude()
   @Column()
   client_id: string;
 
+  @Exclude()
   @Column()
   game_pin: string;
-
+  @Exclude()
   @CreateDateColumn({ type: 'timestamp' })
   createdAt: Date;
-
+  @Exclude()
   @UpdateDateColumn({ type: 'timestamp' })
   updatedAt: Date;
 }

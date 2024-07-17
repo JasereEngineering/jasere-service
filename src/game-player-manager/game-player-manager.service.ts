@@ -2,9 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { GamePlayer } from './entities/game-player.entity';
 import { Repository } from 'typeorm';
+import { IGamePlayerManager } from './interface/igameplayermanager.interface';
+import { plainToInstance } from 'class-transformer';
 
 @Injectable()
-export class GamePlayerManagerService {
+export class GamePlayerManagerService implements IGamePlayerManager {
   constructor(
     @InjectRepository(GamePlayer)
     private gamePlayerRepository: Repository<GamePlayer>,
@@ -22,5 +24,9 @@ export class GamePlayerManagerService {
       return await this.gamePlayerRepository.update(updateCriteria, player);
     return await this.gamePlayerRepository.save(player);
   };
-  public delete = async (): Promise<string> => '';
+  public get = async (game_pin: string): Promise<GamePlayer[]> =>
+    plainToInstance(
+      GamePlayer,
+      await this.gamePlayerRepository.find({ where: { game_pin } }),
+    );
 }
