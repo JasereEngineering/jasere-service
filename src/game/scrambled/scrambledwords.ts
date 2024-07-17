@@ -265,4 +265,10 @@ export class ScrambledWords
       ),
     };
   };
+  public getCategoryById = async (category_id): Promise<GameCategory> => {
+    return plainToInstance(
+      GameCategory,
+      await this.gameCategoryRepository.findOneBy({ category_id }),
+    );
+  };
 }

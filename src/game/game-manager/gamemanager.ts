@@ -83,6 +83,12 @@ export class GameManager {
     });
     return plainToInstance(GameLevel, levels);
   };
+  public getLevelById = async (level_value: number): Promise<GameLevel> => {
+    return plainToInstance(
+      GameLevel,
+      await this.gameLevelRepository.findOneBy({ level_value }),
+    );
+  };
   public retrieveResult = async (
     game_id: number,
     game_session_id: string,
@@ -123,5 +129,11 @@ export class GameManager {
       category,
       completeCategorySetup,
     );
+  };
+  public getCategoryById = async (
+    category_id: string,
+    game_id: number,
+  ): Promise<GameCategory> => {
+    return (await this.setGameStrategy(game_id)).getCategoryById(category_id);
   };
 }

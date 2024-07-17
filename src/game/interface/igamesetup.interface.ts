@@ -41,4 +41,5 @@ export interface IGameSetup {
     category_id: GameCategory,
     completeCategorySetup: CompleteCategoryDto,
   ): Promise<GameCategoryResponse>;
+  getCategoryById(category_id: string): Promise<GameCategory>;
 }
