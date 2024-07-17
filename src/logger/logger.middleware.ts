@@ -51,7 +51,7 @@ export class LoggerMiddleware implements NestMiddleware {
       const body = Buffer.concat(chunkBuffers).toString('utf8');
       const responseLog = JSON.stringify({
         statusCode: res.statusCode,
-        body: JSON.parse(body) || body || {},
+        body: body ? JSON.parse(body) : null,
       });
       this.loggerService.logActivity(requestLog, responseLog);
       rawResponseEnd.apply(res, resArgs);
