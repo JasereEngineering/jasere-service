@@ -93,6 +93,7 @@ export class ScrambledWords
         game_id,
         type,
       },
+      order: { category_name: 'ASC' },
     });
     if (!categories)
       throw new BadRequestException(`not able to return list of categories. `);
