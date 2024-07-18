@@ -12,10 +12,11 @@ export class UserService {
   ) {}
 
   private async findOneBy(condition): Promise<User> {
-    return plainToInstance(
+    const user = plainToInstance(
       User,
       await this.userRepository.findOneBy(condition),
     );
+    return user;
   }
   async create(createUserDto: CreateUserDto) {
     const create = this.userRepository.create();
