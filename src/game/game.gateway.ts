@@ -75,7 +75,8 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
 
     this.joinRoom(`${game_pin}`, client);
     const players = await this.gamePlayer.get(game_pin);
-    const { name, difficulty_level, category_id, game_id } = createdGame;
+    const { name, difficulty_level, category_id, game_id, game_session_id } =
+      createdGame;
     const modified_difficulty_level = difficulty_level || 1;
     const game_level = await this.gameManager.getLevelById(
       modified_difficulty_level,
@@ -99,6 +100,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
         difficulty_level: level,
         category_name,
         game_name,
+        game_session_id,
       },
     });
   }
