@@ -84,11 +84,8 @@ export class GameService {
   ): Promise<Trivia> =>
     await this.gameManager.createGameTrivias(scrambledTriviasDto);
 
-  public getResults = async (
-    game_session_id: string,
-    game_id: number,
-  ): Promise<Result> => {
-    return this.gameManager.retrieveResult(game_id, game_session_id);
+  public getResults = async (game_session_id: string): Promise<Result> => {
+    return this.gameManager.retrieveResult(game_session_id);
   };
   public completeCategorySetup = async (
     category_id,

@@ -89,14 +89,18 @@ export class GameManager {
       await this.gameLevelRepository.findOneBy({ level_value }),
     );
   };
-  public retrieveResult = async (
-    game_id: number,
-    game_session_id: string,
-  ): Promise<Result> =>
-    (await this.setGameStrategy(game_id)).retrieveResult(
+  public retrieveResult = async (game_session_id: string): Promise<Result> => {
+    const createdGame = await this.createGameRepository.findOneBy({
+      game_session_id,
+    });
+    if (!createdGame)
+      throw new BadRequestException('unable to load game with game session id');
+    const { game_id } = createdGame;
+    return (await this.setGameStrategy(game_id)).retrieveResult(
       game_session_id,
       game_id,
     );
+  };
   public createCustomCategory = async (
     createGameCategory: CreateGameCategoryDto,
   ): Promise<GameCategoryResponse> => {

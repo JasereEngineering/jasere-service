@@ -100,15 +100,15 @@ export class GameController {
       throw e;
     }
   }
-  @Get('result/:game_session_id/:game_id')
+  @Get('result/:game_session_id')
   @Roles('user')
   async getResults(
     @Request() req: Request,
-    @Param() params: { game_session_id: string; game_id: number },
+    @Param() params: { game_session_id: string },
   ) {
     try {
-      const { game_session_id, game_id } = params;
-      return await this.gameService.getResults(game_session_id, game_id);
+      const { game_session_id } = params;
+      return await this.gameService.getResults(game_session_id);
     } catch (e) {
       throw e;
     }
