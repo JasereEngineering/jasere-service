@@ -13,7 +13,7 @@ export class GameResult {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column()
+  @Column({ nullable: true })
   game_id: number;
 
   @Column()

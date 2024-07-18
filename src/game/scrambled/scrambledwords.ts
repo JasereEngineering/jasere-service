@@ -172,7 +172,9 @@ export class ScrambledWords
       resultMap[player_name] = parsedPolls.reduce((acc, value) => {
         const { is_correct, time_to_answer } = value;
         return is_correct
-          ? acc + GAME_POINT + TIME_DEPENDANT / time_to_answer
+          ? acc +
+              GAME_POINT +
+              TIME_DEPENDANT / (!time_to_answer ? 1 : time_to_answer)
           : acc;
       }, 0);
     });
@@ -188,7 +190,7 @@ export class ScrambledWords
     }
     return {
       game_session_id,
-      results: players,
+      results: players.sort((a, b) => (a.point > b.point ? 1 : -1)),
     };
   };
   public createCustomCategory = async (
