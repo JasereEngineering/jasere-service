@@ -139,6 +139,8 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
       category_id,
       game_id,
     );
+    const system_game = await this.gameManager.getGame(game_id);
+    const game_name = system_game.name || '';
     const { category_name } = category;
 
     this.server.to(game_pin).emit('start', {
@@ -151,6 +153,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
         name,
         game_session_id,
         category_name,
+        game_name,
       },
     }); // this will notify all the clients in the room and the client can start the game
   }
