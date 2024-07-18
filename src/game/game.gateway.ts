@@ -84,6 +84,8 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
       category_id,
       game_id,
     );
+    const system_game = await this.gameManager.getGame(game_id);
+    const game_name = system_game.name || '';
     const { level } = game_level;
     const { category_name } = category;
     this.server.to(game_pin).emit('join', {
@@ -96,6 +98,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
         difficulty_level_id: modified_difficulty_level,
         difficulty_level: level,
         category_name,
+        game_name,
       },
     });
   }
