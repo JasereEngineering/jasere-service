@@ -208,7 +208,10 @@ export class ScrambledWords
         message,
         data: await plainToInstance(
           GameCategory,
-          this.gameCategoryRepository.save({ ...createGameCategory }),
+          this.gameCategoryRepository.save({
+            ...createGameCategory,
+            category_name: category_name.toLowerCase(),
+          }),
         ),
       };
 
