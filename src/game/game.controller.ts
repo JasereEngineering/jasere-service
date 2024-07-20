@@ -44,7 +44,6 @@ export class GameController {
       };
       return await this.gameService.createGame(updatedCreateGameDto);
     } catch (e) {
-      //this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
     }
   }
@@ -57,7 +56,6 @@ export class GameController {
     try {
       return await this.gameService.getGameCategories(params);
     } catch (e) {
-      //this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
     }
   }
@@ -70,7 +68,6 @@ export class GameController {
     try {
       return await this.gameService.getGameCategories(params);
     } catch (e) {
-      //this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
     }
   }
@@ -163,7 +160,6 @@ export class GameController {
         updatedScrambledTriviasDto,
       );
     } catch (e) {
-      //this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
     }
   }

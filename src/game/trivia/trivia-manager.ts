@@ -20,7 +20,7 @@ export class TriviaManager implements ITrivia {
         `we were not able to pull trivia questions. `,
       );
 
-    const limit = 5;
+    const limit = triviaLength < 5 ? triviaLength : 5;
     let tempTrivia = [];
     const set = new Set();
 
