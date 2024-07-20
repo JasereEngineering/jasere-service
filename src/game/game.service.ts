@@ -7,7 +7,6 @@ import { CreateGame } from './entities/create-game.entity';
 import { GameCategory } from './entities/game-category.entity';
 import { ChooseGameCategoryDto } from './dto/choose-game-category.dto';
 import { JoinGameDto } from './dto/join-game.dto';
-import { GameResult } from './entities/game-result.entity';
 import { GameManager } from './game-manager/gamemanager';
 import { CategoryManager } from './game-manager/categorymanager';
 import { GameLevel } from './entities/game-level.entity';
