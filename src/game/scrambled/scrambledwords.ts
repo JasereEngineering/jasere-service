@@ -148,13 +148,13 @@ export class ScrambledWords
       return await this.gameResultRepository.save(poll);
     }
     const { polls } = result;
-    const { transition_id } = updatedInfo;
     const parsedPolls = JSON.parse(polls) || [];
+    const { transition_id } = parsedPolls;
     const pollIndex = parsedPolls.findIndex(
       (poll) => poll.transition_id === transition_id,
     );
 
-    if (pollIndex < 0) parsedPolls.push(updatedInfo);
+    if (pollIndex <= 0) parsedPolls.push(updatedInfo);
     else parsedPolls[pollIndex] = updatedInfo;
     return await this.gameResultRepository.save({
       ...result,
@@ -175,7 +175,9 @@ export class ScrambledWords
         return is_correct
           ? acc +
               GAME_POINT +
-              TIME_DEPENDANT / (!time_to_answer ? 1 : time_to_answer)
+              Math.round(
+                TIME_DEPENDANT / (!time_to_answer ? 1 : time_to_answer),
+              )
           : acc;
       }, 0);
     });
