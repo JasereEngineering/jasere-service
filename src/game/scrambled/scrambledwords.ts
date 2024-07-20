@@ -66,8 +66,14 @@ export class ScrambledWords
     if (isActiveGameExist)
       throw new ConflictException(`this game session already exists. `);
 
-    const trivia = await this.triviaManagerService.load(category_id);
-    console.log(trivia);
+    const category = await this.gameCategoryRepository.findOneBy({
+      category_id,
+    });
+    const { questions_per_game } = category;
+    const trivia = await this.triviaManagerService.load(
+      category_id,
+      questions_per_game,
+    );
     const game_pin = this.generateGamePin();
     const createGame = await this.createGameRepository.save({
       ...createGameDto,

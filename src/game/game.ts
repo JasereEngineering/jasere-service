@@ -2,7 +2,6 @@ import { Repository } from 'typeorm';
 import { CreateGame } from './entities/create-game.entity';
 import { CreateGameDto } from './dto/create-game.dto';
 import { GameOptions } from './enum/game.enum';
-import { InjectRepository } from '@nestjs/typeorm';
 
 export abstract class Game {
   protected helperService;

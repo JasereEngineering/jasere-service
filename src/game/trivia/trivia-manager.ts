@@ -4,6 +4,7 @@ import { Trivia } from '../entities/trivia.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { HelperService } from 'src/helper/helper.service';
+import { GameOptions } from '../enum/game.enum';
 
 @Injectable()
 export class TriviaManager implements ITrivia {
@@ -12,7 +13,10 @@ export class TriviaManager implements ITrivia {
     @InjectRepository(Trivia)
     private readonly triviaRepository: Repository<Trivia>,
   ) {}
-  public load = async (category_id: string): Promise<string> => {
+  public load = async (
+    category_id: string,
+    questions_per_game: number,
+  ): Promise<string> => {
     const triviaList = (await this.get(category_id)) || [];
     const triviaLength = triviaList.length || 0;
     if (!triviaLength)
@@ -20,7 +24,11 @@ export class TriviaManager implements ITrivia {
         `we were not able to pull trivia questions. `,
       );
 
-    const limit = triviaLength < 5 ? triviaLength : 5;
+    const { TRIVIA_COUNT } = GameOptions;
+    const limit =
+      questions_per_game < TRIVIA_COUNT || triviaLength < TRIVIA_COUNT
+        ? triviaLength
+        : TRIVIA_COUNT;
     let tempTrivia = [];
     const set = new Set();
 
