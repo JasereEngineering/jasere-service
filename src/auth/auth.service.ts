@@ -1,29 +1,28 @@
-import {
-  BadRequestException,
-  ConflictException,
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { UserService } from 'src/user/user.service';
-import { SignIn } from 'src/types/signin.type';
-import { CreateUserDto } from 'src/user/dto/create-user.dto';
-import { User } from 'src/user/entities/user.entity';
-import { CryptographyService } from 'src/cryptography/cryptography.service';
-import { Token } from 'src/types/token.type';
 import { ConfigService } from 'src/config/config.service';
+import { Token } from 'src/types/token.type';
+import { UserService } from 'src/user/user.service';
+import { IGAccessTokenType } from './type/auth.type';
+import { CustomRestService } from 'src/custom-rest/custom-rest.service';
 
-@Injectable()
-export class AuthService {
+export abstract class AuthService {
+  protected userService: UserService;
+  protected jwtService: JwtService;
+  protected configService: ConfigService;
+
   constructor(
-    private usersService: UserService,
-    private jwtService: JwtService,
-    private cryptographyService: CryptographyService,
-    private readonly configService: ConfigService,
-  ) {}
+    userService: UserService,
+    jwtService: JwtService,
+    configService: ConfigService,
+  ) {
+    this.userService = userService;
+    this.jwtService = jwtService;
+    this.configService = configService;
+  }
 
-  private async generateTokens(user_id: string): Promise<Token> {
-    const user = await this.usersService.findOneById(user_id);
+  protected async generateTokens(user_id: string): Promise<Token> {
+    const user = await this.userService.findOneById(user_id);
     if (!user) throw new UnauthorizedException();
     const payload = { sub: user.user_id, username: user.username };
     const [access_token, refresh_token] = await Promise.all([
@@ -42,60 +41,32 @@ export class AuthService {
       refresh_token,
     };
   }
-  async signIn(username: string, pass: string): Promise<SignIn> {
-    const errorResponse = `incorrect username/password combination`;
-    const user = await this.usersService.findOne(username);
-    if (!user) throw new BadRequestException(errorResponse);
-    const comparePassword = await this.cryptographyService.comparePassword({
-      hashedPassword: user?.password,
-      pass,
-    });
-    if (!comparePassword) throw new BadRequestException(errorResponse);
-
-    const { password, user_id, ...result } = user;
-    const { access_token, refresh_token } = await this.generateTokens(user_id);
-
-    return {
-      result,
-      access_token,
-      refresh_token,
-    };
-  }
-  async register(createUserDto: CreateUserDto): Promise<User | any> {
-    try {
-      const { email, username } = createUserDto;
-      const findByEmail = await this.usersService.findOneByEmail(email);
-      const findByUsername = await this.usersService.findOne(username);
-      if (findByEmail || findByUsername)
-        throw new ConflictException(`this user alreay exists. `);
-      const user_id = await this.cryptographyService.hashUsingShaMethod(
-        `${username}-${email}`,
-      );
-      createUserDto['password'] = await this.cryptographyService.hashPassword(
-        createUserDto.password,
-      );
-      createUserDto['user_id'] = user_id;
-
-      const user = await this.usersService.create(createUserDto);
-      const { access_token, refresh_token } = await this.generateTokens(
-        user_id,
-      );
-      const { password, ...result } = user;
-      return {
-        result,
-        message: `registered successfully. `,
-        access_token,
-        refresh_token,
-      };
-    } catch (e) {
-      throw e;
-    }
-  }
-  async refreshToken(user_id: string): Promise<Token> {
+  protected refreshToken = async (user_id: string): Promise<Token> => {
     const { access_token, refresh_token } = await this.generateTokens(user_id);
     return {
       access_token,
       refresh_token,
     };
-  }
+  };
+  protected requestAccessTokenFromThirdParty = async (
+    redirectCode: string,
+    customRestService: CustomRestService,
+  ): Promise<IGAccessTokenType | null> => {
+    // generate the access token from IG to get the access token
+    // uncomment the below the code when we are live on social media authentication
+
+    // const form = new FormData();
+    // form.append('client_id', this.configService.get('IG_CLIENT_ID'));
+    // form.append('client_secret',this.configService.get('IG_CLIENT_SECRET'));
+    // form.append('grant_type',this.configService.get('IG_GRANT_TYPE'));
+    // form.append('redirect_uri',this.configService.get('IG_REDIRECT_URI'));
+    // form.append('code',redirectCode);
+
+    // const getAccessToken = await customRestService.post<FormData>(`${this.configService.get('IG_ACCESS_TOKEN_API')}`,form);
+    const access_token = this.configService.get('IG_TEST_ACCESS_TOKEN') || '';
+    return {
+      access_token,
+      user_id: '<<USER_ID_GOTTEN_FROM_THIRD_PARTY>>',
+    };
+  };
 }
