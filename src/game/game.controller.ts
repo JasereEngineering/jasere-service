@@ -73,7 +73,7 @@ export class GameController {
   }
   @Put('category/:game_session_id')
   @Roles('user')
-  @UseGuards(AtGuard)
+  //@UseGuards(AtGuard)
   async chooseGameCategory(
     @Param('game_session_id') game_session_id: string,
     @Body() chooseGameCategoryDto: ChooseGameCategoryDto,
@@ -112,7 +112,7 @@ export class GameController {
   }
   @Get('levels')
   @Roles('user')
-  @UseGuards(AtGuard)
+  //@UseGuards(AtGuard)
   async getLevels() {
     try {
       return await this.gameService.getLevels();
@@ -122,7 +122,7 @@ export class GameController {
   }
   @Post('category/create')
   @Roles('user')
-  @UseGuards(AtGuard)
+  //@UseGuards(AtGuard)
   async createCustomCategory(
     @Body() createGameCategory: CreateGameCategoryDto,
     @Request() req: Request,
@@ -148,7 +148,7 @@ export class GameController {
   }
   @Post('category/create/scrambled')
   @Roles('user')
-  @UseGuards(AtGuard)
+  //@UseGuards(AtGuard)
   async createScrambledTrivias(
     @Body() scrambledTriviasDto: ScrambledTriviaDto,
     @Request() req: Request,
@@ -165,7 +165,7 @@ export class GameController {
   }
   @Patch('category/create/complete/:category_id')
   @Roles('user')
-  @UseGuards(AtGuard)
+  //@UseGuards(AtGuard)
   async completeCustomCategorySetup(
     @Param('category_id') category_id: string,
     @Body() completeCustomCategorySetup: CompleteCategoryDto,

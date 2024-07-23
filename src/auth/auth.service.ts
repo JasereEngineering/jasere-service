@@ -41,13 +41,6 @@ export abstract class AuthService {
       refresh_token,
     };
   }
-  protected refreshToken = async (user_id: string): Promise<Token> => {
-    const { access_token, refresh_token } = await this.generateTokens(user_id);
-    return {
-      access_token,
-      refresh_token,
-    };
-  };
   protected requestAccessTokenFromThirdParty = async (
     redirectCode: string,
     customRestService: CustomRestService,
