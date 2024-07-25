@@ -56,12 +56,16 @@ export class AuthCustomService extends AuthService implements IAuthentication {
       const user_id = await this.cryptographyService.hashUsingShaMethod(
         `${username}-${email}`,
       );
-      createUserDto['password'] = await this.cryptographyService.hashPassword(
+      const hashedPassword = await this.cryptographyService.hashPassword(
         createUserDto.password,
       );
-      createUserDto['user_id'] = user_id;
 
-      const user = await this.userService.create(createUserDto);
+      const updatedCreateUserDto = {
+        ...createUserDto,
+        password: hashedPassword,
+        user_id,
+      };
+      const user = await this.userService.create(updatedCreateUserDto);
       const { access_token, refresh_token } = await this.generateTokens(
         user_id,
       );

@@ -16,6 +16,8 @@ export class AuthGoogleService extends AuthService implements IAuthentication {
     super(userService, jwtService, configService);
   }
   public login = async (signInDto: SignInDto): Promise<SignIn> => {
+    console.log(signInDto);
+    // 651236918077-hr1es80nl86jhs81jlqmegu4p0a6o6oc.apps.googleusercontent.com
     console.log('this is to login with google.... implement google auth');
     return {
       result: '',

@@ -35,7 +35,7 @@ export class AuthInstagramService
       throw new BadRequestException(
         'An error occurred during IG authentication. ',
       );
-    const response = await this.customRestService.get<{username:string}>(
+    const response = await this.customRestService.get<{ username: string }>(
       `${this.configService.get(
         'IG_GRAPH_API',
       )}?fields=id,username&access_token=${access_token}`,

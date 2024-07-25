@@ -164,4 +164,19 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
       },
     }); // this will notify all the clients in the room and the client can start the game
   }
+  @SubscribeMessage('leaderboard')
+  async fetchUpdatedLeaderBoard(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() data: { game_pin: string; game_session_id: string },
+  ) {
+    const { game_pin, game_session_id } = data;
+    const results = await this.gameManager.retrieveResult(game_session_id);
+    this.server.to(game_pin).emit('leaderboard', {
+      statusCode: `00`,
+      statusMessage: `success`,
+      game_data: {
+        results,
+      },
+    });
+  }
 }
