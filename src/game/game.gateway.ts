@@ -46,7 +46,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     @MessageBody() data: JoinGameDto,
   ): Promise<any> {
     const { id } = client;
-    const { game_pin, player_name, event } = data;
+    const { game_pin, player_name, event, avatar } = data;
     if (!game_pin) {
       return client.emit('join', {
         statusCode: `01`,
@@ -93,6 +93,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
       statusCode: `00`,
       statusMessage: `success`,
       player_name,
+      avatar,
       players,
       game_data: {
         name,
@@ -129,7 +130,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     @ConnectedSocket() client: Socket,
     @MessageBody() data: JoinGameDto,
   ) {
-    const { game_pin, game_data } = data;
+    const { game_pin, game_data, avatar } = data;
     const game = await this.gameManager.findGame({ game_pin });
     if (!game)
       return client.emit('start', {
@@ -153,6 +154,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     this.server.to(game_pin).emit('start', {
       statusCode: `00`,
       statusMessage: `success`,
+      avatar,
       game_data: {
         trivia: game_data,
         difficulty_level: level,

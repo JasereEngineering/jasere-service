@@ -11,4 +11,5 @@ export class JoinGameDto {
   game_data: {
     trivia?: [];
   };
+  avatar?: string;
 }
