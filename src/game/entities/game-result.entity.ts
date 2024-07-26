@@ -19,8 +19,11 @@ export class GameResult {
   @Column()
   game_session_id: string;
 
-  @Column()
+  @Column('citext', { nullable: true })
   player_name: string;
+
+  @Column({ nullable: true })
+  avatar?: string;
 
   @Column()
   polls: string;

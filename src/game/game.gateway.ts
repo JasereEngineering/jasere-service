@@ -90,6 +90,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     const game_name = system_game.name || '';
     const { level } = game_level;
     const { category_name } = category;
+
     this.server.to(game_pin).emit('join', {
       statusCode: `00`,
       statusMessage: `success`,

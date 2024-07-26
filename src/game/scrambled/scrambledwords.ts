@@ -29,6 +29,7 @@ import {
   CreateGameResponse,
   GameCategoryResponse,
 } from '../types/gameresponse.type';
+import { GamePlayer } from 'src/game-player-manager/entities/game-player.entity';
 
 @Injectable()
 export class ScrambledWords
@@ -44,6 +45,8 @@ export class ScrambledWords
     private readonly gameResultRepository: Repository<GameResult>,
     @InjectRepository(GameCategory)
     private readonly gameCategoryRepository: Repository<GameCategory>,
+    @InjectRepository(GamePlayer)
+    private readonly gamePlayerRepository: Repository<GamePlayer>,
   ) {
     super(helperService, createGameRepository, triviaRepository);
   }
@@ -146,12 +149,23 @@ export class ScrambledWords
 
     const is_correct = selected_answer.toLowerCase() === answer.toLowerCase();
     const updatedInfo = { ...info, answer, is_correct };
+    const game = await this.createGameRepository.findOneBy({ game_session_id });
+    const { game_pin } = game;
     const result = await this.gameResultRepository.findOneBy({
       player_name,
       game_session_id,
     });
+    const { avatar } = (await this.gamePlayerRepository.findOneBy({
+      game_pin,
+      player_name,
+    })) || { avatar: null };
+
     if (!result) {
-      const poll = { ...pollResultDto, polls: JSON.stringify([updatedInfo]) };
+      const poll = {
+        ...pollResultDto,
+        avatar,
+        polls: JSON.stringify([updatedInfo]),
+      };
       return await this.gameResultRepository.save(poll);
     }
     const { polls } = result;
@@ -175,26 +189,32 @@ export class ScrambledWords
     const { GAME_POINT, TIME_DEPENDANT } = GameOptions;
     const resultMap = new Map();
     results.forEach((result) => {
-      const { polls, player_name } = result;
+      const { polls, player_name, avatar } = result;
       const parsedPolls = JSON.parse(polls);
-      resultMap[player_name] = parsedPolls.reduce((acc, value) => {
-        const { is_correct, time_to_answer } = value;
-        return is_correct
-          ? acc +
-              GAME_POINT +
-              Math.round(
-                TIME_DEPENDANT / (!time_to_answer ? 1 : time_to_answer),
-              )
-          : acc;
-      }, 0);
+      resultMap[player_name] = {
+        avatar,
+        total_points: parsedPolls.reduce((acc, value) => {
+          const { is_correct, time_to_answer } = value;
+          return is_correct
+            ? acc +
+                GAME_POINT +
+                Math.round(
+                  TIME_DEPENDANT / (!time_to_answer ? 1 : time_to_answer),
+                )
+            : acc;
+        }, 0),
+      };
     });
 
     for (const key in resultMap) {
+      const value = resultMap[key];
+      const { avatar, total_points } = value;
       players = [
         ...players,
         {
           player_name: key,
-          point: resultMap[key],
+          avatar,
+          point: total_points,
         },
       ];
     }

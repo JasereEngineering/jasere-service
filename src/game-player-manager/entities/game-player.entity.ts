@@ -12,7 +12,7 @@ export class GamePlayer {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column()
+  @Column('citext', { nullable: true })
   player_name: string;
 
   @Column({ nullable: true })
