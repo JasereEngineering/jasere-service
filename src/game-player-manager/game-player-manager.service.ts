@@ -11,7 +11,12 @@ export class GamePlayerManagerService implements IGamePlayerManager {
     @InjectRepository(GamePlayer)
     private gamePlayerRepository: Repository<GamePlayer>,
   ) {}
-  public add = async (player) => {
+  public add = async (player: {
+    player_name: string;
+    game_pin: string;
+    avatar: string;
+    client_id?: string;
+  }) => {
     const { player_name, game_pin } = player;
     const tempPlayer = await this.gamePlayerRepository.findOne({
       where: {

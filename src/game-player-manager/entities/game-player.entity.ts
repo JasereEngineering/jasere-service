@@ -15,6 +15,9 @@ export class GamePlayer {
   @Column()
   player_name: string;
 
+  @Column({ nullable: true })
+  avatar: string;
+
   @Exclude()
   @Column()
   client_id: string;
