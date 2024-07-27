@@ -93,8 +93,7 @@ export class GameManager {
     const createdGame = await this.createGameRepository.findOneBy({
       game_session_id,
     });
-    if (!createdGame)
-      throw new BadRequestException('unable to load game with game session id');
+    if (!createdGame) return;
     const { game_id } = createdGame;
     return (await this.setGameStrategy(game_id)).retrieveResult(
       game_session_id,

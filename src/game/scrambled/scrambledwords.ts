@@ -184,7 +184,7 @@ export class ScrambledWords
   };
   public retrieveResult = async (game_session_id: string): Promise<Result> => {
     const results = await this.gameResultRepository.findBy({ game_session_id });
-    if (!results) return {};
+    if (!results) return null;
     let players = [];
     const { GAME_POINT, TIME_DEPENDANT } = GameOptions;
     const resultMap = new Map();

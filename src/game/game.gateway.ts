@@ -174,6 +174,11 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
   ) {
     const { game_pin, game_session_id } = data;
     const results = await this.gameManager.retrieveResult(game_session_id);
+    if (!results)
+      return client.emit('leaderboard', {
+        statusCode: `01`,
+        statusMessage: `unable to load game results. `,
+      });
     this.server.to(game_pin).emit('leaderboard', {
       statusCode: `00`,
       statusMessage: `success`,
