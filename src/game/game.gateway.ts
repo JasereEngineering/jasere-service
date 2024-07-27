@@ -55,9 +55,9 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     }
     const createdGame = await this.gameManager.findGame({ game_pin });
     if (!createdGame) {
-      return client.emit(event, {
+      return client.emit('join', {
         statusCode: `01`,
-        statusMessage: `an error occurred in loading the created game. We are giving this a look. `,
+        statusMessage: `incorrect game pin provided. `,
       });
     }
     this.room = game_pin;
