@@ -42,4 +42,8 @@ export interface IGameSetup {
     completeCategorySetup: CompleteCategoryDto,
   ): Promise<GameCategoryResponse>;
   getCategoryById(category_id: string): Promise<GameCategory>;
+  loadGameData(
+    createdGame: CreateGame,
+    player_name?: string,
+  ): Promise<string | any>;
 }

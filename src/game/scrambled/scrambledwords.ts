@@ -30,6 +30,8 @@ import {
   GameCategoryResponse,
 } from '../types/gameresponse.type';
 import { GamePlayer } from 'src/game-player-manager/entities/game-player.entity';
+import { GameLevel } from '../entities/game-level.entity';
+import { Game as GameEntity } from '../entities/game.entity';
 
 @Injectable()
 export class ScrambledWords
@@ -40,20 +42,32 @@ export class ScrambledWords
     private readonly triviaManagerService: TriviaManager,
     helperService: HelperService,
     @InjectRepository(CreateGame) createGameRepository: Repository<CreateGame>,
-    @InjectRepository(Trivia) triviaRepository: Repository<Trivia>,
+    @InjectRepository(Trivia)
+    private readonly triviaRepository: Repository<Trivia>,
     @InjectRepository(GameResult)
     private readonly gameResultRepository: Repository<GameResult>,
     @InjectRepository(GameCategory)
     private readonly gameCategoryRepository: Repository<GameCategory>,
     @InjectRepository(GamePlayer)
     private readonly gamePlayerRepository: Repository<GamePlayer>,
+    @InjectRepository(GameLevel) gameLevelRepository: Repository<GameLevel>,
+    @InjectRepository(GameEntity) gameRepository: Repository<GameEntity>,
   ) {
-    super(helperService, createGameRepository, triviaRepository);
+    super(
+      helperService,
+      createGameRepository,
+      gameLevelRepository,
+      gameRepository,
+    );
   }
   public async createGame(
     createGameDto: CreateGameDto,
   ): Promise<CreateGameResponse> {
     const { name, category_id } = createGameDto;
+    if (!category_id)
+      throw new BadRequestException(
+        `category cannot be null. make sure a category is selected. `,
+      );
     const isGameCreated = await this.isGameAlreadyCreated(
       createGameDto,
       this.createGameRepository,
@@ -184,7 +198,7 @@ export class ScrambledWords
   };
   public retrieveResult = async (game_session_id: string): Promise<Result> => {
     const results = await this.gameResultRepository.findBy({ game_session_id });
-    if (!results) return null;
+    if (!results) return;
     let players = [];
     const { GAME_POINT, TIME_DEPENDANT } = GameOptions;
     const resultMap = new Map();
@@ -305,5 +319,28 @@ export class ScrambledWords
       GameCategory,
       await this.gameCategoryRepository.findOneBy({ category_id }),
     );
+  };
+  public loadGameData = async (
+    createdGame: CreateGame,
+  ): Promise<string | any> => {
+    const { name, difficulty_level, category_id, game_id, game_session_id } =
+      createdGame;
+    const modified_difficulty_level = difficulty_level || 1;
+    const game_level = await this.getLevelById(modified_difficulty_level);
+    const category = await this.getCategoryById(category_id);
+
+    const system_game = await this.getGame(game_id);
+    const game_name = system_game.name || '';
+    const { level } = game_level;
+    const { category_name } = category;
+
+    return {
+      name,
+      difficulty_level_id: modified_difficulty_level,
+      difficulty_level: level,
+      category_name,
+      game_name,
+      game_session_id,
+    };
   };
 }

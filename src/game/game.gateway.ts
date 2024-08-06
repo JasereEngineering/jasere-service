@@ -76,34 +76,16 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
 
     this.joinRoom(`${game_pin}`, client);
     const players = await this.gamePlayer.get(game_pin);
-    const { name, difficulty_level, category_id, game_id, game_session_id } =
-      createdGame;
-    const modified_difficulty_level = difficulty_level || 1;
-    const game_level = await this.gameManager.getLevelById(
-      modified_difficulty_level,
+    const game_data = await this.gameManager.loadGameData(
+      createdGame,
+      player_name,
     );
-    const category = await this.gameManager.getCategoryById(
-      category_id,
-      game_id,
-    );
-    const system_game = await this.gameManager.getGame(game_id);
-    const game_name = system_game.name || '';
-    const { level } = game_level;
-    const { category_name } = category;
-
     this.server.to(game_pin).emit('join', {
       statusCode: `00`,
       statusMessage: `success`,
       player_name,
       players,
-      game_data: {
-        name,
-        difficulty_level_id: modified_difficulty_level,
-        difficulty_level: level,
-        category_name,
-        game_name,
-        game_session_id,
-      },
+      game_data,
     });
   }
   @SubscribeMessage('poll-answer')
@@ -139,32 +121,11 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
         statusMessage: `it appears this game pin is incorrect. `,
       });
 
-    const { difficulty_level, name, game_session_id, game_id, category_id } =
-      game;
-    const modified_difficulty_level = difficulty_level || 1;
-    const game_level = await this.gameManager.getLevelById(difficulty_level);
-    const { level } = game_level;
-    const category = await this.gameManager.getCategoryById(
-      category_id,
-      game_id,
-    );
-    const system_game = await this.gameManager.getGame(game_id);
-    const game_name = system_game.name || '';
-    const { category_name } = category;
-
     this.server.to(game_pin).emit('start', {
       statusCode: `00`,
       statusMessage: `success`,
       avatar,
-      game_data: {
-        trivia: game_data,
-        difficulty_level: level,
-        difficulty_level_id: modified_difficulty_level,
-        name,
-        game_session_id,
-        category_name,
-        game_name,
-      },
+      game_data: await this.gameManager.loadGameData(game),
     }); // this will notify all the clients in the room and the client can start the game
   }
   @SubscribeMessage('leaderboard')

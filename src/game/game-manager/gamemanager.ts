@@ -31,8 +31,6 @@ export class GameManager {
   private gameStrategy: IGameSetup;
   constructor(
     @InjectRepository(Game) private gameRepository: Repository<Game>,
-    @InjectRepository(GameResult)
-    private gameResultRepository: Repository<GameResult>,
     @InjectRepository(GameLevel)
     private readonly gameLevelRepository: Repository<GameLevel>,
     @InjectRepository(CreateGame)
@@ -83,12 +81,6 @@ export class GameManager {
     });
     return plainToInstance(GameLevel, levels);
   };
-  public getLevelById = async (level_value: number): Promise<GameLevel> => {
-    return plainToInstance(
-      GameLevel,
-      await this.gameLevelRepository.findOneBy({ level_value }),
-    );
-  };
   public retrieveResult = async (game_session_id: string): Promise<Result> => {
     const createdGame = await this.createGameRepository.findOneBy({
       game_session_id,
@@ -138,5 +130,16 @@ export class GameManager {
     game_id: number,
   ): Promise<GameCategory> => {
     return (await this.setGameStrategy(game_id)).getCategoryById(category_id);
+  };
+  public loadGameData = async (
+    createdGame: CreateGame,
+    player_name?: string,
+  ): Promise<string | any> => {
+    const { game_id } = createdGame;
+    if (!game_id) return;
+    return (await this.setGameStrategy(game_id)).loadGameData(
+      createdGame,
+      player_name,
+    );
   };
 }

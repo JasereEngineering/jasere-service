@@ -4,6 +4,7 @@ import { GamePlayer } from './entities/game-player.entity';
 import { Repository } from 'typeorm';
 import { IGamePlayerManager } from './interface/igameplayermanager.interface';
 import { plainToInstance } from 'class-transformer';
+import { Player } from 'src/types/player.type';
 
 @Injectable()
 export class GamePlayerManagerService implements IGamePlayerManager {
@@ -34,4 +35,21 @@ export class GamePlayerManagerService implements IGamePlayerManager {
       GamePlayer,
       await this.gamePlayerRepository.find({ where: { game_pin } }),
     );
+
+  public getPlayer = async (player: Player): Promise<GamePlayer> => {
+    const { game_pin, player_name } = player;
+    return plainToInstance(
+      GamePlayer,
+      await this.gamePlayerRepository.findOneBy({ game_pin, player_name }),
+    );
+  };
+  public update = async <T>(
+    player: GamePlayer,
+    lemon_number,
+  ): Promise<GamePlayer> => {
+    return plainToInstance(
+      GamePlayer,
+      await this.gamePlayerRepository.save({ ...player, lemon_number }),
+    );
+  };
 }

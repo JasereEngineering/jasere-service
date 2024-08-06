@@ -20,6 +20,7 @@ import { GamePlayerManagerService } from 'src/game-player-manager/game-player-ma
 import { GamePlayer } from 'src/game-player-manager/entities/game-player.entity';
 import { TriviaManager } from './trivia/trivia-manager';
 import { GameLevel } from './entities/game-level.entity';
+import { Lemon } from './lemon/lemon';
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { GameLevel } from './entities/game-level.entity';
     GameService,
     GameGateway,
     ScrambledWords,
+    Lemon,
     ConfigService,
     GameManager,
     GameResolver,

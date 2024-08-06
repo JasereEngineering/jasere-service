@@ -18,6 +18,9 @@ export class GamePlayer {
   @Column({ nullable: true })
   avatar: string;
 
+  @Column({ nullable: true })
+  lemon_number: number;
+
   @Exclude()
   @Column()
   client_id: string;
