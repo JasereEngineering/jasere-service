@@ -25,6 +25,7 @@ import {
   CreateGameResponse,
   GameCategoryResponse,
 } from '../types/gameresponse.type';
+import { GameBrand } from 'src/types/game-brand.type';
 
 @Injectable()
 export class GameManager {
@@ -71,7 +72,7 @@ export class GameManager {
   };
   public pollResult = async (
     game_id: number,
-    pollResultDto: PollResultDto,
+    pollResultDto: PollResultDto<GameBrand>,
   ): Promise<GameResult> => {
     return this.gameStrategy.pollResult(pollResultDto);
   };
@@ -134,12 +135,14 @@ export class GameManager {
   public loadGameData = async (
     createdGame: CreateGame,
     player_name?: string,
+    event?: string,
   ): Promise<string | any> => {
     const { game_id } = createdGame;
     if (!game_id) return;
     return (await this.setGameStrategy(game_id)).loadGameData(
       createdGame,
       player_name,
+      event,
     );
   };
 }

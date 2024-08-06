@@ -14,12 +14,18 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { CreateGameResponse } from '../types/gameresponse.type';
+import { GameResult } from '../entities/game-result.entity';
+import { PollResultDto } from '../dto/poll-result.dto';
+import { LemonGameType } from 'src/types/game-brand.type';
+import { Result } from '../types/gameresult.type';
 
 @Injectable()
 export class Lemon extends Game {
   constructor(
     helperService: HelperService,
     private readonly gamePlayerService: GamePlayerManagerService,
+    @InjectRepository(GameResult)
+    private readonly gameResultRepository: Repository<GameResult>,
     @InjectRepository(CreateGame) createGameRepository: Repository<CreateGame>,
     @InjectRepository(GameLevel) gameLevelRepository: Repository<GameLevel>,
     @InjectRepository(GameEntity) gameRepository: Repository<GameEntity>,
@@ -32,16 +38,14 @@ export class Lemon extends Game {
     );
   }
   private generateLemonNumber = async (player: Player): Promise<number> => {
-    // get the llist of players in the db
-    // increment the count by 1 of the list of players.
-    // assign the lemon_number to that player by updating the db..
-    // return the updated count
-
     const { game_pin } = player;
     const fetchPlayer = await this.gamePlayerService.getPlayer(player);
     if (!fetchPlayer) return -1;
 
-    const players = await this.gamePlayerService.get(game_pin);
+    const { lemon_number } = fetchPlayer;
+    if (lemon_number) return lemon_number;
+
+    const players = await this.gamePlayerService.get({ game_pin });
     const lemonNumber = players.length || -1;
     const updatePlayer = await this.gamePlayerService.update(
       fetchPlayer,
@@ -53,6 +57,8 @@ export class Lemon extends Game {
   public loadGameData = async (
     createdGame: CreateGame,
     player_name?: string,
+    event?: string,
+    selected_lemon_number?: number,
   ): Promise<string | any> => {
     const { name, difficulty_level, game_id, game_session_id, game_pin } =
       createdGame;
@@ -66,7 +72,15 @@ export class Lemon extends Game {
       game_pin,
       player_name,
     });
+
     if (lemon_number < 0) return;
+
+    const { lemon_number_turn, lemons_to_be_displayed } =
+      await this.fetchLemonPlayerNumbers(
+        game_pin,
+        event,
+        selected_lemon_number,
+      );
 
     return {
       name,
@@ -75,12 +89,38 @@ export class Lemon extends Game {
       game_name,
       game_session_id,
       lemon_number,
+      lemon_number_next_turn: event && lemon_number_turn,
+      lemons_to_be_displayed,
     };
   };
-
-  public async createGame(
+  public fetchLemonPlayerNumbers = async (
+    game_pin: string,
+    event: string,
+    selected_lemon_number?: number,
+  ): Promise<{
+    lemon_number_turn: number;
+    lemons_to_be_displayed: number[];
+  }> => {
+    const players = await this.gamePlayerService.get({
+      game_pin,
+      lemon_number: null,
+    });
+    const playersLength = players.length || 0;
+    if (!playersLength) return; // we will need to handle this edge case for instances where the player wasn't found
+    const randomIndex = Math.floor(Math.random() * playersLength);
+    const { lemon_number } = players[randomIndex];
+    const lemonNumberToSend =
+      event === 'start' ? lemon_number : selected_lemon_number;
+    return {
+      lemon_number_turn: lemonNumberToSend,
+      lemons_to_be_displayed: players
+        .map(({ lemon_number }) => lemon_number)
+        .slice(0, 9),
+    };
+  };
+  public createGame = async (
     createGameDto: CreateGameDto,
-  ): Promise<CreateGameResponse> {
+  ): Promise<CreateGameResponse> => {
     const { name } = createGameDto;
     const isGameCreated = await this.isGameAlreadyCreated(
       createGameDto,
@@ -109,5 +149,66 @@ export class Lemon extends Game {
       message: `${name} has been created succesfully. `,
       data: createGame,
     };
-  }
+  };
+  public pollResult = async (
+    pollResultDto: PollResultDto<LemonGameType>,
+  ): Promise<GameResult> => {
+    const { player_name, game_session_id, info, event } = pollResultDto;
+    const game = await this.createGameRepository.findOneBy({ game_session_id });
+    const { selected_lemon_number } = info;
+    const updatedInfo = { ...info };
+    const { game_pin } = game;
+    const result = await this.gameResultRepository.findOneBy({
+      player_name,
+      game_session_id,
+    });
+    const { avatar } = (await this.gamePlayerService.getPlayer({
+      game_pin,
+      player_name,
+    })) || { avatar: null };
+
+    if (!result) {
+      const poll = {
+        ...pollResultDto,
+        avatar,
+        polls: JSON.stringify([updatedInfo]),
+      };
+      const save = await this.gameResultRepository.save(poll);
+      if (!save) return;
+      return await this.loadGameData(
+        game,
+        player_name,
+        event,
+        selected_lemon_number,
+      );
+    }
+    const { polls } = result;
+    const parsedPolls = JSON.parse(polls) || [];
+    const { transition_id } = parsedPolls;
+    const pollIndex = parsedPolls.findIndex(
+      (poll) => poll.transition_id === transition_id,
+    );
+
+    if (pollIndex <= 0) parsedPolls.push(updatedInfo);
+    else parsedPolls[pollIndex] = updatedInfo;
+
+    const save = await this.gameResultRepository.save({
+      ...result,
+      polls: JSON.stringify(parsedPolls || ''),
+    });
+    if (!save) return;
+
+    return await this.loadGameData(
+      game,
+      player_name,
+      event,
+      selected_lemon_number,
+    );
+  };
+  public retrieveResult = async (game_session_id: string): Promise<Result> => {
+    return {
+      game_session_id,
+      results: [],
+    };
+  };
 }

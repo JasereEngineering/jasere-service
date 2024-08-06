@@ -11,6 +11,8 @@ import { JoinGameDto } from './dto/join-game.dto';
 import { Server, Socket } from 'socket.io';
 import { GameManager } from './game-manager/gamemanager';
 import { GamePlayerManagerService } from 'src/game-player-manager/game-player-manager.service';
+import { PollResultDto } from './dto/poll-result.dto';
+import { GameBrand } from 'src/types/game-brand.type';
 
 @WebSocketGateway({ namespace: 'game', cors: true })
 export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
@@ -75,7 +77,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
       });
 
     this.joinRoom(`${game_pin}`, client);
-    const players = await this.gamePlayer.get(game_pin);
+    const players = await this.gamePlayer.get({ game_pin });
     const game_data = await this.gameManager.loadGameData(
       createdGame,
       player_name,
@@ -108,24 +110,46 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
       statusMessage: `error in polling result...`,
     });
   }
+  @SubscribeMessage('poll-room')
+  async pollResultsForRoomBroadcast(
+    @MessageBody() pollResultDto: PollResultDto<GameBrand>,
+  ) {
+    const event = 'poll-room';
+    const { game_session_id } = pollResultDto;
+    const game = await this.gameManager.findGame({ game_session_id });
+    const { game_id, game_pin } = game;
+    const gameStrategy = await this.gameManager.setGameStrategy(game_id);
+    const game_data = await gameStrategy.pollResult({
+      ...pollResultDto,
+      game_id,
+      event,
+    });
+    return this.server.to(game_pin).emit('poll-room', {
+      statusCode: `00`,
+      statusMessage: `success`,
+      game_data,
+    });
+  }
   @SubscribeMessage('start')
   async startGame(
     @ConnectedSocket() client: Socket,
     @MessageBody() data: JoinGameDto,
   ) {
-    const { game_pin, game_data, avatar } = data;
+    const event = 'start';
+    const { game_pin, avatar } = data;
     const game = await this.gameManager.findGame({ game_pin });
     if (!game)
-      return client.emit('start', {
+      return client.emit(event, {
         statusCode: `01`,
         statusMessage: `it appears this game pin is incorrect. `,
       });
 
-    this.server.to(game_pin).emit('start', {
+    const game_data = await this.gameManager.loadGameData(game, null, event);
+    this.server.to(game_pin).emit(event, {
       statusCode: `00`,
       statusMessage: `success`,
       avatar,
-      game_data: await this.gameManager.loadGameData(game),
+      game_data,
     }); // this will notify all the clients in the room and the client can start the game
   }
   @SubscribeMessage('leaderboard')
@@ -140,7 +164,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
         statusCode: `01`,
         statusMessage: `unable to load game results. `,
       });
-    this.server.to(game_pin).emit('leaderboard', {
+    return this.server.to(game_pin).emit('leaderboard', {
       statusCode: `00`,
       statusMessage: `success`,
       game_data: {

@@ -32,6 +32,7 @@ import {
 import { GamePlayer } from 'src/game-player-manager/entities/game-player.entity';
 import { GameLevel } from '../entities/game-level.entity';
 import { Game as GameEntity } from '../entities/game.entity';
+import { ScrambledWordsGameType } from 'src/types/game-brand.type';
 
 @Injectable()
 export class ScrambledWords
@@ -153,7 +154,7 @@ export class ScrambledWords
     return createGameRepository.save(game);
   };
   public pollResult = async (
-    pollResultDto: PollResultDto,
+    pollResultDto: PollResultDto<ScrambledWordsGameType>,
   ): Promise<GameResult> => {
     const { player_name, game_session_id, info } = pollResultDto;
     const { trivia_id, selected_answer } = info;

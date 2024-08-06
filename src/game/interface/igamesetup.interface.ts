@@ -14,14 +14,14 @@ import {
   CreateGameResponse,
   GameCategoryResponse,
 } from '../types/gameresponse.type';
+import { GameBrand } from 'src/types/game-brand.type';
 
 export interface IGameSetup {
   createGame<T>(
     createGameDto: CreateGameDto,
     createGameRepository: Repository<CreateGame>,
   ): Promise<CreateGameResponse>;
-  pollResult(pollResultDto: PollResultDto): Promise<GameResult>;
-  //loadGameData(game_id: number, game_session_id: string): Promise<string>;
+  pollResult(pollResultDto: PollResultDto<GameBrand>): Promise<GameResult>;
   loadCategories(
     params: { game_id: number; type: string },
     gameCategoryRepository: Repository<GameCategory>,
@@ -45,5 +45,6 @@ export interface IGameSetup {
   loadGameData(
     createdGame: CreateGame,
     player_name?: string,
+    event?: string,
   ): Promise<string | any>;
 }

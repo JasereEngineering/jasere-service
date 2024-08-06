@@ -30,10 +30,10 @@ export class GamePlayerManagerService implements IGamePlayerManager {
       return await this.gamePlayerRepository.update(updateCriteria, player);
     return await this.gamePlayerRepository.save(player);
   };
-  public get = async (game_pin: string): Promise<GamePlayer[]> =>
+  public get = async (condition: any): Promise<GamePlayer[]> =>
     plainToInstance(
       GamePlayer,
-      await this.gamePlayerRepository.find({ where: { game_pin } }),
+      await this.gamePlayerRepository.find({ where: condition }),
     );
 
   public getPlayer = async (player: Player): Promise<GamePlayer> => {
