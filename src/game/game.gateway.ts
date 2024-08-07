@@ -172,4 +172,23 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
       },
     });
   }
+
+  @SubscribeMessage('broadcast-lemons')
+  async broadcastLemonsToPlayers(
+    @MessageBody() data: { game_session_id?: string; game_pin: string },
+  ) {
+    const { game_session_id, game_pin } = data;
+    const game = await this.gameManager.findGame({ game_session_id });
+    const { game_id } = game;
+    const players = await (
+      await this.gameManager.setGameStrategy(game_id)
+    ).fetchPlayers({ game_id, game_session_id, game_pin });
+    this.server.to(game_pin).emit('broadcast_lemons', {
+      statusCode: `00`,
+      statusMessage: `success`,
+      game_data: {
+        players,
+      },
+    });
+  }
 }

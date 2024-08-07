@@ -1,7 +1,7 @@
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateGame } from '../entities/create-game.entity';
 import { Game } from '../game';
-import { Repository } from 'typeorm';
+import { IsNull, Not, Repository } from 'typeorm';
 import { HelperService } from 'src/helper/helper.service';
 import { GameLevel } from '../entities/game-level.entity';
 import { Game as GameEntity } from '../entities/game.entity';
@@ -210,5 +210,22 @@ export class Lemon extends Game {
       game_session_id,
       results: [],
     };
+  };
+  public fetchPlayers = async ({
+    game_pin,
+  }): Promise<{ player_name: string; lemon_number: number }[]> => {
+    if (!game_pin) return;
+    const players = await this.gamePlayerService.get({
+      game_pin,
+      lemon_number: Not(IsNull()),
+    });
+
+    const newPlayers = players.map(({ player_name, lemon_number }) => {
+      return {
+        player_name,
+        lemon_number,
+      };
+    });
+    return newPlayers;
   };
 }

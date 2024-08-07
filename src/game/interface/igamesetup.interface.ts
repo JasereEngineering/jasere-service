@@ -47,4 +47,9 @@ export interface IGameSetup {
     player_name?: string,
     event?: string,
   ): Promise<string | any>;
+  fetchPlayers(prop: {
+    game_id: number;
+    game_session_id: string;
+    game_pin: string;
+  }): Promise<void>;
 }
