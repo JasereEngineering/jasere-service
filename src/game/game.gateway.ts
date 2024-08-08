@@ -137,7 +137,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
   ) {
     const event = 'start';
     const { game_pin, avatar, game_data } = data;
-    const { trivia } = game_data;
+    const { trivia } = game_data || { trivia:null };
     const game = await this.gameManager.findGame({ game_pin });
     if (!game)
       return client.emit(event, {
