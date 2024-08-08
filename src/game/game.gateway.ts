@@ -136,7 +136,8 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     @MessageBody() data: JoinGameDto,
   ) {
     const event = 'start';
-    const { game_pin, avatar } = data;
+    const { game_pin, avatar, game_data } = data;
+    const { trivia } = game_data;
     const game = await this.gameManager.findGame({ game_pin });
     if (!game)
       return client.emit(event, {
@@ -144,12 +145,19 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
         statusMessage: `it appears this game pin is incorrect. `,
       });
 
-    const game_data = await this.gameManager.loadGameData(game, null, event);
+    const loadedGameData = await this.gameManager.loadGameData(
+      game,
+      null,
+      event,
+    );
     this.server.to(game_pin).emit(event, {
       statusCode: `00`,
       statusMessage: `success`,
       avatar,
-      game_data,
+      game_data: {
+        ...loadedGameData,
+        trivia,
+      },
     }); // this will notify all the clients in the room and the client can start the game
   }
   @SubscribeMessage('leaderboard')

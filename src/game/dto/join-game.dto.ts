@@ -8,7 +8,7 @@ export class JoinGameDto {
   @IsNotEmpty()
   player_name: string;
   event?: string;
-  game_data: {
+  game_data?: {
     trivia?: [];
   };
   avatar?: string;
