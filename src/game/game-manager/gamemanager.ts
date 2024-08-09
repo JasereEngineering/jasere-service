@@ -26,6 +26,7 @@ import {
   GameCategoryResponse,
 } from '../types/gameresponse.type';
 import { GameBrand } from 'src/types/game-brand.type';
+import { GameStatus } from '../enum/game.enum';
 
 @Injectable()
 export class GameManager {
@@ -150,5 +151,12 @@ export class GameManager {
       player_name,
       event,
     );
+  };
+  public startGame = async (game: CreateGame): Promise<CreateGame> => {
+    const { STARTED } = GameStatus;
+    return await this.createGameRepository.save({
+      ...game,
+      game_status: STARTED,
+    });
   };
 }

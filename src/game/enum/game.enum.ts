@@ -6,3 +6,8 @@ export enum GameOptions {
   TIME_DEPENDANT = 10,
   TRIVIA_COUNT = 5,
 }
+export enum GameStatus {
+  WAITING = 0,
+  STARTED = 1,
+  COMPLETED = 2,
+}

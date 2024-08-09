@@ -42,6 +42,9 @@ export class CreateGame {
   @Column({ default: false })
   isActive: boolean;
 
+  @Column({ nullable: true })
+  game_status: number;
+
   @CreateDateColumn({ type: 'timestamp' })
   createdAt: Date;
 
