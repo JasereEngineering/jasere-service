@@ -168,7 +168,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
         statusMessage: `it appears this game pin is incorrect. `,
       });
 
-    // const start = await this.gameManager.startGame(game);
+    const start = await this.gameManager.startGame(game);
     // if (!start)
     //   return client.emit(event, {
     //     statusCode: `01`,
