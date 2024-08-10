@@ -34,7 +34,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     this.server.in(client.id).socketsJoin(room);
   }
   leaveRoom(room: string, client: Socket) {
-    this.server.in( client.id ).socketsLeave(room);
+    this.server.in(client.id).socketsLeave(room);
   }
   async isClientInRoom(clientId: string, roomName: string): Promise<boolean> {
     const connectedSockets = await this.server.in(roomName).fetchSockets();
@@ -140,13 +140,14 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     const game = await this.gameManager.findGame({ game_session_id });
     const { game_id, game_pin } = game;
     await this.reConnectClientToGameRoom(client, game_pin);
-    const gameStrategy = await this.gameManager.setGameStrategy(game_id);
-    const game_data = await gameStrategy.pollResult({
+    const game_data = await (
+      await this.gameManager.setGameStrategy(game_id)
+    ).pollResult({
       ...pollResultDto,
       game_id,
       event,
     });
-    return this.server.to(game_pin).emit('poll-room', {
+    return this.server.to(game_pin).emit(event, {
       statusCode: `00`,
       statusMessage: `success`,
       game_data,
@@ -169,11 +170,11 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
       });
 
     const start = await this.gameManager.startGame(game);
-    // if (!start)
-    //   return client.emit(event, {
-    //     statusCode: `01`,
-    //     statusMessage: `encountered an error while starting game...`,
-    //   });
+    if (Object.keys(start).length <= 0)
+      return client.emit(event, {
+        statusCode: `01`,
+        statusMessage: `encountered an error while starting game...`,
+      });
 
     const loadedGameData = await this.gameManager.loadGameData(
       game,
