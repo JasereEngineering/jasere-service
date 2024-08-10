@@ -32,10 +32,9 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
   }
   joinRoom(room: string, client: Socket) {
     this.server.in(client.id).socketsJoin(room);
-    // client.join(room);
   }
   leaveRoom(room: string, client: Socket) {
-    client.leave(room);
+    this.server.in( client.id ).socketsLeave(room);
   }
   async isClientInRoom(clientId: string, roomName: string): Promise<boolean> {
     const connectedSockets = await this.server.in(roomName).fetchSockets();
@@ -76,11 +75,11 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     }
     const { game_status } = createdGame;
     const { WAITING } = GameStatus;
-    if ( game_status && game_status > WAITING)
-      return client.emit(event, {
-        statusCode: `01`,
-        statusMessage: `you cannot join an already active game.. `,
-      });
+    // if ( game_status && game_status > WAITING)
+    //   return client.emit(event, {
+    //     statusCode: `01`,
+    //     statusMessage: `you cannot join an already active game.. `,
+    //   });
     this.room = game_pin;
     const player = {
       player_name,
@@ -147,7 +146,6 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
       game_id,
       event,
     });
-    console.log( game_data );
     return this.server.to(game_pin).emit('poll-room', {
       statusCode: `00`,
       statusMessage: `success`,
@@ -170,12 +168,12 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
         statusMessage: `it appears this game pin is incorrect. `,
       });
 
-    const start = await this.gameManager.startGame(game);
-    if (!start)
-      return client.emit(event, {
-        statusCode: `01`,
-        statusMessage: `encountered an error while starting game...`,
-      });
+    // const start = await this.gameManager.startGame(game);
+    // if (!start)
+    //   return client.emit(event, {
+    //     statusCode: `01`,
+    //     statusMessage: `encountered an error while starting game...`,
+    //   });
 
     const loadedGameData = await this.gameManager.loadGameData(
       game,
