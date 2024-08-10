@@ -224,7 +224,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     const players = await (
       await this.gameManager.setGameStrategy(game_id)
     ).fetchPlayers({ game_id, game_session_id, game_pin });
-    this.reConnectClientToGameRoom(client, game_pin);
+    await this.reConnectClientToGameRoom(client, game_pin);
     this.server.to(game_pin).emit('broadcast_lemons', {
       statusCode: `00`,
       statusMessage: `success`,
