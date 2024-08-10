@@ -118,7 +118,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     const { game_id, game_pin } = game;
     const gameStrategy = await this.gameManager.setGameStrategy(game_id);
     const poll = gameStrategy.pollResult({ ...pollResultDto, game_id });
-    await this.reConnectClientToGameRoom(client, game_pin);
+    //await this.reConnectClientToGameRoom(client, game_pin);
     if (poll)
       return client.emit('poll-answer', {
         statusCode: `00`,
@@ -139,7 +139,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     const { game_session_id } = pollResultDto;
     const game = await this.gameManager.findGame({ game_session_id });
     const { game_id, game_pin } = game;
-    await this.reConnectClientToGameRoom(client, game_pin);
+    //await this.reConnectClientToGameRoom(client, game_pin);
     const gameStrategy = await this.gameManager.setGameStrategy(game_id);
     const game_data = await gameStrategy.pollResult({
       ...pollResultDto,
@@ -161,7 +161,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     const { game_pin, avatar, game_data } = data;
     const { trivia } = game_data || { trivia: null };
     const game = await this.gameManager.findGame({ game_pin });
-    await this.reConnectClientToGameRoom(client, game_pin);
+    //await this.reConnectClientToGameRoom(client, game_pin);
     if (!game)
       return client.emit(event, {
         statusCode: `01`,
@@ -197,13 +197,12 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
   ) {
     const { game_pin, game_session_id } = data;
     const results = await this.gameManager.retrieveResult(game_session_id);
-    await this.reConnectClientToGameRoom(client, game_pin);
+    //await this.reConnectClientToGameRoom(client, game_pin);
     if (!results)
       return client.emit('leaderboard', {
         statusCode: `01`,
         statusMessage: `unable to load game results. `,
       });
-    console.log(results);
     return this.server.to(game_pin).emit('leaderboard', {
       statusCode: `00`,
       statusMessage: `success`,
@@ -224,7 +223,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     const players = await (
       await this.gameManager.setGameStrategy(game_id)
     ).fetchPlayers({ game_id, game_session_id, game_pin });
-    await this.reConnectClientToGameRoom(client, game_pin);
+    //await this.reConnectClientToGameRoom(client, game_pin);
     this.server.to(game_pin).emit('broadcast_lemons', {
       statusCode: `00`,
       statusMessage: `success`,
