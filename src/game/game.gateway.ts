@@ -74,12 +74,12 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
       });
     }
     const { game_status } = createdGame;
-    const { WAITING } = GameStatus;
-    // if ( game_status && game_status > WAITING)
-    //   return client.emit(event, {
-    //     statusCode: `01`,
-    //     statusMessage: `you cannot join an already active game.. `,
-    //   });
+    const { STARTED } = GameStatus;
+    if ( game_status && game_status > STARTED)
+      return client.emit(event, {
+        statusCode: `01`,
+        statusMessage: `you cannot join an already active game.. `,
+      });
     this.room = game_pin;
     const player = {
       player_name,
