@@ -93,6 +93,16 @@ export class Lemon extends Game {
       lemons_to_be_displayed,
     };
   };
+  private createDeceptiveLemons = (lemons): number[] => {
+    const updatedLemons = Array.from({ length: 100 }, (_, i) => i + 1);
+    for (const lemon of lemons) {
+      const updatedLemonIndex = updatedLemons.indexOf(lemon);
+      if (updatedLemonIndex > -1) {
+        updatedLemons.splice(updatedLemonIndex, 1);
+      }
+    }
+    return updatedLemons;
+  };
   public fetchLemonPlayerNumbers = async (
     game_pin: string,
     event: string,
@@ -111,11 +121,15 @@ export class Lemon extends Game {
     const { lemon_number } = players[randomIndex];
     const lemonNumberToSend =
       event === 'start' ? lemon_number : selected_lemon_number;
+
+    const mutatedPlayers = players.map(({ lemon_number }) => lemon_number);
+    const deceptiveLemonPlayers = this.createDeceptiveLemons(mutatedPlayers);
+
     return {
       lemon_number_turn: lemonNumberToSend,
-      lemons_to_be_displayed: players
-        .map(({ lemon_number }) => lemon_number)
-        .slice(0, 9),
+      lemons_to_be_displayed: this.helperService.shuffleArray(
+        mutatedPlayers.concat(deceptiveLemonPlayers).slice(0, 9),
+      ),
     };
   };
   public createGame = async (
