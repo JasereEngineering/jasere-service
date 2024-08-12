@@ -18,6 +18,7 @@ import { GameResult } from '../entities/game-result.entity';
 import { PollResultDto } from '../dto/poll-result.dto';
 import { LemonGameType } from 'src/types/game-brand.type';
 import { Result } from '../types/gameresult.type';
+import { GameOptions } from '../enum/game.enum';
 
 @Injectable()
 export class Lemon extends Game {
@@ -54,11 +55,36 @@ export class Lemon extends Game {
     if (!updatePlayer) return -1;
     return lemonNumber || -1;
   };
+  private computeLemonResult = (
+    polls,
+  ): { player_name: string; point: number }[] => {
+    const pollMap = new Map<string, number>();
+    const result: { player_name: string; point: number }[] = [];
+
+    const { GAME_POINT } = GameOptions;
+    polls.forEach(({ player_name }) => {
+      const transformPlayerName =
+        player_name && player_name.toLowerCase().trim();
+      if (!transformPlayerName) return;
+      if (pollMap.has(transformPlayerName))
+        pollMap.set(
+          transformPlayerName,
+          pollMap.get(transformPlayerName) + GAME_POINT,
+        );
+      else pollMap.set(transformPlayerName, GAME_POINT);
+    });
+
+    for (const [key, value] of pollMap)
+      result.push({ player_name: key, point: value });
+
+    return result.sort((a, b) => (a.point > b.point ? 1 : -1));
+  };
   public loadGameData = async (
     createdGame: CreateGame,
     player_name?: string,
     event?: string,
     selected_lemon_number?: number,
+    polls?: any[],
   ): Promise<string | any> => {
     const { name, difficulty_level, game_id, game_session_id, game_pin } =
       createdGame;
@@ -92,6 +118,7 @@ export class Lemon extends Game {
       is_valid_lemon,
       lemon_number_next_turn: event && lemon_number_turn,
       lemons_to_be_displayed,
+      result: this.computeLemonResult(polls),
     };
   };
   private createDeceptiveLemons = (lemons): number[] => {
@@ -177,7 +204,7 @@ export class Lemon extends Game {
     const { player_name, game_session_id, info, event } = pollResultDto;
     const game = await this.createGameRepository.findOneBy({ game_session_id });
     const { selected_lemon_number } = info;
-    const updatedInfo = { ...info };
+    const updatedInfo = { ...info, player_name };
     const { game_pin } = game;
     const result = await this.gameResultRepository.findOneBy({
       player_name,
@@ -201,17 +228,12 @@ export class Lemon extends Game {
         player_name,
         event,
         selected_lemon_number,
+        [updatedInfo],
       );
     }
     const { polls } = result;
     const parsedPolls = JSON.parse(polls) || [];
-    const { transition_id } = parsedPolls;
-    const pollIndex = parsedPolls.findIndex(
-      (poll) => poll.transition_id === transition_id,
-    );
-
-    if (pollIndex <= 0) parsedPolls.push(updatedInfo);
-    else parsedPolls[pollIndex] = updatedInfo;
+    parsedPolls.push(updatedInfo);
 
     const save = await this.gameResultRepository.save({
       ...result,
@@ -224,6 +246,7 @@ export class Lemon extends Game {
       player_name,
       event,
       selected_lemon_number,
+      parsedPolls,
     );
   };
   public retrieveResult = async (game_session_id: string): Promise<Result> => {
