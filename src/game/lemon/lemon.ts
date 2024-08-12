@@ -75,7 +75,7 @@ export class Lemon extends Game {
 
     if (lemon_number < 0) return;
 
-    const { lemon_number_turn, lemons_to_be_displayed,is_valid_lemon } =
+    const { lemon_number_turn, lemons_to_be_displayed, is_valid_lemon } =
       await this.fetchLemonPlayerNumbers(
         game_pin,
         event,
@@ -111,7 +111,7 @@ export class Lemon extends Game {
   ): Promise<{
     lemon_number_turn: number;
     lemons_to_be_displayed: number[];
-    is_valid_lemon: boolean
+    is_valid_lemon: boolean;
   }> => {
     const players = await this.gamePlayerService.get({
       game_pin,
@@ -128,7 +128,7 @@ export class Lemon extends Game {
     const deceptiveLemonPlayers = this.createDeceptiveLemons(mutatedPlayers);
 
     return {
-      is_valid_lemon: ( mutatedPlayers.indexOf(lemonNumberToSend) > -1 ),
+      is_valid_lemon: mutatedPlayers.indexOf(lemonNumberToSend) > -1,
       lemon_number_turn: lemonNumberToSend,
       lemons_to_be_displayed: this.helperService.shuffleArray(
         mutatedPlayers.concat(deceptiveLemonPlayers).slice(0, 9),
