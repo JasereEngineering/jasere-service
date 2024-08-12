@@ -159,7 +159,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     @MessageBody() data: JoinGameDto,
   ) {
     const event = 'start';
-    const { game_pin, avatar, game_data } = data;
+    const { game_pin, avatar, game_data, proceed } = data;
     const { trivia } = game_data || { trivia: null };
     const game = await this.gameManager.findGame({ game_pin });
     await this.reConnectClientToGameRoom(client, game_pin);
@@ -169,12 +169,14 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
         statusMessage: `it appears this game pin is incorrect. `,
       });
 
-    const start = await this.gameManager.startGame(game);
-    if (Object.keys(start).length <= 0)
-      return client.emit(event, {
-        statusCode: `01`,
-        statusMessage: `encountered an error while starting game...`,
-      });
+    if (!proceed) {
+      const start = await this.gameManager.startGame(game);
+      if (Object.keys(start).length <= 0)
+        return client.emit(event, {
+          statusCode: `01`,
+          statusMessage: `encountered an error while starting game...`,
+        });
+    }
 
     const loadedGameData = await this.gameManager.loadGameData(
       game,
@@ -232,5 +234,14 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
         players,
       },
     });
+  }
+  @SubscribeMessage('exit')
+  async exitGameSession(@MessageBody() data: { game_pin: string }) {
+    const { game_pin } = data;
+    this.server.to(game_pin).emit('exit', {
+      statusCode: `00`,
+      statusMessage: `success`,
+    });
+    this.server.in(game_pin).disconnectSockets(true);
   }
 }

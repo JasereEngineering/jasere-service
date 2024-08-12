@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsBoolean, IsNotEmpty, IsString } from 'class-validator';
 
 export class JoinGameDto {
   @IsString()
@@ -12,4 +12,6 @@ export class JoinGameDto {
     trivia?: [];
   };
   avatar?: string;
+  @IsBoolean()
+  proceed?: boolean;
 }

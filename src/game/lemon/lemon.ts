@@ -95,7 +95,11 @@ export class Lemon extends Game {
     };
   };
   private createDeceptiveLemons = (lemons): number[] => {
-    const updatedLemons = Array.from({ length: 100 }, (_, i) => i + 1);
+    const lemonsLength = lemons.length || 1;
+    const updatedLemons = Array.from(
+      { length: Math.pow(lemonsLength, 3) },
+      (_, i) => i + 1,
+    );
     for (const lemon of lemons) {
       const updatedLemonIndex = updatedLemons.indexOf(lemon);
       if (updatedLemonIndex > -1) {
