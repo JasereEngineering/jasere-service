@@ -62,6 +62,7 @@ export class Lemon extends Game {
     const result: { player_name: string; point: number }[] = [];
 
     const { GAME_POINT } = GameOptions;
+    if (!polls) return;
     polls.forEach(({ player_name }) => {
       const transformPlayerName =
         player_name && player_name.toLowerCase().trim();
