@@ -235,7 +235,7 @@ export class ScrambledWords
     }
     return {
       game_session_id,
-      results: players.sort((a, b) => (a.point > b.point ? 1 : -1)),
+      data: players.sort((a, b) => (a.point > b.point ? 1 : -1)),
     };
   };
   public createCustomCategory = async (

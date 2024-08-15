@@ -262,7 +262,7 @@ export class Lemon extends Game {
 
     return {
       game_session_id,
-      results: result.sort((a, b) => (a.point < b.point ? 1 : -1)),
+      data: result.sort((a, b) => (a.point < b.point ? 1 : -1)),
     };
   };
   public fetchPlayers = async ({
