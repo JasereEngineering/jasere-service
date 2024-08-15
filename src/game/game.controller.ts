@@ -51,7 +51,6 @@ export class GameController {
   @Roles('user')
   async getGameCategoryBySessionId(
     @Param() params: { game_id: number; type: string },
-    @Request() req: Request,
   ): Promise<GameCategory[] | void> {
     try {
       return await this.gameService.getGameCategories(params);
@@ -63,7 +62,6 @@ export class GameController {
   @Roles('user')
   async getCustomGameCategory(
     @Param() params: { game_id: number; type: string },
-    @Request() req: Request,
   ): Promise<GameCategory[] | void> {
     try {
       return await this.gameService.getGameCategories(params);
@@ -77,7 +75,6 @@ export class GameController {
   async chooseGameCategory(
     @Param('game_session_id') game_session_id: string,
     @Body() chooseGameCategoryDto: ChooseGameCategoryDto,
-    @Request() req: Request,
   ) {
     try {
       return await this.gameService.chooseGameCatgory(
@@ -90,7 +87,7 @@ export class GameController {
   }
   @Get('all')
   @Roles('user')
-  async getAllGames(@Request() req: Request) {
+  async getAllGames() {
     try {
       return await this.gameService.getAllGames();
     } catch (e) {

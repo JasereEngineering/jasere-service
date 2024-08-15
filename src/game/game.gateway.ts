@@ -27,7 +27,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
   handleDisconnect(client: Socket) {
     console.log(`client is disconnected. ${client.id}`);
   }
-  async handleConnection(client: any, ...args: any[]) {
+  async handleConnection(client: Socket) {
     console.log(`client is connected. ${client.id}`);
   }
   joinRoom(room: string, client: Socket) {

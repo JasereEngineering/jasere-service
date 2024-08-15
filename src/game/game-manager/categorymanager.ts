@@ -16,7 +16,6 @@ export class CategoryManager {
     params: { game_id: number; type: string },
     gameStrategy: IGameSetup,
   ): Promise<GameCategory[] | void> {
-    const { game_id } = params;
     return gameStrategy.loadCategories(params, this.gameCategoryRepository);
   }
   public chooseCategory = async (

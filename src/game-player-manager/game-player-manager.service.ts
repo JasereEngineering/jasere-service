@@ -43,7 +43,7 @@ export class GamePlayerManagerService implements IGamePlayerManager {
       await this.gamePlayerRepository.findOneBy({ game_pin, player_name }),
     );
   };
-  public update = async <T>(
+  public update = async (
     player: GamePlayer,
     lemon_number,
   ): Promise<GamePlayer> => {

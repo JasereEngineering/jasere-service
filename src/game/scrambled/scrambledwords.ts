@@ -344,9 +344,6 @@ export class ScrambledWords
       game_session_id,
     };
   };
-  public fetchPlayers = async ({
-    game_id,
-    game_session_id,
-    game_pin,
-  }): Promise<void> => console.log('fetch players for scrambled words..');
+  public fetchPlayers = async (): Promise<void> =>
+    console.log('fetch players for scrambled..');
 }
