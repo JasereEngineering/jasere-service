@@ -135,8 +135,7 @@ export class GameManager {
   };
   public fetchPlayers = async ({
     game_id,
-    game_session_id,
-    game_pin,
+    game_session_id
   }): Promise<void> =>
     (await this.setGameStrategy(game_id)).fetchPlayers(game_session_id);
   public loadGameData = async (
