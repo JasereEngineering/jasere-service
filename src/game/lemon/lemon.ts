@@ -55,31 +55,6 @@ export class Lemon extends Game {
     if (!updatePlayer) return -1;
     return lemonNumber || -1;
   };
-  private computeLemonResult = (
-    polls,
-  ): { player_name: string; point: number }[] => {
-    const pollMap = new Map<string, number>();
-    const result: { player_name: string; point: number }[] = [];
-
-    const { GAME_POINT } = GameOptions;
-    if (!polls) return;
-    polls.forEach(({ player_name }) => {
-      const transformPlayerName =
-        player_name && player_name.toLowerCase().trim();
-      if (!transformPlayerName) return;
-      if (pollMap.has(transformPlayerName))
-        pollMap.set(
-          transformPlayerName,
-          pollMap.get(transformPlayerName) + GAME_POINT,
-        );
-      else pollMap.set(transformPlayerName, GAME_POINT);
-    });
-
-    for (const [key, value] of pollMap)
-      result.push({ player_name: key, point: value });
-
-    return result.sort((a, b) => (a.point > b.point ? 1 : -1));
-  };
   public loadGameData = async (
     createdGame: CreateGame,
     player_name?: string,
@@ -119,7 +94,7 @@ export class Lemon extends Game {
       is_valid_lemon,
       lemon_number_next_turn: event && lemon_number_turn,
       lemons_to_be_displayed,
-      result: this.computeLemonResult(polls),
+      result: await this.retrieveResult(game_session_id),
     };
   };
   private createDeceptiveLemons = (lemons): number[] => {
@@ -229,7 +204,6 @@ export class Lemon extends Game {
         player_name,
         event,
         selected_lemon_number,
-        [updatedInfo],
       );
     }
     const { polls } = result;
@@ -247,13 +221,48 @@ export class Lemon extends Game {
       player_name,
       event,
       selected_lemon_number,
-      parsedPolls,
     );
   };
   public retrieveResult = async (game_session_id: string): Promise<Result> => {
+    const results = await this.gameResultRepository.find({
+      where: { game_session_id },
+    });
+    const pollMap = new Map<string, { point: number; avatar: string }>();
+    const result: { player_name: string; point: number; avatar: string }[] = [];
+
+    const { GAME_POINT, TIME_DEPENDANT } = GameOptions;
+    if (!results) return;
+    results.forEach(({ player_name, avatar, polls }) => {
+      const transformPlayerName =
+        player_name && player_name.toLowerCase().trim();
+      if (!transformPlayerName) return;
+
+      const parsedPolls = JSON.parse(polls) || [];
+      pollMap.set(transformPlayerName, {
+        avatar,
+        point:
+          GAME_POINT +
+          parsedPolls.reduce((acc, value) => {
+            const { time_to_answer } = value;
+            return (
+              acc +
+              GAME_POINT +
+              Math.round(
+                TIME_DEPENDANT / (!time_to_answer ? 1 : time_to_answer),
+              )
+            );
+          }, 0),
+      });
+    });
+
+    for (const [key, value] of pollMap) {
+      const { avatar, point } = value;
+      result.push({ player_name: key, point, avatar });
+    }
+
     return {
       game_session_id,
-      results: [],
+      results: result.sort((a, b) => (a.point < b.point ? 1 : -1)),
     };
   };
   public fetchPlayers = async ({
