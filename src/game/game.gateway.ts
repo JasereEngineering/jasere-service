@@ -14,6 +14,7 @@ import { GamePlayerManagerService } from 'src/game-player-manager/game-player-ma
 import { PollResultDto } from './dto/poll-result.dto';
 import { GameBrand } from 'src/types/game-brand.type';
 import { GameStatus } from './enum/game.enum';
+import { GamePlayer } from 'src/game-player-manager/entities/game-player.entity';
 
 @WebSocketGateway({ namespace: 'game', cors: true })
 export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
@@ -87,7 +88,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
       game_pin,
       avatar,
     };
-    const add = await this.gamePlayer.add(player);
+    const add = await this.gamePlayer.add(player as GamePlayer, createdGame);
     if (!add)
       return client.emit(event, {
         statusCode: `01`,

@@ -133,10 +133,7 @@ export class GameManager {
   ): Promise<GameCategory> => {
     return (await this.setGameStrategy(game_id)).getCategoryById(category_id);
   };
-  public fetchPlayers = async ({
-    game_id,
-    game_session_id
-  }): Promise<void> =>
+  public fetchPlayers = async ({ game_id, game_session_id }): Promise<void> =>
     (await this.setGameStrategy(game_id)).fetchPlayers(game_session_id);
   public loadGameData = async (
     createdGame: CreateGame,

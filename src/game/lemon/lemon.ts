@@ -60,7 +60,6 @@ export class Lemon extends Game {
     player_name?: string,
     event?: string,
     selected_lemon_number?: number,
-    polls?: any[],
   ): Promise<string | any> => {
     const { name, difficulty_level, game_id, game_session_id, game_pin } =
       createdGame;
@@ -99,8 +98,10 @@ export class Lemon extends Game {
   };
   private createDeceptiveLemons = (lemons): number[] => {
     const lemonsLength = lemons.length || 1;
+    const deceptiveLemonsCount =
+      lemonsLength === 1 ? 10 : Math.pow(lemonsLength, 3);
     const updatedLemons = Array.from(
-      { length: Math.pow(lemonsLength, 3) },
+      { length: deceptiveLemonsCount },
       (_, i) => i + 1,
     );
     for (const lemon of lemons) {
