@@ -275,10 +275,11 @@ export class Lemon extends Game {
       lemon_number: Not(IsNull()),
     });
 
-    const newPlayers = players.map(({ player_name, lemon_number }) => {
+    const newPlayers = players.map(({ player_name, lemon_number,avatar }) => {
       return {
         player_name,
         lemon_number,
+        avatar
       };
     });
     return newPlayers;
