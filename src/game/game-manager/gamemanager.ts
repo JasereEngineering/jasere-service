@@ -6,7 +6,7 @@ import {
 import { CreateGameDto } from '../dto/create-game.dto';
 import { IGameSetup } from '../interface/igamesetup.interface';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { IsNull, Repository } from 'typeorm';
 import { Game } from '../entities/game.entity';
 import { CreateGame } from '../entities/create-game.entity';
 import { PollResultDto } from '../dto/poll-result.dto';
@@ -27,6 +27,7 @@ import {
 } from '../types/gameresponse.type';
 import { GameBrand } from 'src/types/game-brand.type';
 import { GameStatus } from '../enum/game.enum';
+import { DataManagerService } from 'src/data-manager/data-manager.service';
 
 @Injectable()
 export class GameManager {
@@ -39,6 +40,7 @@ export class GameManager {
     private readonly createGameRepository: Repository<CreateGame>,
     private readonly gameResolver: GameResolver,
     private readonly categoryManager: CategoryManager,
+    private readonly dataManager: DataManagerService,
   ) {}
   async setGameStrategy(
     game_id: number,
@@ -154,5 +156,13 @@ export class GameManager {
       ...game,
       game_status: STARTED,
     });
+  };
+  public validateGame = async (game_pin): Promise<CreateGame> => {
+    const createdGame = await this.dataManager.findOneBy(
+      this.createGameRepository,
+      { game_pin, game_status: IsNull() },
+    );
+    if (!createdGame) throw new BadRequestException('invalid game pin');
+    return createdGame;
   };
 }

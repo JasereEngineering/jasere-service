@@ -15,6 +15,8 @@ import { ConfigModule } from './config/config.module';
 import { ConfigService } from './config/config.service';
 import { LoggerMiddleware } from './logger/logger.middleware';
 import { Logger } from './logger/entities/logger.entity';
+import { DataManagerService } from './data-manager/data-manager.service';
+import { DataManagerModule } from './data-manager/data-manager.module';
 
 @Module({
   imports: [
@@ -38,8 +40,9 @@ import { Logger } from './logger/entities/logger.entity';
     GameModule,
     HelperModule,
     LoggerModule,
+    DataManagerModule,
   ],
-  providers: [CreatorService],
+  providers: [CreatorService, DataManagerService],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

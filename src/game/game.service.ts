@@ -95,4 +95,6 @@ export class GameService {
       completeCustomCategorySetup,
     );
   };
+  public validateGame = async (game_pin): Promise<CreateGame> =>
+    this.gameManager.validateGame(game_pin);
 }

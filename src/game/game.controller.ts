@@ -8,6 +8,7 @@ import {
   Param,
   Put,
   Patch,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { AtGuard } from 'src/auth/guards/at.guard';
 import { Roles } from 'src/roles/roles.decorator';
@@ -175,5 +176,10 @@ export class GameController {
     } catch (e) {
       throw e;
     }
+  }
+  @Get('validate/:game_pin')
+  @Roles('user')
+  async gameValidation(@Param('game_pin', ParseIntPipe) game_pin: string) {
+    return await this.gameService.validateGame(game_pin);
   }
 }
