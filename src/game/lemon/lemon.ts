@@ -83,6 +83,9 @@ export class Lemon extends Game {
         selected_lemon_number,
       );
 
+    const validate_lemon =
+      event === 'start' ? true : lemon_number !== lemon_number_turn;
+
     return {
       name,
       difficulty_level_id: modified_difficulty_level,
@@ -90,7 +93,7 @@ export class Lemon extends Game {
       game_name,
       game_session_id,
       lemon_number,
-      is_valid_lemon,
+      is_valid_lemon: is_valid_lemon && validate_lemon,
       lemon_number_next_turn: event && lemon_number_turn,
       lemons_to_be_displayed,
       result: await this.retrieveResult(game_session_id),

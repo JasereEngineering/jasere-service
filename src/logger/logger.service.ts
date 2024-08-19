@@ -14,6 +14,6 @@ export class LoggerService {
       request,
       response,
     };
-    return this.loggerRepository.save(logger);
+    //return this.loggerRepository.save(logger);
   }
 }
