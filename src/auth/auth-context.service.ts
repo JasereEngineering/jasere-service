@@ -5,6 +5,7 @@ import { RegisterType, SignIn } from './type/auth.type';
 import { CreateUserDto } from 'src/user/dto/create-user.dto';
 import { AuthService } from './auth.service';
 import { Token } from 'src/types/token.type';
+import { UserProfile } from 'src/user/user.profile';
 
 @Injectable()
 export class AuthContextService extends AuthService {
@@ -21,8 +22,8 @@ export class AuthContextService extends AuthService {
   public register = async (
     createUserDto: CreateUserDto,
   ): Promise<RegisterType> => this.authStrategy.register(createUserDto);
-  public refreshToken = async (user_id: string): Promise<Token> => {
-    const { access_token, refresh_token } = await this.generateTokens(user_id);
+  public refreshToken = async (user: UserProfile): Promise<Token> => {
+    const { access_token, refresh_token } = await this.generateTokens(user);
     return {
       access_token,
       refresh_token,

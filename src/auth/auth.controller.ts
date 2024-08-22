@@ -22,6 +22,7 @@ import { CryptographyService } from 'src/cryptography/cryptography.service';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from 'src/config/config.service';
 import { CustomRestService } from 'src/custom-rest/custom-rest.service';
+import { DataManagerService } from 'src/data-manager/data-manager.service';
 
 @Controller('auth')
 export class AuthController {

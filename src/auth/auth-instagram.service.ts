@@ -7,6 +7,7 @@ import { BadRequestException } from '@nestjs/common';
 import { RegisterType, SignIn } from './type/auth.type';
 import { CustomRestService } from 'src/custom-rest/custom-rest.service';
 import { SignInDto } from './dto/sign-in.dto';
+import { UserType } from 'src/user/enum/user.enum';
 
 export class AuthInstagramService
   extends AuthService
@@ -25,6 +26,7 @@ export class AuthInstagramService
   }
 
   public login = async (signInDto: SignInDto): Promise<SignIn> => {
+    const { PLAYER } = UserType;
     const { redirect_code } = signInDto;
     const { access_token, user_id } =
       await this.requestAccessTokenFromThirdParty(
@@ -43,16 +45,8 @@ export class AuthInstagramService
     const { username } = response;
     if (!username)
       throw new BadRequestException(`Authentication failed on IG. `);
-    const user = await this.userService.findOne(username);
-    if (!user) throw new BadRequestException(`unable to locate this user. `);
 
-    const { password, ...result } = user;
-    const tokens = await this.generateTokens(user_id);
-
-    return {
-      result,
-      ...tokens,
-    };
+    return await this.fetchTokenizedAuthenticatedProfile(username);
   };
   public register = async (): Promise<RegisterType> => {
     console.log(

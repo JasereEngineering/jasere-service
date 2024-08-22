@@ -1,15 +1,20 @@
-import { UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from 'src/config/config.service';
 import { Token } from 'src/types/token.type';
 import { UserService } from 'src/user/user.service';
-import { IGAccessTokenType } from './type/auth.type';
+import { IGAccessTokenType, SignIn } from './type/auth.type';
 import { CustomRestService } from 'src/custom-rest/custom-rest.service';
+import { UserType } from 'src/user/enum/user.enum';
+import { DataManagerService } from 'src/data-manager/data-manager.service';
+import { UserProfile } from 'src/user/user.profile';
+import { User } from 'src/user/entities/user.entity';
 
 export abstract class AuthService {
   protected userService: UserService;
   protected jwtService: JwtService;
   protected configService: ConfigService;
+  protected dataManagerService: DataManagerService;
 
   constructor(
     userService: UserService,
@@ -21,10 +26,13 @@ export abstract class AuthService {
     this.configService = configService;
   }
 
-  protected async generateTokens(user_id: string): Promise<Token> {
-    const user = await this.userService.findOneById(user_id);
+  protected async generateTokens(user: UserProfile): Promise<Token> {
     if (!user) throw new UnauthorizedException();
-    const payload = { sub: user.user_id, username: user.username };
+    const [user_id, username] = [
+      user.getUserId() || '',
+      user.getUsername() || '',
+    ];
+    const payload = { sub: user_id, username };
     const [access_token, refresh_token] = await Promise.all([
       this.jwtService.signAsync(payload, {
         secret: this.configService.get('AT_SECRET'),
@@ -60,6 +68,27 @@ export abstract class AuthService {
     return {
       access_token,
       user_id: '<<USER_ID_GOTTEN_FROM_THIRD_PARTY>>',
+    };
+  };
+  protected authenticateWithUsername = async (
+    username: string,
+  ): Promise<User> => await this.userService.authenticateWithUsername(username);
+  protected fetchTokenizedAuthenticatedProfile = async (
+    username: string,
+  ): Promise<SignIn> => {
+    const { PLAYER } = UserType;
+    const user = await this.userService.getProfile({
+      user_type: PLAYER,
+      username,
+    });
+    if (!user) throw new BadRequestException(`unable to locate this user. `);
+
+    const { ...result } = user;
+    const tokens = await this.generateTokens(user);
+
+    return {
+      result,
+      ...tokens,
     };
   };
 }

@@ -4,35 +4,38 @@ import { Repository } from 'typeorm';
 import { User } from './entities/user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 import { plainToInstance } from 'class-transformer';
+import { UserProfileFactory } from './user.profile.factory';
+import { UserProfile } from './user.profile';
+import { DataManagerService } from 'src/data-manager/data-manager.service';
+import { PaginationDto } from 'src/paginator/dto/paginator.dto';
 
 @Injectable()
 export class UserService {
   constructor(
+    private readonly userProfileFactory: UserProfileFactory,
+    private readonly dataManagerService: DataManagerService,
     @InjectRepository(User) private userRepository: Repository<User>,
   ) {}
 
-  private async findOneBy(condition): Promise<User> {
-    const user = plainToInstance(
-      User,
-      await this.userRepository.findOneBy(condition),
-    );
-    return user;
-  }
-  async create(createUserDto: CreateUserDto) {
-    const create = this.userRepository.create();
-    if (!create) throw new BadGatewayException();
-    return this.userRepository.save(createUserDto);
-  }
-  async findOne(username: string): Promise<User> {
-    return await this.findOneBy({ username });
-  }
-  async findOneById(user_id: string): Promise<User> {
-    return await this.findOneBy({ user_id });
-  }
-  async findOneByUserPrimaryId(id: number): Promise<User> {
-    return await this.findOneBy({ id });
-  }
-  async findOneByEmail(email: string): Promise<User> {
-    return this.findOneBy({ email });
-  }
+  create = async (
+    createUserDto: CreateUserDto,
+    userType: string,
+  ): Promise<UserProfile> =>
+    this.userProfileFactory.create(createUserDto, userType);
+  getProfile = async <
+    T extends {
+      user_type: string;
+      user_id?: string;
+      username?: string;
+    },
+  >(
+    userParams: T,
+  ): Promise<UserProfile> => this.userProfileFactory.get(userParams);
+  getGamesPlayedSummary = async (userParams, paginationDto: PaginationDto) =>
+    this.userProfileFactory.fetchGamesPlayed(userParams, paginationDto);
+  authenticateWithUsername = async (username: string): Promise<User> => {
+    return await this.dataManagerService.findOneBy(this.userRepository, {
+      username,
+    });
+  };
 }

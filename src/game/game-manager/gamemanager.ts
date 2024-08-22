@@ -158,7 +158,7 @@ export class GameManager {
     });
   };
   public validateGame = async (game_pin): Promise<CreateGame> => {
-    const createdGame = await this.dataManager.findOneBy(
+    const createdGame = await this.dataManager.findOneBy<CreateGame>(
       this.createGameRepository,
       { game_pin, game_status: IsNull() },
     );

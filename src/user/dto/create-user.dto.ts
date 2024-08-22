@@ -13,4 +13,6 @@ export class CreateUserDto {
   lastName: string;
   user_id?: string;
   type?: string;
+  avatar?: string;
+  bio?: string;
 }
