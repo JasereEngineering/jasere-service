@@ -159,7 +159,7 @@ export class PlayerProfileStrategy implements UserProfileStrategy {
     results.forEach((result) => {
       const { polls, player_name, avatar } = result;
       const transformPlayerName = player_name.trim().toLowerCase();
-      const totalPoint = this.computePolls(JSON.parse(polls));
+      const totalPoint = this.computePolls(JSON.parse(polls) || []);
 
       if (!map.has(transformPlayerName))
         map.set(transformPlayerName, { point: totalPoint, avatar });
