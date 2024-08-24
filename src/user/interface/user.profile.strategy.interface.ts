@@ -10,4 +10,8 @@ export interface UserProfileStrategy {
     user_id: string,
     paginationDto: PaginationDto,
   ): Promise<PaginatedResult<any>>;
+  fetchLeaderBoard(
+    user_id: string,
+    paginationDto: PaginationDto,
+  ): Promise<PaginatedResult<any>>;
 }

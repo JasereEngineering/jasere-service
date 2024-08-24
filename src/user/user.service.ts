@@ -8,6 +8,7 @@ import { UserProfileFactory } from './user.profile.factory';
 import { UserProfile } from './user.profile';
 import { DataManagerService } from 'src/data-manager/data-manager.service';
 import { PaginationDto } from 'src/paginator/dto/paginator.dto';
+import { PaginatedResult } from 'src/paginator/dto/type/paginated.result.type';
 
 @Injectable()
 export class UserService {
@@ -38,4 +39,9 @@ export class UserService {
       username,
     });
   };
+  fetchLeaderBoard = async (
+    userParams: { user_type: string; user_id: string },
+    paginationDto: PaginationDto,
+  ): Promise<PaginatedResult<any>> =>
+    this.userProfileFactory.fetchLeaderBoard(userParams, paginationDto);
 }

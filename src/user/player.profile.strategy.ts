@@ -14,6 +14,7 @@ import { plainToInstance } from 'class-transformer';
 import { CreateGame } from 'src/game/entities/create-game.entity';
 import { PaginationDto } from 'src/paginator/dto/paginator.dto';
 import { PaginatedResult } from 'src/paginator/dto/type/paginated.result.type';
+import { GameOptions } from 'src/game/enum/game.enum';
 
 @Injectable()
 export class PlayerProfileStrategy implements UserProfileStrategy {
@@ -24,7 +25,7 @@ export class PlayerProfileStrategy implements UserProfileStrategy {
     private readonly dataManager: DataManagerService,
   ) {}
 
-  getCreatedGames = async (
+  public getCreatedGames = async (
     user_id: string,
     game_status,
   ): Promise<CreateGame[]> =>
@@ -32,11 +33,13 @@ export class PlayerProfileStrategy implements UserProfileStrategy {
       user_id,
       game_status,
     });
-  getGamesPlayed = async (user_id: string): Promise<CreateGame[]> =>
+  public getGamesPlayed = async (user_id: string): Promise<CreateGame[]> =>
     this.getCreatedGames(user_id, Not(IsNull()));
-  getGames = async (user_id: string): Promise<CreateGame[]> =>
+  public getGames = async (user_id: string): Promise<CreateGame[]> =>
     this.getCreatedGames(user_id, IsNull());
-  async create(createUserDto: CreateUserDto): Promise<UserProfile> {
+  public create = async (
+    createUserDto: CreateUserDto,
+  ): Promise<UserProfile> => {
     const { username, email, firstName, lastName, user_id, password } =
       createUserDto;
     const user = UserProfile.builder()
@@ -51,8 +54,8 @@ export class PlayerProfileStrategy implements UserProfileStrategy {
     const save = await this.dataManager.insert(this.userRepository, user);
     if (!save) throw new BadRequestException('error occured in saving user.. ');
     return user;
-  }
-  async get(condition: unknown) {
+  };
+  public get = async (condition: unknown): Promise<UserProfile> => {
     const user = plainToInstance(
       User,
       await this.dataManager.findOneBy<User>(this.userRepository, condition),
@@ -71,8 +74,8 @@ export class PlayerProfileStrategy implements UserProfileStrategy {
       .setTotalGamesCreated(totalGamesCreated)
       .setTotalBadgesCollected(0)
       .build();
-  }
-  fetchGamesPlayed = async (
+  };
+  public fetchGamesPlayed = async (
     user_id,
     paginationDto: PaginationDto,
   ): Promise<PaginatedResult<any>> => {
@@ -81,9 +84,6 @@ export class PlayerProfileStrategy implements UserProfileStrategy {
       throw new InternalServerErrorException('pass a page and limit parameter');
     const query = `select count(game_session_id) OVER() AS total_rows, 
     ((
-	
-		
-	
 	select 
 
 	case 
@@ -118,7 +118,7 @@ export class PlayerProfileStrategy implements UserProfileStrategy {
 	"name" 
 	from create_game game where user_id = $1 order by "createdAt" desc
     limit $2 offset $3 `;
-    const result = await this.dataManager.executeQuery(query, [
+    const result = await this.dataManager.executeQuery<string>(query, [
       user_id,
       limit,
       (page - 1) * limit,
@@ -126,6 +126,62 @@ export class PlayerProfileStrategy implements UserProfileStrategy {
     const total = result.length > 0 ? result[0]['total_rows'] : 0;
     return {
       data: result,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit) || 0,
+    };
+  };
+  public computePolls = (polls) => {
+    const { GAME_POINT, TIME_DEPENDANT } = GameOptions;
+    return polls.reduce((acc, poll) => {
+      const containsIsCorrectKey = Object.keys(poll).includes('is_correct');
+      const { is_correct, time_to_answer } = poll;
+      const pollCondition =
+        !containsIsCorrectKey || (containsIsCorrectKey && is_correct);
+      return pollCondition
+        ? acc +
+            GAME_POINT +
+            Math.round(TIME_DEPENDANT / (!time_to_answer ? 1 : time_to_answer))
+        : acc;
+    }, 0);
+  };
+  public fetchLeaderBoard = async (
+    user_id: string,
+    paginationDto: PaginationDto,
+  ): Promise<PaginatedResult<any>> => {
+    const { page, limit } = paginationDto;
+    const query = `select 
+   count(polls) OVER() AS total_rows,
+   polls,player_name,avatar from game_result where user_id is not null`;
+    const results = await this.dataManager.executeQuery<number>(query);
+    const map = new Map<string, { point: number; avatar: string }>();
+    results.forEach((result) => {
+      const { polls, player_name, avatar } = result;
+      const transformPlayerName = player_name.trim().toLowerCase();
+      const totalPoint = this.computePolls(JSON.parse(polls));
+
+      if (!map.has(transformPlayerName))
+        map.set(transformPlayerName, { point: totalPoint, avatar });
+      else {
+        const { point, avatar } = map.get(transformPlayerName);
+        map.set(transformPlayerName, { avatar, point: point + totalPoint });
+      }
+    });
+
+    const finalResult = [];
+    for (const [key, value] of map) {
+      const { avatar, point } = value;
+      finalResult.push({ player_name: key, point, avatar });
+    }
+
+    const recomputedPage = limit * (page - 1);
+    const recomputedLimit = limit * (page - 1) + limit;
+    const total = finalResult.length || 0;
+    return {
+      data: finalResult
+        .slice(recomputedPage, recomputedLimit)
+        .sort((a, b) => (a.point < b.point ? 1 : -1)),
       total,
       page,
       limit,

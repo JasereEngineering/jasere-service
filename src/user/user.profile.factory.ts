@@ -47,4 +47,12 @@ export class UserProfileFactory {
     this.setUserProfileStrategy(user_type);
     return this.userStrategy.fetchGamesPlayed(user_id, paginationDto);
   };
+  fetchLeaderBoard = async (
+    userParams,
+    paginationDto: PaginationDto,
+  ): Promise<PaginatedResult<any>> => {
+    const { user_type, user_id } = userParams;
+    this.setUserProfileStrategy(user_type);
+    return this.userStrategy.fetchLeaderBoard(user_id, paginationDto);
+  };
 }

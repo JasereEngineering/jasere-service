@@ -28,6 +28,9 @@ export class GameResult {
   @Column()
   polls: string;
 
+  @Column({ nullable: true })
+  user_id?: string;
+
   @Exclude()
   @CreateDateColumn({ type: 'timestamp' })
   createdAt: Date;

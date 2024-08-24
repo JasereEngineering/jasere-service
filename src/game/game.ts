@@ -27,12 +27,13 @@ export abstract class Game {
     createGameDto: CreateGameDto,
     createGameRepository: Repository<CreateGame>,
   ): Promise<boolean> {
-    const { name, game_id } = createGameDto;
-    const createdGame = await createGameRepository.findOneBy({
-      name,
-      game_id,
-    });
-    return createdGame ? true : false;
+    // const { name, game_id } = createGameDto;
+    // const createdGame = await createGameRepository.findOneBy({
+    //   name,
+    //   game_id,
+    // });
+    // return createdGame ? true : false;
+    return false;
   }
   protected async isGameToCreateActive(
     createGameDto: CreateGameDto,

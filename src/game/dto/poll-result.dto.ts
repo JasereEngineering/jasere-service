@@ -7,6 +7,7 @@ export class PollResultDto<T> {
   game_id?: number;
   player_name: string;
   event?: string;
+  user_id?: string;
   info: T;
   polls?: string;
 }

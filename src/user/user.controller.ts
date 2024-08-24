@@ -47,4 +47,23 @@ export class UserController {
       throw new InternalServerErrorException();
     }
   }
+  @Get('leaderboard')
+  @Roles('user')
+  @UseGuards(AtGuard)
+  async fetchLeaderboard(
+    @Query() paginationDto: PaginationDto,
+    @Request() req: Request,
+  ) {
+    try {
+      const user_id = req['sub'] as string;
+      const { PLAYER } = UserType;
+      const userParams = {
+        user_type: PLAYER,
+        user_id,
+      };
+      return this.userService.fetchLeaderBoard(userParams, paginationDto);
+    } catch (e) {
+      throw new InternalServerErrorException();
+    }
+  }
 }

@@ -27,9 +27,9 @@ export class DataManagerService implements IDataManager {
   ): Promise<any> => {
     return repository.find({ where: condition });
   };
-  public executeQuery = async (
+  public executeQuery = async <T>(
     query: string,
-    params?: string[],
+    params?: T[],
   ): Promise<any> => {
     return await this.dataSource.query(query, params);
   };
