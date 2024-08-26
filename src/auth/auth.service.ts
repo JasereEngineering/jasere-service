@@ -11,17 +11,15 @@ import { UserProfile } from 'src/user/user.profile';
 import { User } from 'src/user/entities/user.entity';
 
 export abstract class AuthService {
-  protected userService: UserService;
   protected jwtService: JwtService;
   protected configService: ConfigService;
   protected dataManagerService: DataManagerService;
 
   constructor(
-    userService: UserService,
+    protected readonly userService: UserService,
     jwtService: JwtService,
     configService: ConfigService,
   ) {
-    this.userService = userService;
     this.jwtService = jwtService;
     this.configService = configService;
   }

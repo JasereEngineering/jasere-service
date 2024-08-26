@@ -62,10 +62,11 @@ export class PlayerProfileStrategy implements UserProfileStrategy {
     );
 
     if (!user) throw new BadRequestException('profile could not be loaded...');
-    const { username, email, firstName, lastName, user_id, password } = user;
+    const { username, email, firstName, lastName, user_id } = user;
     const totalGamesPlayed = (await this.getGamesPlayed(user_id)).length || 0;
     const totalGamesCreated = (await this.getGames(user_id)).length || 0;
     return UserProfile.builder()
+      .setUserId(user_id)
       .setUsername(username)
       .setEmail(email)
       .setFirstName(firstName)

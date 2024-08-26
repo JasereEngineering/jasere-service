@@ -7,6 +7,10 @@ import { ConfigModule } from 'src/config/config.module';
 import { AuthContextService } from './auth-context.service';
 import { HttpModule } from '@nestjs/axios';
 import { CustomRestService } from 'src/custom-rest/custom-rest.service';
+import { NotificationModule } from 'src/notification/notification.module';
+import { AuthCustomService } from './auth-custom.service';
+import { AuthInstagramService } from './auth-instagram.service';
+import { AuthGoogleService } from './auth-google.service';
 
 @Module({
   imports: [
@@ -14,11 +18,18 @@ import { CustomRestService } from 'src/custom-rest/custom-rest.service';
     UserModule,
     ConfigModule.forRoot(process.env.NODE_ENV || 'development'),
     CryptographyModule,
+    NotificationModule,
     JwtModule.register({
       global: true,
     }),
   ],
-  providers: [AuthContextService, CustomRestService],
+  providers: [
+    AuthContextService,
+    CustomRestService,
+    AuthCustomService,
+    AuthInstagramService,
+    AuthGoogleService,
+  ],
   controllers: [AuthController],
 })
 export class AuthModule {}

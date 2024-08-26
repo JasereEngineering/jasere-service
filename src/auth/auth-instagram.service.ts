@@ -3,23 +3,22 @@ import { AuthService } from './auth.service';
 import { IAuthentication } from './interface/iauthentication.interface';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from 'src/config/config.service';
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { RegisterType, SignIn } from './type/auth.type';
 import { CustomRestService } from 'src/custom-rest/custom-rest.service';
 import { SignInDto } from './dto/sign-in.dto';
 import { UserType } from 'src/user/enum/user.enum';
 
+@Injectable()
 export class AuthInstagramService
   extends AuthService
   implements IAuthentication
 {
-  private customRestService: CustomRestService;
-
   constructor(
-    userService: UserService,
-    jwtService: JwtService,
-    configService: ConfigService,
-    customRestService: CustomRestService,
+    protected readonly userService: UserService,
+    protected readonly jwtService: JwtService,
+    protected readonly configService: ConfigService,
+    private readonly customRestService: CustomRestService,
   ) {
     super(userService, jwtService, configService);
     this.customRestService = customRestService;

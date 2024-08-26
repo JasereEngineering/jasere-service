@@ -17,6 +17,7 @@ import { LoggerMiddleware } from './logger/logger.middleware';
 import { Logger } from './logger/entities/logger.entity';
 import { DataManagerService } from './data-manager/data-manager.service';
 import { DataManagerModule } from './data-manager/data-manager.module';
+import { NotificationModule } from './notification/notification.module';
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { DataManagerModule } from './data-manager/data-manager.module';
     HelperModule,
     LoggerModule,
     DataManagerModule,
+    NotificationModule,
   ],
   providers: [CreatorService, DataManagerService],
 })

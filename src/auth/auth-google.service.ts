@@ -6,7 +6,9 @@ import { ConfigService } from 'src/config/config.service';
 import { SignInDto } from './dto/sign-in.dto';
 import { RegisterType, SignIn } from './type/auth.type';
 import { CreateUserDto } from 'src/user/dto/create-user.dto';
+import { Injectable } from '@nestjs/common';
 
+@Injectable()
 export class AuthGoogleService extends AuthService implements IAuthentication {
   constructor(
     userService: UserService,

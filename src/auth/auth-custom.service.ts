@@ -1,7 +1,11 @@
 import { IAuthentication } from './interface/iauthentication.interface';
 import { AuthService } from './auth.service';
 import { UserService } from 'src/user/user.service';
-import { BadRequestException, ConflictException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+} from '@nestjs/common';
 import { CryptographyService } from 'src/cryptography/cryptography.service';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from 'src/config/config.service';
@@ -10,24 +14,22 @@ import { User } from 'src/user/entities/user.entity';
 import { SignInDto } from './dto/sign-in.dto';
 import { SignIn } from './type/auth.type';
 import { UserType } from 'src/user/enum/user.enum';
-import { DataManagerService } from 'src/data-manager/data-manager.service';
 
+@Injectable()
 export class AuthCustomService extends AuthService implements IAuthentication {
   private cryptographyService: CryptographyService;
   constructor(
-    userService: UserService,
+    protected readonly userService: UserService,
     cryptographyService: CryptographyService,
     jwtService: JwtService,
     configService: ConfigService,
   ) {
     super(userService, jwtService, configService);
-    this.userService = userService;
     this.cryptographyService = cryptographyService;
   }
   public login = async (signInDto: SignInDto): Promise<SignIn> => {
     const { username } = signInDto;
     const errorResponse = `incorrect username/password combination`;
-
     const authUser = await this.authenticateWithUsername(username);
 
     if (!authUser) throw new BadRequestException(errorResponse);
@@ -71,6 +73,7 @@ export class AuthCustomService extends AuthService implements IAuthentication {
       const user = await this.userService.create(updatedCreateUserDto, PLAYER);
       const { access_token, refresh_token } = await this.generateTokens(user);
       const { ...result } = user;
+
       return {
         result,
         message: `registered successfully. `,
