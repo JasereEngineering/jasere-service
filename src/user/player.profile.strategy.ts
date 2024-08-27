@@ -24,7 +24,48 @@ export class PlayerProfileStrategy implements UserProfileStrategy {
     private readonly createGameRepository: Repository<CreateGame>,
     private readonly dataManager: DataManagerService,
   ) {}
+  private gamesPlayedQuery = (game_session_id?: string): string => {
+    const query = `select count(game_session_id) OVER() AS total_rows, 
+    ((
+	select 
 
+	case 
+	when count(( 
+	case 
+	  when ga.player_name is not null then true
+	  else false 
+	end)) > 0 then true
+	else false
+	end
+	
+	
+	 as "played" 
+	
+	from "user" u inner join "game_player" ga
+	on u.username = ga.player_name
+	where  u.user_id = game.user_id
+	and ga.game_pin = game.game_pin
+
+	
+	
+	)) as "played",
+
+	(select count(*) from game_player where game_pin = game.game_pin ) as "player_count", 
+	(select "name" from game where "id" = game_id ) as "game_name",
+	(select "level" from game_level where level_value = difficulty_level )  as "difficulty_level",
+	(select EXTRACT(MINUTE FROM  (MAX("createdAt") OVER() - MIN("createdAt") OVER())) AS time_played from game_result
+	where game_session_id = game.game_session_id 
+	limit 1) as "time_played",
+	"createdAt",
+	game_session_id,
+	"name" 
+	from create_game game where user_id = $1 `;
+    const updatedQuery = !game_session_id
+      ? `${query} order by "createdAt" desc
+    limit $2 offset $3 `
+      : `${query} and game_session_id = $2`;
+    return updatedQuery;
+  };
   public getCreatedGames = async (
     user_id: string,
     game_status,
@@ -76,6 +117,14 @@ export class PlayerProfileStrategy implements UserProfileStrategy {
       .setTotalBadgesCollected(0)
       .build();
   };
+  public fetchGamePlayedBySessionId = async (
+    user_id: string,
+    game_session_id: string,
+  ) =>
+    await this.dataManager.executeQuery<string>(
+      this.gamesPlayedQuery(game_session_id),
+      [user_id, game_session_id],
+    );
   public fetchGamesPlayed = async (
     user_id,
     paginationDto: PaginationDto,
@@ -83,47 +132,11 @@ export class PlayerProfileStrategy implements UserProfileStrategy {
     const { page, limit } = paginationDto;
     if (!page || !limit)
       throw new InternalServerErrorException('pass a page and limit parameter');
-    const query = `select count(game_session_id) OVER() AS total_rows, 
-    ((
-	select 
 
-	case 
-	when count(( 
-	case 
-	  when ga.player_name is not null then true
-	  else false 
-	end)) > 0 then true
-	else false
-	end
-	
-	
-	 as "played" 
-	
-	from "user" u inner join "game_player" ga
-	on u.username = ga.player_name
-	where  u.user_id = game.user_id
-	and ga.game_pin = game.game_pin
-
-	
-	
-	)) as "played",
-
-	(select count(*) from game_player where game_pin = game.game_pin ) as "player_count", 
-	(select "name" from game where "id" = game_id ) as "game_name",
-	(select "level" from game_level where level_value = difficulty_level )  as "difficulty_level",
-	(select EXTRACT(MINUTE FROM  (MAX("createdAt") OVER() - MIN("createdAt") OVER())) AS time_played from game_result
-	where game_session_id = game.game_session_id 
-	limit 1) as "time_played",
-	"createdAt",
-	game_session_id,
-	"name" 
-	from create_game game where user_id = $1 order by "createdAt" desc
-    limit $2 offset $3 `;
-    const result = await this.dataManager.executeQuery<string>(query, [
-      user_id,
-      limit,
-      (page - 1) * limit,
-    ]);
+    const result = await this.dataManager.executeQuery<string>(
+      this.gamesPlayedQuery(),
+      [user_id, limit, (page - 1) * limit],
+    );
     const total = result.length > 0 ? result[0]['total_rows'] : 0;
     return {
       data: result,

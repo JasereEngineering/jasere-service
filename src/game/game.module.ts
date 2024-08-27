@@ -23,6 +23,8 @@ import { GameLevel } from './entities/game-level.entity';
 import { Lemon } from './lemon/lemon';
 import { DataManagerModule } from 'src/data-manager/data-manager.module';
 import { DataManagerService } from 'src/data-manager/data-manager.service';
+import { UserModule } from 'src/user/user.module';
+import { UserService } from 'src/user/user.service';
 
 @Module({
   imports: [

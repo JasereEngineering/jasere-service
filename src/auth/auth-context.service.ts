@@ -13,6 +13,7 @@ import { AuthInstagramService } from './auth-instagram.service';
 import { AuthGoogleService } from './auth-google.service';
 import { AuthCustomService } from './auth-custom.service';
 import { ConfigService } from 'src/config/config.service';
+import { SendMailerType } from 'src/notification/type/notification.type';
 
 @Injectable()
 export class AuthContextService extends AuthService {
@@ -57,7 +58,7 @@ export class AuthContextService extends AuthService {
 
     const registrationStatus = await this.authStrategy.register(createUserDto);
     const { access_token } = registrationStatus;
-    const notificationPayload = {
+    const notificationPayload: SendMailerType = {
       to: email,
       from: this.configService.get('NO_REPLY_SENDER') || '',
       subject: 'Registration Email',
@@ -65,7 +66,9 @@ export class AuthContextService extends AuthService {
       html: '<p>This is a test message',
     };
     if (access_token)
-      this.notificationService.sendNotification(['email'], notificationPayload);
+      this.notificationService.sendNotification<SendMailerType>(
+        notificationPayload,
+      );
     return registrationStatus;
   };
   public refreshToken = async (user: UserProfile): Promise<Token> => {

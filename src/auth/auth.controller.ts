@@ -16,6 +16,7 @@ import { Roles } from 'src/roles/roles.decorator';
 import { AuthContextService } from './auth-context.service';
 import { ConfigService } from 'src/config/config.service';
 import { NotificationService } from 'src/notification/notification.service';
+import { SendMailerType } from 'src/notification/type/notification.type';
 
 @Controller('auth')
 export class AuthController {
@@ -44,7 +45,7 @@ export class AuthController {
   @Post('email/send')
   @Roles('user')
   sendEmail() {
-    return this.notificationService.sendNotification(['email'], {
+    return this.notificationService.sendNotification<SendMailerType>({
       to: 'osahonmichael@yahoo.com',
       from: 'no-reply@jaseregames.com',
       subject: 'Test subject',

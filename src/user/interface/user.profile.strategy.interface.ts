@@ -14,4 +14,8 @@ export interface UserProfileStrategy {
     user_id: string,
     paginationDto: PaginationDto,
   ): Promise<PaginatedResult<any>>;
+  fetchGamePlayedBySessionId(
+    user_id: string,
+    game_session_id: string,
+  ): Promise<any>;
 }

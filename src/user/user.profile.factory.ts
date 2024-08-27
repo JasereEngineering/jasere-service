@@ -5,6 +5,7 @@ import { PlayerProfileStrategy } from './player.profile.strategy';
 import { UserProfileStrategy } from './interface/user.profile.strategy.interface';
 import { PaginationDto } from 'src/paginator/dto/paginator.dto';
 import { PaginatedResult } from 'src/paginator/dto/type/paginated.result.type';
+import { UserType } from './enum/user.enum';
 
 @Injectable()
 export class UserProfileFactory {
@@ -54,5 +55,16 @@ export class UserProfileFactory {
     const { user_type, user_id } = userParams;
     this.setUserProfileStrategy(user_type);
     return this.userStrategy.fetchLeaderBoard(user_id, paginationDto);
+  };
+  public fetchGamePlayedBySessionId = async (
+    user_id: string,
+    game_session_id: string,
+  ) => {
+    const { PLAYER } = UserType;
+    this.setUserProfileStrategy(PLAYER);
+    return this.userStrategy.fetchGamePlayedBySessionId(
+      user_id,
+      game_session_id,
+    );
   };
 }

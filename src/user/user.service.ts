@@ -44,4 +44,13 @@ export class UserService {
     paginationDto: PaginationDto,
   ): Promise<PaginatedResult<any>> =>
     this.userProfileFactory.fetchLeaderBoard(userParams, paginationDto);
+
+  public fetchGamePlayedBySessionId = async (
+    user_id: string,
+    game_session_id: string,
+  ) =>
+    this.userProfileFactory.fetchGamePlayedBySessionId(
+      user_id,
+      game_session_id,
+    );
 }

@@ -1,14 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { NotificationStrategy } from './interface/notfication.strategy.interface';
 import * as sgMail from '@sendgrid/mail';
-import { SendMailerType } from './type/notification.type';
+import { SendMailerType, SendSMSType } from './type/notification.type';
 import { ConfigService } from 'src/config/config.service';
 
 @Injectable()
 export class EmailNotificationStrategy implements NotificationStrategy {
   private sent: boolean;
   constructor(private readonly configService: ConfigService) {}
-  async sendMail<T extends SendMailerType>(payload: T) {
+  async sendMail(payload: SendMailerType) {
     const { to, subject, text, html, from } = payload;
     return;
 
@@ -34,9 +34,8 @@ export class EmailNotificationStrategy implements NotificationStrategy {
       });
   }
 
-  public sendNotification = async <T extends SendMailerType>(
-    payload: T,
-  ): Promise<void> => {
-    await this.sendMail(payload);
+  public sendNotification = async <T>(payload: T): Promise<void> => {
+    const mutatedPayload = payload as SendMailerType;
+    await this.sendMail(mutatedPayload);
   };
 }

@@ -182,10 +182,4 @@ export class GameController {
   async gameValidation(@Param('game_pin', ParseIntPipe) game_pin: string) {
     return await this.gameService.validateGame(game_pin);
   }
-  @Get('details/:game_session_id')
-  @Roles('user')
-  @UseGuards(AtGuard)
-  async fetchGameDetails(@Param('game_session_id') game_session_id: string) {
-    return await this.gameService.getResults(game_session_id);
-  }
 }
