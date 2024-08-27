@@ -1,14 +1,13 @@
 import { IsNotEmpty, IsString } from 'class-validator';
 
-export class PollResultDto {
+export class PollResultDto<T> {
   @IsString()
   @IsNotEmpty()
   game_session_id: string;
-  game_id: number;
+  game_id?: number;
   player_name: string;
-  is_correct: boolean;
-  selected_answer: string;
-  transtion: number;
-  trivia_id?: string;
-  answer: string;
+  event?: string;
+  user_id?: string;
+  info: T;
+  polls?: string;
 }

@@ -10,10 +10,11 @@ import {
 import { JoinGameDto } from './dto/join-game.dto';
 import { Server, Socket } from 'socket.io';
 import { GameManager } from './game-manager/gamemanager';
-import { InjectRepository } from '@nestjs/typeorm';
-import { CreateGame } from './entities/create-game.entity';
-import { Repository } from 'typeorm';
 import { GamePlayerManagerService } from 'src/game-player-manager/game-player-manager.service';
+import { PollResultDto } from './dto/poll-result.dto';
+import { GameBrand } from 'src/types/game-brand.type';
+import { GameStatus } from './enum/game.enum';
+import { GamePlayer } from 'src/game-player-manager/entities/game-player.entity';
 
 @WebSocketGateway({ namespace: 'game', cors: true })
 export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
@@ -22,27 +23,35 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
 
   constructor(
     private readonly gameManager: GameManager,
-    @InjectRepository(CreateGame)
-    private createGameRepository: Repository<CreateGame>,
     private readonly gamePlayer: GamePlayerManagerService,
   ) {}
   handleDisconnect(client: Socket) {
     console.log(`client is disconnected. ${client.id}`);
-    //this.clients.delete( client.id );
-    //this.leaveRoom(this.room, client);
   }
-  handleConnection(client: any, ...args: any[]) {
+  async handleConnection(client: Socket) {
     console.log(`client is connected. ${client.id}`);
   }
   joinRoom(room: string, client: Socket) {
-    client.join(room);
+    this.server.in(client.id).socketsJoin(room);
   }
   leaveRoom(room: string, client: Socket) {
-    client.leave(room);
+    this.server.in(client.id).socketsLeave(room);
   }
-  async getClientsInRoom(room: string) {
-    const clients = await this.server.to(room).fetchSockets();
-    return clients;
+  async isClientInRoom(clientId: string, roomName: string): Promise<boolean> {
+    const connectedSockets = await this.server.in(roomName).fetchSockets();
+    const connectedSocket = connectedSockets.filter(
+      (socket) => socket.id === clientId,
+    );
+    return connectedSocket.length > 0;
+  }
+  async reConnectClientToGameRoom(
+    @ConnectedSocket() client: Socket,
+    game_pin: string,
+  ): Promise<void> {
+    const { id } = client;
+    const isClientExist = await this.isClientInRoom(id, game_pin);
+    if (isClientExist) return;
+    this.joinRoom(game_pin, client);
   }
 
   @SubscribeMessage('join')
@@ -51,70 +60,189 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     @MessageBody() data: JoinGameDto,
   ): Promise<any> {
     const { id } = client;
-    const { game_pin, player_name, event } = data;
+    const { game_pin, player_name, event, avatar } = data;
     if (!game_pin) {
       return client.emit('join', {
         statusCode: `01`,
         statusMessage: `game pin cannot be empty`,
       });
     }
-    const createdGame = await this.gameManager.findGameByPin(
-      game_pin,
-      this.createGameRepository,
-    );
+    const createdGame = await this.gameManager.findGame({ game_pin });
     if (!createdGame) {
-      return client.emit(event, {
+      return client.emit('join', {
         statusCode: `01`,
-        statusMessage: `an error occurred in loading the created game. We are giving this a look. `,
+        statusMessage: `incorrect game pin provided. `,
       });
     }
+    const { game_status } = createdGame;
+    const { WAITING } = GameStatus; // change this to WAITING when I resolve this with Osas. Join event should only be sent once
+    if (game_status && game_status > WAITING)
+      return client.emit(event, {
+        statusCode: `01`,
+        statusMessage: `you cannot join an already active game.. `,
+      });
     this.room = game_pin;
     const player = {
       player_name,
       client_id: id,
       game_pin,
+      avatar,
     };
-    const add = await this.gamePlayer.add(player);
+    const add = await this.gamePlayer.add(player as GamePlayer, createdGame);
     if (!add)
       return client.emit(event, {
         statusCode: `01`,
         statusMessage: `an error occured while adding game player. `,
       });
 
-    this.joinRoom(`${game_pin}`, client);
-
-    client.emit('join', {
+    this.joinRoom(game_pin, client);
+    const players = await this.gamePlayer.get({ game_pin });
+    const game_data = await this.gameManager.loadGameData(
+      createdGame,
+      player_name,
+    );
+    this.server.to(game_pin).emit('join', {
       statusCode: `00`,
       statusMessage: `success`,
       player_name,
+      players,
+      game_data,
     });
   }
-  @SubscribeMessage('poll')
+  @SubscribeMessage('poll-answer')
   async pollResults(
     @ConnectedSocket() client: Socket,
-    @MessageBody() pollResultDto: any,
+    @MessageBody() pollResultDto: PollResultDto<GameBrand>,
   ): Promise<any> {
-    // const pollResult = await this.gameService.pollResult(pollResultDto);
-    // if (!pollResult) {
-    //   client.emit('poll', {
-    //     statusCode: `01`,
-    //     statusMessage: `error in polling result....`,
-    //   });
-    // }
-    // client.emit('poll', {
-    //   statusCode: `00`,
-    //   statusMessage: `success in polling result.. `,
-    // });
+    const { game_session_id } = pollResultDto;
+    const game = await this.gameManager.findGame({ game_session_id });
+    const { game_id, game_pin } = game;
+    const gameStrategy = await this.gameManager.setGameStrategy(game_id);
+    const poll = gameStrategy.pollResult({ ...pollResultDto, game_id });
+    await this.reConnectClientToGameRoom(client, game_pin);
+    if (poll)
+      return client.emit('poll-answer', {
+        statusCode: `00`,
+        statusMessage: `success`,
+      });
+
+    return client.emit('poll-answer', {
+      statusCode: `01`,
+      statusMessage: `error in polling result...`,
+    });
+  }
+  @SubscribeMessage('poll-room')
+  async pollResultsForRoomBroadcast(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() pollResultDto: PollResultDto<GameBrand>,
+  ) {
+    const event = 'poll-room';
+    const { game_session_id } = pollResultDto;
+    const game = await this.gameManager.findGame({ game_session_id });
+    const { game_id, game_pin } = game;
+    await this.reConnectClientToGameRoom(client, game_pin);
+    const game_data = await (
+      await this.gameManager.setGameStrategy(game_id)
+    ).pollResult({
+      ...pollResultDto,
+      game_id,
+      event,
+    });
+    return this.server.to(game_pin).emit(event, {
+      statusCode: `00`,
+      statusMessage: `success`,
+      game_data,
+    });
   }
   @SubscribeMessage('start')
   async startGame(
     @ConnectedSocket() client: Socket,
     @MessageBody() data: JoinGameDto,
   ) {
-    const { game_pin, event } = data;
+    const event = 'start';
+    const { game_pin, avatar, game_data, proceed } = data;
+    const { trivia } = game_data || { trivia: null };
+    const game = await this.gameManager.findGame({ game_pin });
+    await this.reConnectClientToGameRoom(client, game_pin);
+    if (!game)
+      return client.emit(event, {
+        statusCode: `01`,
+        statusMessage: `it appears this game pin is incorrect. `,
+      });
+
+    if (!proceed) {
+      const start = await this.gameManager.startGame(game);
+      if (Object.keys(start).length <= 0)
+        return client.emit(event, {
+          statusCode: `01`,
+          statusMessage: `encountered an error while starting game...`,
+        });
+    }
+
+    const loadedGameData = await this.gameManager.loadGameData(
+      game,
+      null,
+      event,
+    );
     this.server.to(game_pin).emit(event, {
       statusCode: `00`,
       statusMessage: `success`,
+      avatar,
+      game_data: {
+        ...loadedGameData,
+        trivia,
+      },
     }); // this will notify all the clients in the room and the client can start the game
+  }
+  @SubscribeMessage('leaderboard')
+  async fetchUpdatedLeaderBoard(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() data: { game_pin: string; game_session_id: string },
+  ) {
+    const { game_pin, game_session_id } = data;
+    const results = await this.gameManager.retrieveResult(game_session_id);
+    await this.reConnectClientToGameRoom(client, game_pin);
+    if (!results)
+      return client.emit('leaderboard', {
+        statusCode: `01`,
+        statusMessage: `unable to load game results. `,
+      });
+    return this.server.to(game_pin).emit('leaderboard', {
+      statusCode: `00`,
+      statusMessage: `success`,
+      game_data: {
+        results,
+      },
+    });
+  }
+
+  @SubscribeMessage('broadcast-lemons')
+  async broadcastLemonsToPlayers(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() data: { game_session_id?: string; game_pin: string },
+  ) {
+    const { game_session_id, game_pin } = data;
+    const game = await this.gameManager.findGame({ game_session_id });
+    const { game_id } = game;
+    const players = await (
+      await this.gameManager.setGameStrategy(game_id)
+    ).fetchPlayers({ game_id, game_session_id, game_pin });
+    await this.reConnectClientToGameRoom(client, game_pin);
+    this.server.to(game_pin).emit('broadcast_lemons', {
+      statusCode: `00`,
+      statusMessage: `success`,
+      game_data: {
+        players,
+      },
+    });
+  }
+  @SubscribeMessage('exit')
+  async exitGameSession(@MessageBody() data: { game_pin: string }) {
+    const { game_pin } = data;
+    this.server.to(game_pin).emit('exit', {
+      statusCode: `00`,
+      statusMessage: `success`,
+    });
+    this.server.in(game_pin).disconnectSockets(true);
   }
 }

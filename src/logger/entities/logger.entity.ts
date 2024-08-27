@@ -11,20 +11,9 @@ export class Logger {
   id: number;
 
   @Column()
-  url: string;
-
-  @Column()
-  body: string;
-
-  @Column()
-  method: string;
-
+  request: string;
   @Column()
   response: string;
-
-  @Column()
-  statusCode: number;
-
   @CreateDateColumn({ type: 'timestamp' })
   createdAt: Date;
 }

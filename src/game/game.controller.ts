@@ -7,22 +7,24 @@ import {
   Get,
   Param,
   Put,
+  Patch,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { AtGuard } from 'src/auth/guards/at.guard';
 import { Roles } from 'src/roles/roles.decorator';
 import { GameService } from './game.service';
 import { CreateGameDto } from './dto/create-game.dto';
-import { LoggerService } from 'src/logger/logger.service';
 import { CryptographyService } from 'src/cryptography/cryptography.service';
 import { ChooseGameCategoryDto } from './dto/choose-game-category.dto';
 import { GameCategory } from './entities/game-category.entity';
-import { StartGameDto } from './dto/start-game.dto';
+import { CreateGameCategoryDto } from './dto/create-game-category.dto';
+import { ScrambledTriviaDto } from './dto/scrambled-trivia.dto';
+import { CompleteCategoryDto } from './dto/complete-category.dto';
 
 @Controller('game')
 export class GameController {
   constructor(
     private readonly gameService: GameService,
-    private readonly loggerService: LoggerService,
     private readonly cryptographyService: CryptographyService,
   ) {}
 
@@ -33,37 +35,47 @@ export class GameController {
     try {
       const user_id = req['sub'];
       const { game_id, name } = createGameDto;
-      createGameDto['user_id'] = user_id;
-      createGameDto['game_session_id'] =
-        await this.cryptographyService.hashUsingShaMethod(
-          `${game_id}-${name}-${user_id}`,
-        );
-      return await this.gameService.createGame(createGameDto);
+      const game_session_id = await this.cryptographyService.hashUsingShaMethod(
+        `${game_id}-${name}-${user_id}`,
+      );
+      const updatedCreateGameDto = {
+        ...createGameDto,
+        user_id,
+        game_session_id,
+      };
+      return await this.gameService.createGame(updatedCreateGameDto);
     } catch (e) {
-      this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
     }
   }
   @Get('categories/:game_id')
   @Roles('user')
   async getGameCategoryBySessionId(
-    @Param('game_id') game_id: number,
-    @Request() req: Request,
+    @Param() params: { game_id: number; type: string },
   ): Promise<GameCategory[] | void> {
     try {
-      return await this.gameService.getGameCategoriesBySession(game_id);
+      return await this.gameService.getGameCategories(params);
     } catch (e) {
-      this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
+      throw e;
+    }
+  }
+  @Get('categories/:game_id/:type')
+  @Roles('user')
+  async getCustomGameCategory(
+    @Param() params: { game_id: number; type: string },
+  ): Promise<GameCategory[] | void> {
+    try {
+      return await this.gameService.getGameCategories(params);
+    } catch (e) {
       throw e;
     }
   }
   @Put('category/:game_session_id')
   @Roles('user')
-  @UseGuards(AtGuard)
+  //@UseGuards(AtGuard)
   async chooseGameCategory(
     @Param('game_session_id') game_session_id: string,
     @Body() chooseGameCategoryDto: ChooseGameCategoryDto,
-    @Request() req: Request,
   ) {
     try {
       return await this.gameService.chooseGameCatgory(
@@ -71,29 +83,15 @@ export class GameController {
         game_session_id,
       );
     } catch (e) {
-      this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
     }
   }
-  // @Post('start')
-  // @Roles('user')
-  // //@UseGuards(AtGuard)
-  // async startGame(@Body() startGameDto: StartGameDto) {
-  //   try {
-  //     return await this.gameService.startGame(startGameDto);
-  //   } catch (e) {
-  //     //console.log(e);
-  //     //this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
-  //     throw e;
-  //   }
-  // }
   @Get('all')
   @Roles('user')
-  async getAllGames(@Request() req: Request) {
+  async getAllGames() {
     try {
       return await this.gameService.getAllGames();
     } catch (e) {
-      this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
     }
   }
@@ -101,24 +99,87 @@ export class GameController {
   @Roles('user')
   async getResults(
     @Request() req: Request,
-    @Param('game_session_id') game_session_id: string,
+    @Param() params: { game_session_id: string },
   ) {
     try {
+      const { game_session_id } = params;
       return await this.gameService.getResults(game_session_id);
     } catch (e) {
-      this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
     }
   }
   @Get('levels')
   @Roles('user')
-  @UseGuards(AtGuard)
+  //@UseGuards(AtGuard)
   async getLevels() {
     try {
       return await this.gameService.getLevels();
     } catch (e) {
-      //this.loggerService.logActivity(req, e.getResponse(), e.getStatus());
       throw e;
     }
+  }
+  @Post('category/create')
+  @Roles('user')
+  //@UseGuards(AtGuard)
+  async createCustomCategory(
+    @Body() createGameCategory: CreateGameCategoryDto,
+    @Request() req: Request,
+  ) {
+    try {
+      const user_id = req['sub'];
+      const { category_name, game_id } = createGameCategory;
+      const category_id = await this.cryptographyService.hashUsingShaMethod(
+        `${category_name}-${game_id}-${user_id}`,
+      );
+      const updatedCreateGameCategoryDto = {
+        ...createGameCategory,
+        user_id,
+        category_id,
+        type: 'custom',
+      };
+      return await this.gameService.createCustomCategory(
+        updatedCreateGameCategoryDto,
+      );
+    } catch (e) {
+      throw e;
+    }
+  }
+  @Post('category/create/scrambled')
+  @Roles('user')
+  //@UseGuards(AtGuard)
+  async createScrambledTrivias(
+    @Body() scrambledTriviasDto: ScrambledTriviaDto,
+    @Request() req: Request,
+  ) {
+    try {
+      const user_id = req['sub'];
+      const updatedScrambledTriviasDto = { ...scrambledTriviasDto, user_id };
+      return await this.gameService.createScrambledTrivias(
+        updatedScrambledTriviasDto,
+      );
+    } catch (e) {
+      throw e;
+    }
+  }
+  @Patch('category/create/complete/:category_id')
+  @Roles('user')
+  //@UseGuards(AtGuard)
+  async completeCustomCategorySetup(
+    @Param('category_id') category_id: string,
+    @Body() completeCustomCategorySetup: CompleteCategoryDto,
+  ) {
+    try {
+      return await this.gameService.completeCategorySetup(
+        category_id,
+        completeCustomCategorySetup,
+      );
+    } catch (e) {
+      throw e;
+    }
+  }
+  @Get('validate/:game_pin')
+  @Roles('user')
+  async gameValidation(@Param('game_pin', ParseIntPipe) game_pin: string) {
+    return await this.gameService.validateGame(game_pin);
   }
 }

@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  InternalServerErrorException,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Game } from './entities/game.entity';
 import { Repository } from 'typeorm';
@@ -10,13 +6,18 @@ import { CreateGameDto } from './dto/create-game.dto';
 import { CreateGame } from './entities/create-game.entity';
 import { GameCategory } from './entities/game-category.entity';
 import { ChooseGameCategoryDto } from './dto/choose-game-category.dto';
-import { HelperService } from 'src/helper/helper.service';
-import { StartGameDto } from './dto/start-game.dto';
 import { JoinGameDto } from './dto/join-game.dto';
-import { GameResult } from './entities/game-result.entity';
 import { GameManager } from './game-manager/gamemanager';
 import { CategoryManager } from './game-manager/categorymanager';
 import { GameLevel } from './entities/game-level.entity';
+import { CreateGameCategoryDto } from './dto/create-game-category.dto';
+import { ScrambledTriviaDto } from './dto/scrambled-trivia.dto';
+import { Trivia } from './entities/trivia.entity';
+import { Result } from './types/gameresult.type';
+import {
+  CreateGameResponse,
+  GameCategoryResponse,
+} from './types/gameresponse.type';
 
 @Injectable()
 export class GameService {
@@ -25,13 +26,12 @@ export class GameService {
     private createGameRepository: Repository<CreateGame>,
     @InjectRepository(GameCategory)
     private gameCategoryRepository: Repository<GameCategory>,
-    @InjectRepository(GameResult)
-    private gameResultRepository: Repository<GameResult>,
-    private readonly helperService: HelperService,
     private readonly gameManager: GameManager,
     private readonly categoryManager: CategoryManager,
   ) {}
-  async createGame(createGameDto: CreateGameDto): Promise<CreateGame | void> {
+  async createGame(
+    createGameDto: CreateGameDto,
+  ): Promise<CreateGameResponse | void> {
     const { game_id } = createGameDto;
     await this.gameManager.setGameStrategy(game_id);
     return this.gameManager.createGame(
@@ -39,11 +39,13 @@ export class GameService {
       this.createGameRepository,
     );
   }
-  public getGameCategoriesBySession = async (
-    game_id: number,
-  ): Promise<GameCategory[] | void> => {
+  public getGameCategories = async (params: {
+    game_id: number;
+    type: string;
+  }): Promise<GameCategory[] | void> => {
+    const { game_id } = params;
     const resolvedGame = await this.gameManager.setGameStrategy(game_id);
-    return this.categoryManager.loadCategories(game_id, resolvedGame);
+    return this.categoryManager.loadCategories(params, resolvedGame);
   };
   public chooseGameCatgory = async (
     chooseGameCategoryDto: ChooseGameCategoryDto,
@@ -59,53 +61,40 @@ export class GameService {
       this.createGameRepository,
     );
   };
-
-  public startGame = (startGameDto: StartGameDto): string => '';
   public getLevels = async (): Promise<GameLevel[]> =>
     await this.gameManager.getLevels();
-  public getAllGames = async (): Promise<Game[]> =>
-    await this.gameManager.getAllGames();
-  public getGameByGameId = async (game_id): Promise<Game> =>
+  public getAllGames = async (): Promise<Game[]> => {
+    return await this.gameManager.getAllGames();
+  };
+  public getGameByGameId = async (game_id: number): Promise<Game> =>
     this.gameManager.getGame(game_id);
-
+  public createCustomCategory = async (
+    createGameCategory: CreateGameCategoryDto,
+  ): Promise<GameCategoryResponse> =>
+    await this.gameManager.createCustomCategory(createGameCategory);
   public findGameByPin = async (
     joinGameDto: JoinGameDto,
   ): Promise<CreateGame> => {
     const { game_pin } = joinGameDto;
-    return await this.gameManager.findGameByPin(
-      game_pin,
-      this.createGameRepository,
+    return await this.gameManager.findGame({ game_pin });
+  };
+  public createScrambledTrivias = async (
+    scrambledTriviasDto: ScrambledTriviaDto,
+  ): Promise<Trivia> =>
+    await this.gameManager.createGameTrivias(scrambledTriviasDto);
+
+  public getResults = async (game_session_id: string): Promise<Result> => {
+    return this.gameManager.retrieveResult(game_session_id);
+  };
+  public completeCategorySetup = async (
+    category_id,
+    completeCustomCategorySetup,
+  ): Promise<GameCategoryResponse> => {
+    return this.gameManager.completeCategorySetup(
+      category_id,
+      completeCustomCategorySetup,
     );
   };
-
-  async getResults(game_session_id: string) {
-    const POINT = 5;
-    const results = await this.gameResultRepository.findBy({ game_session_id });
-    if (!results) return [];
-
-    let players = [];
-    const resultMap = new Map();
-    results.forEach((result) => {
-      const { player_name, is_correct } = result;
-      if (resultMap.has(player_name)) {
-        const value = resultMap[player_name];
-        resultMap[player_name] = is_correct ? value + POINT : value;
-      } else resultMap[player_name] = is_correct ? POINT : 0;
-    });
-
-    for (const key in resultMap) {
-      players = [
-        ...players,
-        {
-          player_name: key,
-          point: resultMap[key],
-        },
-      ];
-    }
-
-    return {
-      game_session_id,
-      results: players,
-    };
-  }
+  public validateGame = async (game_pin): Promise<CreateGame> =>
+    this.gameManager.validateGame(game_pin);
 }

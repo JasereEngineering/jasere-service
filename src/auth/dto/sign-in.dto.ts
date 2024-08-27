@@ -4,4 +4,6 @@ export class SignInDto {
   username: string;
   @IsString()
   password: string;
+  type?: string;
+  redirect_code?: string;
 }

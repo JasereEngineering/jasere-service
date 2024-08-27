@@ -17,6 +17,8 @@ export class GameLevel {
   level: string;
   @Column()
   level_value: number;
+  @Column({ nullable: true })
+  description: string;
   @Exclude()
   @CreateDateColumn({ type: 'timestamp' })
   createdAt: Date;

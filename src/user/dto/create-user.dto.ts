@@ -12,4 +12,7 @@ export class CreateUserDto {
   @IsString()
   lastName: string;
   user_id?: string;
+  type?: string;
+  avatar?: string;
+  bio?: string;
 }

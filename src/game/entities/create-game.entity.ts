@@ -32,8 +32,18 @@ export class CreateGame {
   @Column({ nullable: true })
   trivia: string;
 
+  @Column({ nullable: true })
+  description: string;
+  @Column({ nullable: true })
+  player_count: number;
+  @Column({ nullable: true })
+  difficulty_level: number;
+
   @Column({ default: false })
   isActive: boolean;
+
+  @Column({ nullable: true })
+  game_status: number;
 
   @CreateDateColumn({ type: 'timestamp' })
   createdAt: Date;

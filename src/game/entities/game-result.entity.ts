@@ -1,3 +1,4 @@
+import { Exclude } from 'class-transformer';
 import {
   Entity,
   Column,
@@ -8,24 +9,33 @@ import {
 
 @Entity()
 export class GameResult {
+  @Exclude()
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column()
+  @Column({ nullable: true })
   game_id: number;
 
   @Column()
   game_session_id: string;
 
-  @Column()
+  @Column('citext', { nullable: true })
   player_name: string;
 
-  @Column()
-  is_correct: boolean;
+  @Column({ nullable: true })
+  avatar?: string;
 
+  @Column()
+  polls: string;
+
+  @Column({ nullable: true })
+  user_id?: string;
+
+  @Exclude()
   @CreateDateColumn({ type: 'timestamp' })
   createdAt: Date;
 
+  @Exclude()
   @UpdateDateColumn({ type: 'timestamp' })
   updatedAt: Date;
 }

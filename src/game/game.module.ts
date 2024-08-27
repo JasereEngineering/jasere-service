@@ -20,12 +20,18 @@ import { GamePlayerManagerService } from 'src/game-player-manager/game-player-ma
 import { GamePlayer } from 'src/game-player-manager/entities/game-player.entity';
 import { TriviaManager } from './trivia/trivia-manager';
 import { GameLevel } from './entities/game-level.entity';
+import { Lemon } from './lemon/lemon';
+import { DataManagerModule } from 'src/data-manager/data-manager.module';
+import { DataManagerService } from 'src/data-manager/data-manager.service';
+import { UserModule } from 'src/user/user.module';
+import { UserService } from 'src/user/user.service';
 
 @Module({
   imports: [
     HelperModule,
     LoggerModule,
     CryptographyModule,
+    DataManagerModule,
     TypeOrmModule.forFeature([
       Game,
       CreateGame,
@@ -41,6 +47,7 @@ import { GameLevel } from './entities/game-level.entity';
     GameService,
     GameGateway,
     ScrambledWords,
+    Lemon,
     ConfigService,
     GameManager,
     GameResolver,

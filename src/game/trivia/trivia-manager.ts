@@ -4,6 +4,7 @@ import { Trivia } from '../entities/trivia.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { HelperService } from 'src/helper/helper.service';
+import { GameOptions } from '../enum/game.enum';
 
 @Injectable()
 export class TriviaManager implements ITrivia {
@@ -12,15 +13,22 @@ export class TriviaManager implements ITrivia {
     @InjectRepository(Trivia)
     private readonly triviaRepository: Repository<Trivia>,
   ) {}
-  public load = async (category_id: string): Promise<string> => {
-    const triviaList = (await this.load(category_id)) || [];
+  public load = async (
+    category_id: string,
+    questions_per_game: number,
+  ): Promise<string> => {
+    const triviaList = (await this.get(category_id)) || [];
     const triviaLength = triviaList.length || 0;
     if (!triviaLength)
       throw new BadRequestException(
         `we were not able to pull trivia questions. `,
       );
 
-    const limit = 5;
+    const { TRIVIA_COUNT } = GameOptions;
+    const limit =
+      questions_per_game < TRIVIA_COUNT || triviaLength < TRIVIA_COUNT
+        ? triviaLength
+        : TRIVIA_COUNT;
     let tempTrivia = [];
     const set = new Set();
 
@@ -29,11 +37,12 @@ export class TriviaManager implements ITrivia {
         this.helperService.generateRandomNumberFromArrayLength(triviaLength);
       if (!set.has(rand)) {
         const questionTrivia = triviaList[rand];
-        const { question, answer, hint } = questionTrivia;
+        const { question, answer, hint, id } = questionTrivia;
         const triviaPayload = {
           question,
           answer,
           hint,
+          id,
         };
 
         tempTrivia = [...tempTrivia, triviaPayload];
@@ -51,5 +60,8 @@ export class TriviaManager implements ITrivia {
       },
     });
     return trivia;
+  };
+  public getById = async (id: number): Promise<Trivia> => {
+    return await this.triviaRepository.findOneBy({ id });
   };
 }
