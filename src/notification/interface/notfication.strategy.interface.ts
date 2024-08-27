@@ -1,3 +1,5 @@
+import { SendMailerType, SendSMSType } from '../type/notification.type';
+
 export interface NotificationStrategy {
-  sendNotification(): Promise<void>;
+  sendNotification(payload: SendMailerType | SendSMSType): Promise<void>;
 }

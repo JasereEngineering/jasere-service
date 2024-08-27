@@ -14,23 +14,15 @@ import { CreateUserDto } from 'src/user/dto/create-user.dto';
 import { RtGuard } from './guards/rt.guard';
 import { Roles } from 'src/roles/roles.decorator';
 import { AuthContextService } from './auth-context.service';
-import { AuthGoogleService } from './auth-google.service';
-import { AuthInstagramService } from './auth-instagram.service';
-import { AuthCustomService } from './auth-custom.service';
-import { UserService } from 'src/user/user.service';
-import { CryptographyService } from 'src/cryptography/cryptography.service';
-import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from 'src/config/config.service';
-import { CustomRestService } from 'src/custom-rest/custom-rest.service';
+import { NotificationService } from 'src/notification/notification.service';
 
 @Controller('auth')
 export class AuthController {
   constructor(
     private readonly authContextService: AuthContextService,
-    private readonly userService: UserService,
-
-    private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+    private readonly notificationService: NotificationService,
   ) {}
 
   @Post('login')
@@ -47,6 +39,18 @@ export class AuthController {
   @UseGuards(RtGuard)
   refreshToken(@Request() request: Request) {
     return this.authContextService.refreshToken(request['sub'] || '');
+  }
+
+  @Post('email/send')
+  @Roles('user')
+  sendEmail() {
+    return this.notificationService.sendNotification(['email'], {
+      to: 'osahonmichael@yahoo.com',
+      from: 'no-reply@jaseregames.com',
+      subject: 'Test subject',
+      text: 'This is a test message',
+      html: '<p>This is a test message</p>',
+    });
   }
 
   @Post('callback/login/:social')

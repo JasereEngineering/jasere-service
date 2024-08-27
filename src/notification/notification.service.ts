@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { NotificationStrategy } from './interface/notfication.strategy.interface';
 import { EmailNotificationStrategy } from './email.notification.strategy';
+import { SendMailerType, SendSMSType } from './type/notification.type';
 
 @Injectable()
 export class NotificationService {
@@ -16,10 +17,14 @@ export class NotificationService {
     this.resolvedNotificationStrategy =
       notificationStrategy[(notificationType || '').toLowerCase()];
   }
-  sendNotification(...notificationTypes: string[]) {
+  sendNotification(
+    notificationTypes: string[],
+    payload: SendMailerType | SendSMSType,
+  ) {
     notificationTypes.forEach((notificationType) => {
       this.setNotificationStrategy(notificationType);
-      notificationType && this.resolvedNotificationStrategy.sendNotification();
+      notificationType &&
+        this.resolvedNotificationStrategy.sendNotification(payload);
     });
   }
 }

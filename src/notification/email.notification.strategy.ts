@@ -1,9 +1,42 @@
 import { Injectable } from '@nestjs/common';
 import { NotificationStrategy } from './interface/notfication.strategy.interface';
+import * as sgMail from '@sendgrid/mail';
+import { SendMailerType } from './type/notification.type';
+import { ConfigService } from 'src/config/config.service';
 
 @Injectable()
 export class EmailNotificationStrategy implements NotificationStrategy {
-  public sendNotification = async (): Promise<void> => {
-    console.log('sending email notification. ');
+  private sent: boolean;
+  constructor(private readonly configService: ConfigService) {}
+  async sendMail<T extends SendMailerType>(payload: T) {
+    const { to, subject, text, html, from } = payload;
+    return;
+
+    sgMail.setApiKey(this.configService.get('SENDGRID_API_KEY') || '');
+
+    const msg = {
+      to,
+      from,
+      subject,
+      text,
+      html,
+    };
+
+    sgMail
+      .send(msg)
+      .then((data) => {
+        console.log(data);
+        this.sent = true;
+      })
+      .catch((error) => {
+        console.log(JSON.stringify(error.response.body));
+        this.sent = false;
+      });
+  }
+
+  public sendNotification = async <T extends SendMailerType>(
+    payload: T,
+  ): Promise<void> => {
+    await this.sendMail(payload);
   };
 }

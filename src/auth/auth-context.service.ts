@@ -52,12 +52,20 @@ export class AuthContextService extends AuthService {
   public register = async (
     createUserDto: CreateUserDto,
   ): Promise<RegisterType> => {
-    const { type } = createUserDto;
+    const { type, email } = createUserDto;
     this.setAuthenticationStrategy(this.getAuthenticationStrategyType(type));
 
     const registrationStatus = await this.authStrategy.register(createUserDto);
     const { access_token } = registrationStatus;
-    if (access_token) this.notificationService.sendNotification('email');
+    const notificationPayload = {
+      to: email,
+      from: this.configService.get('NO_REPLY_SENDER') || '',
+      subject: 'Registration Email',
+      text: 'This is a test message',
+      html: '<p>This is a test message',
+    };
+    if (access_token)
+      this.notificationService.sendNotification(['email'], notificationPayload);
     return registrationStatus;
   };
   public refreshToken = async (user: UserProfile): Promise<Token> => {

@@ -61,16 +61,16 @@ export class PlayerProfileStrategy implements UserProfileStrategy {
       await this.dataManager.findOneBy<User>(this.userRepository, condition),
     );
 
-    if (!user) throw new BadRequestException('profile could not be loaded...');
-    const { username, email, firstName, lastName, user_id } = user;
+    if (!user) return;
+    const { username, email, first_name, last_name, user_id } = user;
     const totalGamesPlayed = (await this.getGamesPlayed(user_id)).length || 0;
     const totalGamesCreated = (await this.getGames(user_id)).length || 0;
     return UserProfile.builder()
       .setUserId(user_id)
       .setUsername(username)
       .setEmail(email)
-      .setFirstName(firstName)
-      .setLastName(lastName)
+      .setFirstName(first_name)
+      .setLastName(last_name)
       .setTotalGamesPlayed(totalGamesPlayed)
       .setTotalGamesCreated(totalGamesCreated)
       .setTotalBadgesCollected(0)

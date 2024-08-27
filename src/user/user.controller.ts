@@ -5,6 +5,7 @@ import {
   Request,
   InternalServerErrorException,
   Query,
+  BadRequestException,
 } from '@nestjs/common';
 import { UserService } from './user.service';
 import { AtGuard } from 'src/auth/guards/at.guard';
@@ -20,13 +21,19 @@ export class UserController {
   @Roles('user')
   @UseGuards(AtGuard)
   async getProfile(@Request() req: Request) {
-    const user_id = req['sub'] as string;
-    const { PLAYER } = UserType;
-    const userParams = {
-      user_type: PLAYER,
-      user_id,
-    };
-    return await this.userService.getProfile(userParams);
+    try {
+      const user_id = req['sub'] as string;
+      const { PLAYER } = UserType;
+      const userParams = {
+        user_type: PLAYER,
+        user_id,
+      };
+      const user = await this.userService.getProfile(userParams);
+      if (!user) throw new BadRequestException('profile could not be loaded');
+      return user;
+    } catch (e) {
+      throw new InternalServerErrorException();
+    }
   }
   @Get('/games/played')
   @Roles('user')
