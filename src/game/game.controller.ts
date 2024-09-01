@@ -179,7 +179,7 @@ export class GameController {
   }
   @Get('validate/:game_pin')
   @Roles('user')
-  async gameValidation(@Param('game_pin', ParseIntPipe) game_pin: string) {
+  async gameValidation(@Param('game_pin') game_pin: string) {
     return await this.gameService.validateGame(game_pin);
   }
 }
