@@ -18,4 +18,5 @@ export class HelperService {
     }
     return array;
   }
+  public fetchTimeStamp = (): string => Date.now().toString();
 }

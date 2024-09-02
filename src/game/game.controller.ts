@@ -20,12 +20,14 @@ import { GameCategory } from './entities/game-category.entity';
 import { CreateGameCategoryDto } from './dto/create-game-category.dto';
 import { ScrambledTriviaDto } from './dto/scrambled-trivia.dto';
 import { CompleteCategoryDto } from './dto/complete-category.dto';
+import { HelperService } from 'src/helper/helper.service';
 
 @Controller('game')
 export class GameController {
   constructor(
     private readonly gameService: GameService,
     private readonly cryptographyService: CryptographyService,
+    private readonly helperService: HelperService,
   ) {}
 
   @Post('create')
@@ -35,8 +37,9 @@ export class GameController {
     try {
       const user_id = req['sub'];
       const { game_id, name } = createGameDto;
+      const timestamp = this.helperService.fetchTimeStamp();
       const game_session_id = await this.cryptographyService.hashUsingShaMethod(
-        `${game_id}-${name}-${user_id}`,
+        `${game_id}-${name}-${user_id}-${timestamp}`,
       );
       const updatedCreateGameDto = {
         ...createGameDto,
