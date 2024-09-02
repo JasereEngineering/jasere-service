@@ -87,8 +87,9 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
       client_id: id,
       game_pin,
       avatar,
+
     };
-    const add = await this.gamePlayer.add(player as GamePlayer, createdGame);
+    const add = await this.gamePlayer.add(player as GamePlayer, createdGame,user_id);
     if (!add)
       return client.emit(event, {
         statusCode: `01`,
