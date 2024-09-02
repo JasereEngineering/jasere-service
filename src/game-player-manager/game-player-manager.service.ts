@@ -15,7 +15,7 @@ export class GamePlayerManagerService implements IGamePlayerManager {
     private gamePlayerRepository: Repository<GamePlayer>,
     private dataSource: DataSource,
   ) {}
-  public add = async (player: GamePlayer, createdGame: CreateGame) => {
+  public add = async (player: GamePlayer, createdGame: CreateGame,user_id:string) => {
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();
@@ -42,6 +42,7 @@ export class GamePlayerManagerService implements IGamePlayerManager {
           game_id,
           game_session_id,
           avatar,
+          user_id,
           polls: JSON.stringify([]),
         });
       });
