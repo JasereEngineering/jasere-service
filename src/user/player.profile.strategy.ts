@@ -53,7 +53,7 @@ export class PlayerProfileStrategy implements UserProfileStrategy {
 	(select count(*) from game_player where game_pin = game.game_pin ) as "player_count", 
 	(select "name" from game where "id" = game_id ) as "game_name",
 	(select "level" from game_level where level_value = difficulty_level )  as "difficulty_level",
-	(select EXTRACT(SECOND FROM  (MAX("createdAt") OVER() - MIN("createdAt") OVER())) AS time_played from game_result
+	(select EXTRACT(MINUTE FROM  (MAX("createdAt") OVER() - MIN("createdAt") OVER())) AS time_played from game_result
 	where game_session_id = game.game_session_id 
 	limit 1)+1 as "time_played",
 	"createdAt",
