@@ -4,7 +4,7 @@ export class RegisterDto {
   username: string;
   @IsString()
   email: string;
-  gender?: string;
+  gender?: number;
   user_id?: string;
   verification_id?: string;
 }

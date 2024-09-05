@@ -37,16 +37,12 @@ export class AuthCustomService extends AuthService implements IAuthentication {
     email: string;
   }): Promise<boolean> => {
     const { PLAYER } = UserType;
-    const { email, username } = info;
-    const findByEmail = await this.userService.getProfile({
-      user_type: PLAYER,
-      email,
-    });
+    const { username } = info;
     const findByUsername = await this.userService.getProfile({
       user_type: PLAYER,
       username,
     });
-    if (findByEmail || findByUsername) return true;
+    if (findByUsername) return true;
     return false;
   };
   public login = async (signInDto: SignInDto): Promise<SignIn> => {
@@ -121,17 +117,25 @@ export class AuthCustomService extends AuthService implements IAuthentication {
       verification_id,
     };
     const exist = await this.isUserExist(registerDto);
-    if (exist)
-      return {
-        step: 1,
-        ...registerDto,
-      };
-    const { PLAYER } = UserType;
-    const create = await this.userService.createPartialUser(
-      updatedRegisterDto,
-      PLAYER,
-    );
-    return create;
+    if (exist) throw new BadRequestException('this username has already taken');
+    const user = await this.userService.getUserRecord({ email });
+    if (!user) {
+      const { PLAYER } = UserType;
+      const create = await this.userService.createPartialUser(
+        updatedRegisterDto,
+        PLAYER,
+      );
+      return create;
+    }
+
+    const { verification_status } = user;
+    if (verification_status)
+      throw new BadRequestException('this record has already been created. ');
+
+    return {
+      step: 1,
+      ...registerDto,
+    };
   };
   public complete = async (
     completeRegisterDto: CompleteRegisterDto,

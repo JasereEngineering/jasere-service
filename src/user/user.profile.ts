@@ -12,7 +12,7 @@ export class UserProfile {
   private first_name: string;
   private last_name: string;
   private password: string;
-  private gender: string;
+  private gender: number;
   private verification_id: string;
 
   getUsername = (): string => this.username;
@@ -25,7 +25,7 @@ export class UserProfile {
   getLastName = (): string => this.last_name;
   getUserId = (): string => this.user_id;
   getPassword = (): string => this.password;
-  getGender = (): string => this.gender;
+  getGender = (): number => this.gender;
   getVerificationId = (): string => this.verification_id;
 
   setUserId = (user_id: string): void => {
@@ -57,7 +57,7 @@ export class UserProfile {
   setTotalBadgesCollected(totalBadgesCollected: number): void {
     this.total_badges_collected = totalBadgesCollected;
   }
-  setGender = (gender: string): void => {
+  setGender = (gender: number): void => {
     this.gender = gender;
   };
   setVerificationId = (verification_id: string): void => {

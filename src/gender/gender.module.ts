@@ -9,5 +9,6 @@ import { TypeOrmModule } from '@nestjs/typeorm';
   imports: [TypeOrmModule.forFeature([Gender])],
   controllers: [GenderController],
   providers: [GenderService, GenderRepository],
+  exports: [GenderService],
 })
 export class GenderModule {}

@@ -10,7 +10,7 @@ export class GenderRepository {
     private readonly genderRepository: Repository<Gender>,
   ) {}
 
-  async findAll(): Promise<Gender[]> {
-    return this.genderRepository.find();
-  }
+  public findAll = async (): Promise<Gender[]> => this.genderRepository.find();
+  public findOne = async (id: number) =>
+    this.genderRepository.findOneBy({ id });
 }

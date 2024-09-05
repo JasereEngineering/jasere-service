@@ -9,11 +9,13 @@ import { UserProfileFactory } from './user.profile.factory';
 import { PlayerProfileStrategy } from './player.profile.strategy';
 import { DataManagerModule } from 'src/data-manager/data-manager.module';
 import { CreateGame } from 'src/game/entities/create-game.entity';
+import { GenderModule } from 'src/gender/gender.module';
 
 @Module({
   imports: [
     GameModule,
     DataManagerModule,
+    GenderModule,
     TypeOrmModule.forFeature([User, CreateGame]),
   ],
   controllers: [UserController],

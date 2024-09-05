@@ -5,7 +5,8 @@ import { GenderRepository } from './repository/gender.repository';
 @Injectable()
 export class GenderService {
   constructor(private readonly genderRepository: GenderRepository) {}
-  async getGenders(): Promise<Gender[]> {
-    return this.genderRepository.findAll();
-  }
+  public getGenders = async (): Promise<Gender[]> =>
+    this.genderRepository.findAll();
+  public getGenderById = async (id): Promise<Gender> =>
+    this.genderRepository.findOne(id);
 }
