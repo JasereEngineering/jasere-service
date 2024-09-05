@@ -18,6 +18,7 @@ import { Logger } from './logger/entities/logger.entity';
 import { DataManagerService } from './data-manager/data-manager.service';
 import { DataManagerModule } from './data-manager/data-manager.module';
 import { NotificationModule } from './notification/notification.module';
+import { GenderModule } from './gender/gender.module';
 
 @Module({
   imports: [
@@ -43,6 +44,7 @@ import { NotificationModule } from './notification/notification.module';
     LoggerModule,
     DataManagerModule,
     NotificationModule,
+    GenderModule,
   ],
   providers: [CreatorService, DataManagerService],
 })

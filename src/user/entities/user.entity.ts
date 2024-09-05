@@ -21,14 +21,23 @@ export class User {
   @Column({ unique: true })
   username: string;
 
-  @Column()
+  @Column({ nullable: true })
   password: string;
 
-  @Column()
+  @Column({ nullable: true })
   first_name: string;
 
-  @Column()
+  @Column({ nullable: true })
   last_name: string;
+
+  @Column({ nullable: true })
+  gender: string;
+
+  @Column({ nullable: true })
+  verification_id: string;
+
+  @Column({ nullable: true })
+  verification_status: boolean;
 
   @Column({ default: false })
   isActive: boolean;

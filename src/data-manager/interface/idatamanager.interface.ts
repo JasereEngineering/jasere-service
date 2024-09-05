@@ -10,4 +10,5 @@ export interface IDataManager {
     condition: unknown,
   ): Promise<EntityType>;
   insert<T>(repository: RepositoryEntityType, dto: T): Promise<InsertResult>;
+  update(repository: RepositoryEntityType, dto, condition): Promise<any>;
 }

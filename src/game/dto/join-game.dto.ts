@@ -15,5 +15,5 @@ export class JoinGameDto {
   @IsBoolean()
   proceed?: boolean;
   @IsString()
-  user_id?:string;
+  user_id?: string;
 }

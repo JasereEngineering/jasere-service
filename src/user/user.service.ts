@@ -1,14 +1,15 @@
-import { BadGatewayException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './entities/user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
-import { plainToInstance } from 'class-transformer';
 import { UserProfileFactory } from './user.profile.factory';
 import { UserProfile } from './user.profile';
 import { DataManagerService } from 'src/data-manager/data-manager.service';
 import { PaginationDto } from 'src/paginator/dto/paginator.dto';
 import { PaginatedResult } from 'src/paginator/dto/type/paginated.result.type';
+import { RegisterDto } from 'src/auth/dto/register.dto';
+import { GameStatusDto } from 'src/game/dto/game-status.dto';
 
 @Injectable()
 export class UserService {
@@ -23,6 +24,15 @@ export class UserService {
     userType: string,
   ): Promise<UserProfile> =>
     this.userProfileFactory.create(createUserDto, userType);
+
+  createPartialUser = async (
+    registerDto: RegisterDto,
+    userType: string,
+  ): Promise<UserProfile> => {
+    return this.userProfileFactory.createPartialUser(registerDto, userType);
+  };
+  getUserRecord = async (condition: unknown) =>
+    this.dataManagerService.findOneBy<User>(this.userRepository, condition);
   getProfile = async <
     T extends {
       user_type: string;
@@ -32,8 +42,16 @@ export class UserService {
   >(
     userParams: T,
   ): Promise<UserProfile> => this.userProfileFactory.get(userParams);
-  getGamesPlayedSummary = async (userParams, paginationDto: PaginationDto) =>
-    this.userProfileFactory.fetchGamesPlayed(userParams, paginationDto);
+  getGamesPlayedSummary = async (
+    userParams,
+    paginationDto: PaginationDto,
+    gameStatusDto: GameStatusDto,
+  ) =>
+    this.userProfileFactory.fetchGamesPlayed(
+      userParams,
+      paginationDto,
+      gameStatusDto,
+    );
   authenticateWithUsername = async (username: string): Promise<User> => {
     return await this.dataManagerService.findOneBy(this.userRepository, {
       username,

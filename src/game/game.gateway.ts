@@ -60,7 +60,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     @MessageBody() data: JoinGameDto,
   ): Promise<any> {
     const { id } = client;
-    const { game_pin, player_name, event, avatar,user_id } = data;
+    const { game_pin, player_name, event, avatar, user_id } = data;
     if (!game_pin) {
       return client.emit('join', {
         statusCode: `01`,
@@ -87,9 +87,12 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
       client_id: id,
       game_pin,
       avatar,
-
     };
-    const add = await this.gamePlayer.add(player as GamePlayer, createdGame,user_id);
+    const add = await this.gamePlayer.add(
+      player as GamePlayer,
+      createdGame,
+      user_id,
+    );
     if (!add)
       return client.emit(event, {
         statusCode: `01`,

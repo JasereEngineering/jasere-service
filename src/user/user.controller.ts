@@ -14,6 +14,7 @@ import { Roles } from 'src/roles/roles.decorator';
 import { UserType } from './enum/user.enum';
 import { PaginationDto } from 'src/paginator/dto/paginator.dto';
 import { GameService } from 'src/game/game.service';
+import { GameStatusDto } from 'src/game/dto/game-status.dto';
 
 @Controller('user')
 export class UserController {
@@ -45,6 +46,7 @@ export class UserController {
   @UseGuards(AtGuard)
   async getGamesPlayedSummary(
     @Query() paginationDto: PaginationDto,
+    @Query() gameStatusDto: GameStatusDto,
     @Request() req: Request,
   ) {
     try {
@@ -54,7 +56,11 @@ export class UserController {
         user_type: PLAYER,
         user_id,
       };
-      return this.userService.getGamesPlayedSummary(userParams, paginationDto);
+      return this.userService.getGamesPlayedSummary(
+        userParams,
+        paginationDto,
+        gameStatusDto,
+      );
     } catch (e) {
       throw new InternalServerErrorException();
     }

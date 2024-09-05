@@ -6,6 +6,8 @@ import { UserProfileStrategy } from './interface/user.profile.strategy.interface
 import { PaginationDto } from 'src/paginator/dto/paginator.dto';
 import { PaginatedResult } from 'src/paginator/dto/type/paginated.result.type';
 import { UserType } from './enum/user.enum';
+import { RegisterDto } from 'src/auth/dto/register.dto';
+import { GameStatusDto } from 'src/game/dto/game-status.dto';
 
 @Injectable()
 export class UserProfileFactory {
@@ -22,6 +24,13 @@ export class UserProfileFactory {
   create(profileDto: CreateUserDto, userType: string): Promise<UserProfile> {
     this.setUserProfileStrategy(userType);
     return this.userStrategy.create(profileDto);
+  }
+  createPartialUser(
+    registerDto: RegisterDto,
+    userType: string,
+  ): Promise<UserProfile> {
+    this.setUserProfileStrategy(userType);
+    return this.userStrategy.createPartialUser(registerDto);
   }
   get<
     T extends {
@@ -43,10 +52,15 @@ export class UserProfileFactory {
   fetchGamesPlayed = async (
     userParams,
     paginationDto: PaginationDto,
+    gameStatusDto: GameStatusDto,
   ): Promise<PaginatedResult<any>> => {
     const { user_type, user_id } = userParams;
     this.setUserProfileStrategy(user_type);
-    return this.userStrategy.fetchGamesPlayed(user_id, paginationDto);
+    return this.userStrategy.fetchGamesPlayed(
+      user_id,
+      paginationDto,
+      gameStatusDto,
+    );
   };
   fetchLeaderBoard = async (
     userParams,

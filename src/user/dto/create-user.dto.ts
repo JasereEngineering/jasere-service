@@ -15,4 +15,5 @@ export class CreateUserDto {
   type?: string;
   avatar?: string;
   bio?: string;
+  verification_status?: boolean;
 }

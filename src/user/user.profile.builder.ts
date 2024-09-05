@@ -31,6 +31,14 @@ export class UserProfileBuilder {
     this.userProfile.setLastName(lastName);
     return this;
   }
+  setGender = (gender: string): UserProfileBuilder => {
+    this.userProfile.setGender(gender);
+    return this;
+  };
+  setVerificationId = (verification_id: string): UserProfileBuilder => {
+    this.userProfile.setVerificationId(verification_id);
+    return this;
+  };
   setTotalGamesPlayed(totalGamesPlayed: number): UserProfileBuilder {
     this.userProfile.setTotalGamesPlayed(totalGamesPlayed);
     return this;
