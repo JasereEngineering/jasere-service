@@ -17,11 +17,12 @@ import { Roles } from 'src/roles/roles.decorator';
 import { AuthContextService } from './auth-context.service';
 import { ConfigService } from 'src/config/config.service';
 import { NotificationService } from 'src/notification/notification.service';
-import { SendMailerType } from 'src/notification/type/notification.type';
 import { RegisterDto } from './dto/register.dto';
 import { CompleteRegisterDto } from './dto/complete-register.dto';
 import { ResendNotificationDto } from './dto/resend-notification.dto';
 import { NotificationMessageBuilder } from 'src/notification/notification-message-builder';
+import { ResetPasswordDto } from './dto/reset-password.dto';
+import { CompleteResetPasswordDto } from './dto/complete-reset-password.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -60,6 +61,20 @@ export class AuthController {
   ) {
     return await this.authContextService.resendNotification(
       resendNotificationDto,
+    );
+  }
+  @Post('reset')
+  async resetPassword(@Body() resetPasswordDto: ResetPasswordDto) {
+    return await this.authContextService.reset(resetPasswordDto);
+  }
+  @Put('reset/:reset_id')
+  async completePasswordReset(
+    @Param('reset_id') reset_id: string,
+    @Body() completeResetPasswordDto: CompleteResetPasswordDto,
+  ) {
+    return await this.authContextService.completePasswordReset(
+      completeResetPasswordDto,
+      reset_id,
     );
   }
   @Get('refresh-token')

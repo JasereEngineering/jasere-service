@@ -7,6 +7,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { NotificationLog } from './entities/notification-log.entity';
 import { NotificationMessageBuilder } from './notification-message-builder';
 import { OnboardingNotificationBuilderStrategy } from './onboarding-notification-builder.strategy';
+import { PasswordResetNotificationBuilderStrategy } from './password-reset-notification-builder.strategy';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { OnboardingNotificationBuilderStrategy } from './onboarding-notification
     EmailNotificationStrategy,
     NotificationMessageBuilder,
     OnboardingNotificationBuilderStrategy,
+    PasswordResetNotificationBuilderStrategy,
   ],
   exports: [NotificationService, NotificationMessageBuilder],
 })

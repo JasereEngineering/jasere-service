@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { IAuthentication } from './interface/iauthentication.interface';
 import { SignInDto } from './dto/sign-in.dto';
 import { RegisterType, SignIn } from './type/auth.type';
@@ -18,6 +22,13 @@ import { RegisterDto } from './dto/register.dto';
 import { NotificationMessageBuilder } from 'src/notification/notification-message-builder';
 import { CompleteRegisterDto } from './dto/complete-register.dto';
 import { ResendNotificationDto } from './dto/resend-notification.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
+import { CryptographyService } from 'src/cryptography/cryptography.service';
+import { HelperService } from 'src/helper/helper.service';
+import { InjectRepository } from '@nestjs/typeorm';
+import { ResetPassword } from 'src/notification/entities/reset-password.entity';
+import { Repository } from 'typeorm';
+import { CompleteResetPasswordDto } from './dto/complete-reset-password.dto';
 
 @Injectable()
 export class AuthContextService extends AuthService {
@@ -29,9 +40,13 @@ export class AuthContextService extends AuthService {
     private readonly authGoogleService: AuthGoogleService,
     private readonly notificationService: NotificationService,
     private readonly notificationMessageBuilder: NotificationMessageBuilder,
+    private readonly cryptographyService: CryptographyService,
+    private readonly helperService: HelperService,
     protected readonly userService: UserService,
     protected readonly jwtService: JwtService,
     protected readonly configService: ConfigService,
+    @InjectRepository(ResetPassword)
+    private resetPasswordRepository: Repository<ResetPassword>,
   ) {
     super(userService, jwtService, configService);
   }
@@ -127,6 +142,66 @@ export class AuthContextService extends AuthService {
 
     return {
       message: `verification email has been resent successfully`,
+    };
+  };
+  public reset = async (resetPasswordDto: ResetPasswordDto): Promise<any> => {
+    const { email } = resetPasswordDto;
+    const timestamp = await this.helperService.fetchTimeStamp();
+    const reset_id = await this.cryptographyService.hashUsingShaMethod(
+      `${email}-${timestamp}`,
+    );
+    const user = await this.userService.getUserRecord({ email });
+    if (user) {
+      const reset = await this.resetPasswordRepository.save({
+        email,
+        reset_id,
+        completed: false,
+      });
+      if (!reset)
+        throw new InternalServerErrorException(
+          'encountered an error during the reset. ',
+        );
+      const { username } = user;
+      const notificationPayload: SendMailerType = {
+        to: email,
+        from: this.configService.get('NO_REPLY_SENDER') || '',
+        subject: this.configService.get('PASSWORD_RESET_SUBJECT') || '',
+        html: this.notificationMessageBuilder.buildEmail({
+          type: `password-reset`,
+          username,
+          reset_id,
+        }),
+      };
+
+      this.notificationService.sendNotification<SendMailerType>(
+        notificationPayload,
+      );
+    }
+    return {
+      message: `password reset request has been sent successfully. `,
+    };
+  };
+  public completePasswordReset = async (
+    completePasswordResetDto: CompleteResetPasswordDto,
+    reset_id: string,
+  ): Promise<{ reset: boolean; message: string }> => {
+    const record = await this.resetPasswordRepository.findOneBy({
+      reset_id,
+      completed: false,
+    });
+    if (!record)
+      throw new BadRequestException('this reset request is no longer valid. ');
+    const { email } = record;
+    const updatedCompleteResetDto = {
+      ...completePasswordResetDto,
+      email,
+    };
+    const reset = await this.completeReset(updatedCompleteResetDto, reset_id);
+    return {
+      reset,
+      message: reset
+        ? `password reset has been completed successfully. `
+        : `error occurred during the reset`,
     };
   };
 }

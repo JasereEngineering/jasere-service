@@ -9,6 +9,7 @@ import { UserType } from 'src/user/enum/user.enum';
 import { DataManagerService } from 'src/data-manager/data-manager.service';
 import { UserProfile } from 'src/user/user.profile';
 import { User } from 'src/user/entities/user.entity';
+import { CompleteResetPasswordDto } from './dto/complete-reset-password.dto';
 
 export abstract class AuthService {
   protected jwtService: JwtService;
@@ -89,4 +90,9 @@ export abstract class AuthService {
       ...tokens,
     };
   };
+  public completeReset = async (
+    completePasswordResetDto: CompleteResetPasswordDto,
+    reset_id: string,
+  ): Promise<boolean> =>
+    this.userService.completePasswordReset(completePasswordResetDto, reset_id);
 }

@@ -17,8 +17,6 @@ import { SignIn } from './type/auth.type';
 import { UserType } from 'src/user/enum/user.enum';
 import { RegisterDto } from './dto/register.dto';
 import { CompleteRegisterDto } from './dto/complete-register.dto';
-import { DataManagerService } from 'src/data-manager/data-manager.service';
-import { InjectRepository } from '@nestjs/typeorm';
 
 @Injectable()
 export class AuthCustomService extends AuthService implements IAuthentication {

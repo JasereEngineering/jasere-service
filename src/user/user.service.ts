@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { User } from './entities/user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UserProfileFactory } from './user.profile.factory';
@@ -10,12 +10,17 @@ import { PaginationDto } from 'src/paginator/dto/paginator.dto';
 import { PaginatedResult } from 'src/paginator/dto/type/paginated.result.type';
 import { RegisterDto } from 'src/auth/dto/register.dto';
 import { GameStatusDto } from 'src/game/dto/game-status.dto';
+import { CompleteResetPasswordDto } from 'src/auth/dto/complete-reset-password.dto';
+import { CryptographyService } from 'src/cryptography/cryptography.service';
+import { ResetPassword } from 'src/notification/entities/reset-password.entity';
 
 @Injectable()
 export class UserService {
   constructor(
     private readonly userProfileFactory: UserProfileFactory,
     private readonly dataManagerService: DataManagerService,
+    private readonly dataSource: DataSource,
+    private readonly cryptographyService: CryptographyService,
     @InjectRepository(User) private userRepository: Repository<User>,
   ) {}
 
@@ -71,4 +76,31 @@ export class UserService {
       user_id,
       game_session_id,
     );
+
+  public completePasswordReset = async (
+    completePasswordResetDto: CompleteResetPasswordDto,
+    reset_id: string,
+  ): Promise<boolean> => {
+    const { email, password } = completePasswordResetDto;
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      const hashedPassword = await this.cryptographyService.hashPassword(
+        password,
+      );
+      await this.dataSource.transaction(async (manager) => {
+        manager.update(User, { email }, { password: hashedPassword });
+        manager.update(ResetPassword, { reset_id }, { completed: true });
+      });
+
+      return true;
+    } catch (err) {
+      await queryRunner.rollbackTransaction();
+      return;
+    } finally {
+      await queryRunner.release();
+    }
+  };
 }
