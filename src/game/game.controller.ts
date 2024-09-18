@@ -8,7 +8,7 @@ import {
   Param,
   Put,
   Patch,
-  ParseIntPipe,
+  UseInterceptors,
 } from '@nestjs/common';
 import { AtGuard } from 'src/auth/guards/at.guard';
 import { Roles } from 'src/roles/roles.decorator';
@@ -21,7 +21,9 @@ import { CreateGameCategoryDto } from './dto/create-game-category.dto';
 import { ScrambledTriviaDto } from './dto/scrambled-trivia.dto';
 import { CompleteCategoryDto } from './dto/complete-category.dto';
 import { HelperService } from 'src/helper/helper.service';
+import { CacheInterceptor } from '@nestjs/cache-manager';
 
+// @UseInterceptors(CacheInterceptor)
 @Controller('game')
 export class GameController {
   constructor(

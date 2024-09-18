@@ -19,6 +19,7 @@ import { PollResultDto } from '../dto/poll-result.dto';
 import { LemonGameType } from 'src/types/game-brand.type';
 import { Result } from '../types/gameresult.type';
 import { GameOptions } from '../enum/game.enum';
+import { GameEvent } from '../entities/game-event.entity';
 
 @Injectable()
 export class Lemon extends Game {
@@ -30,6 +31,8 @@ export class Lemon extends Game {
     @InjectRepository(CreateGame) createGameRepository: Repository<CreateGame>,
     @InjectRepository(GameLevel) gameLevelRepository: Repository<GameLevel>,
     @InjectRepository(GameEntity) gameRepository: Repository<GameEntity>,
+    @InjectRepository(GameEvent)
+    private readonly gameEventRepository: Repository<GameEvent>,
   ) {
     super(
       helperService,
@@ -219,13 +222,15 @@ export class Lemon extends Game {
       polls: JSON.stringify(parsedPolls || ''),
     });
     if (!save) return;
-
-    return await this.loadGameData(
+    const game_data = await this.loadGameData(
       game,
       player_name,
       event,
       selected_lemon_number,
     );
+    console.log(game_data);
+    await this.cacheGameData(game_pin, game_data);
+    return game_data;
   };
   public retrieveResult = async (game_session_id: string): Promise<Result> => {
     const results = await this.gameResultRepository.find({
@@ -271,7 +276,9 @@ export class Lemon extends Game {
   };
   public fetchPlayers = async ({
     game_pin,
-  }): Promise<{ player_name: string; lemon_number: number }[]> => {
+  }): Promise<
+    { player_name: string; lemon_number: number; avatar: string }[]
+  > => {
     if (!game_pin) return;
     const players = await this.gamePlayerService.get({
       game_pin,
@@ -286,5 +293,16 @@ export class Lemon extends Game {
       };
     });
     return newPlayers;
+  };
+  public cacheGameData = (
+    game_pin: string,
+    game_data: { players: any },
+  ): void => {
+    console.log(game_data);
+    const gameDataPayload = {
+      game_pin,
+      game_data: JSON.stringify(game_data),
+    };
+    this.gameEventRepository.save(gameDataPayload);
   };
 }

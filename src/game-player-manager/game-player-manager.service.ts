@@ -7,6 +7,7 @@ import { plainToInstance } from 'class-transformer';
 import { Player } from 'src/types/player.type';
 import { GameResult } from 'src/game/entities/game-result.entity';
 import { CreateGame } from 'src/game/entities/create-game.entity';
+import { CacheService } from 'src/cache/cache.service';
 
 @Injectable()
 export class GamePlayerManagerService implements IGamePlayerManager {
@@ -14,6 +15,7 @@ export class GamePlayerManagerService implements IGamePlayerManager {
     @InjectRepository(GamePlayer)
     private gamePlayerRepository: Repository<GamePlayer>,
     private dataSource: DataSource,
+    private readonly cacheService: CacheService,
   ) {}
   public add = async (
     player: GamePlayer,
@@ -25,7 +27,7 @@ export class GamePlayerManagerService implements IGamePlayerManager {
     await queryRunner.startTransaction();
 
     try {
-      const { player_name, game_pin, avatar } = player;
+      const { player_name, game_pin, avatar, client_id } = player;
       const tempPlayer = await this.gamePlayerRepository.findOne({
         where: {
           player_name,
@@ -50,6 +52,10 @@ export class GamePlayerManagerService implements IGamePlayerManager {
           polls: JSON.stringify([]),
         });
       });
+
+      // add game player to the redis data
+      // const [playerKey,playerValue] = [ client_id,game_pin ];
+      // this.cacheService.write( `${playerKey}` ,`${playerValue}`);
 
       return player;
     } catch (err) {
@@ -79,6 +85,31 @@ export class GamePlayerManagerService implements IGamePlayerManager {
     return plainToInstance(
       GamePlayer,
       await this.gamePlayerRepository.save({ ...player, lemon_number }),
+    );
+  };
+  public reconnectClientToGame = async (player: {
+    client_id: string;
+    game_pin: string;
+    player_name: string;
+  }): Promise<void> => {
+    const { game_pin, player_name, client_id } = player;
+    const playerData = await this.getPlayer({ game_pin, player_name });
+    if (!playerData) return;
+    plainToInstance(
+      GamePlayer,
+      await this.gamePlayerRepository.save({ ...playerData, client_id }),
+    );
+  };
+  public fetchPlayerGameData = async (
+    game_pin: string,
+    player_name: string,
+  ): Promise<any> => {
+    return plainToInstance(
+      GamePlayer,
+      await this.gamePlayerRepository.findOneBy({
+        game_pin,
+        player_name,
+      }),
     );
   };
 }

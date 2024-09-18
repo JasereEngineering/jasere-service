@@ -345,6 +345,11 @@ export class ScrambledWords
       game_session_id,
     };
   };
-  public fetchPlayers = async (): Promise<void> =>
-    console.log('fetch players for scrambled..');
+  public fetchPlayers = async ({ game_pin }): Promise<void> => {};
+  public cacheGameData = (
+    game_pin: string,
+    game_data: { players: any },
+  ): void => {
+    // console.log("testing" );
+  };
 }

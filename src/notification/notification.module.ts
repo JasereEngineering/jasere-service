@@ -8,6 +8,7 @@ import { NotificationLog } from './entities/notification-log.entity';
 import { NotificationMessageBuilder } from './notification-message-builder';
 import { OnboardingNotificationBuilderStrategy } from './onboarding-notification-builder.strategy';
 import { PasswordResetNotificationBuilderStrategy } from './password-reset-notification-builder.strategy';
+import { NotificationMessageBuilderFactory } from './notification-message-builder.factory';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { PasswordResetNotificationBuilderStrategy } from './password-reset-notif
     NotificationMessageBuilder,
     OnboardingNotificationBuilderStrategy,
     PasswordResetNotificationBuilderStrategy,
+    NotificationMessageBuilderFactory,
   ],
   exports: [NotificationService, NotificationMessageBuilder],
 })

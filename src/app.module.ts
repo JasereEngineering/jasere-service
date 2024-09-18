@@ -19,9 +19,25 @@ import { DataManagerService } from './data-manager/data-manager.service';
 import { DataManagerModule } from './data-manager/data-manager.module';
 import { NotificationModule } from './notification/notification.module';
 import { GenderModule } from './gender/gender.module';
+import { CacheModule } from '@nestjs/cache-manager';
+import { redisStore } from 'cache-manager-redis-store';
+import { CacheModule as CustomCacheModule } from './cache/cache.module';
 
 @Module({
   imports: [
+    // CacheModule.register({
+    //   isGlobal: true,
+    //   // @ts-ignore
+    //   store: async () =>
+    //     await redisStore({
+    //       ttl: Number.parseInt(process.env.REDIS_GLOBAL_TTL) || 0,
+    //       socket: {
+    //         host: process.env.REDIS_HOST || 'localhost',
+    //         port: Number.parseInt(process.env.REDIS_PORT) || 6379,
+    //       },
+    //     }),
+    // }),
+
     UserModule,
     AuthModule,
     ConfigModule.forRoot(process.env.NODE_ENV || 'development'),
@@ -45,6 +61,7 @@ import { GenderModule } from './gender/gender.module';
     DataManagerModule,
     NotificationModule,
     GenderModule,
+    CustomCacheModule,
   ],
   providers: [CreatorService, DataManagerService],
 })

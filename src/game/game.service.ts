@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Game } from './entities/game.entity';
 import { Repository } from 'typeorm';
@@ -18,6 +18,7 @@ import {
   CreateGameResponse,
   GameCategoryResponse,
 } from './types/gameresponse.type';
+// import { CACHE_MANAGER, Cache } from '@nestjs/cache-manager';
 
 @Injectable()
 export class GameService {
@@ -97,4 +98,10 @@ export class GameService {
   };
   public validateGame = async (game_pin): Promise<CreateGame> =>
     this.gameManager.validateGame(game_pin);
+  public implementCache = async (): Promise<any> => {
+    // this.cacheManager.set('testing-new-fish-test-6', 'testing-value6');
+    // const cacheValue = await this.cacheManager.get('testing-new-fish-test-6');
+    //console.log(cacheValue);
+    return { response: 'test-response' };
+  };
 }

@@ -7,6 +7,7 @@ import {
   Query,
   BadRequestException,
   Param,
+  UseInterceptors,
 } from '@nestjs/common';
 import { UserService } from './user.service';
 import { AtGuard } from 'src/auth/guards/at.guard';
@@ -15,7 +16,9 @@ import { UserType } from './enum/user.enum';
 import { PaginationDto } from 'src/paginator/dto/paginator.dto';
 import { GameService } from 'src/game/game.service';
 import { GameStatusDto } from 'src/game/dto/game-status.dto';
+import { CacheInterceptor } from '@nestjs/cache-manager';
 
+// @UseInterceptors(CacheInterceptor)
 @Controller('user')
 export class UserController {
   constructor(
