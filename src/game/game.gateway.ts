@@ -287,7 +287,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
 
     if (lemon_number_next_turn !== lemon_number) return;
 
-    this.server.to(game_pin).emit('broadcast_lemons', {
+    this.server.to(game_pin).emit('poll-room', {
       statusCode: `00`,
       statusMessage: `success`,
       game_data: {
