@@ -246,7 +246,6 @@ export class Lemon extends Game {
       pollMap.set(transformPlayerName, {
         avatar,
         point:
-          GAME_POINT +
           parsedPolls.reduce((acc, value) => {
             const { is_correct,time_to_answer } = value;
             return (is_correct
