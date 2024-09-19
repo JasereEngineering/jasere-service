@@ -187,7 +187,14 @@ export class Lemon extends Game {
     const { player_name, game_session_id, info, event } = pollResultDto;
     const game = await this.createGameRepository.findOneBy({ game_session_id });
     const { selected_lemon_number } = info;
-    const updatedInfo = { ...info, player_name };
+    const game_data = await this.loadGameData(
+      game,
+      player_name,
+      event,
+      selected_lemon_number,
+    );
+    const {is_valid_lemon} = game_data;
+    const updatedInfo = { ...info, player_name,is_correct:is_valid_lemon };
     const { game_pin } = game;
     const result = await this.gameResultRepository.findOneBy({
       player_name,
@@ -206,12 +213,7 @@ export class Lemon extends Game {
       };
       const save = await this.gameResultRepository.save(poll);
       if (!save) return;
-      return await this.loadGameData(
-        game,
-        player_name,
-        event,
-        selected_lemon_number,
-      );
+      return game_data;
     }
     const { polls } = result;
     const parsedPolls = JSON.parse(polls) || [];
@@ -222,13 +224,7 @@ export class Lemon extends Game {
       polls: JSON.stringify(parsedPolls || ''),
     });
     if (!save) return;
-    const game_data = await this.loadGameData(
-      game,
-      player_name,
-      event,
-      selected_lemon_number,
-    );
-    console.log(game_data);
+
     await this.cacheGameData(game_pin, game_data);
     return game_data;
   };
@@ -252,14 +248,15 @@ export class Lemon extends Game {
         point:
           GAME_POINT +
           parsedPolls.reduce((acc, value) => {
-            const { time_to_answer } = value;
-            return (
-              acc +
-              GAME_POINT +
-              Math.round(
-                TIME_DEPENDANT / (!time_to_answer ? 1 : time_to_answer),
-              )
-            );
+            const { is_correct,time_to_answer } = value;
+            return (is_correct
+            ? acc +
+                GAME_POINT +
+                Math.round(
+                  TIME_DEPENDANT / (!time_to_answer ? 1 : time_to_answer),
+                )
+            : acc);
+            
           }, 0),
       });
     });
@@ -298,7 +295,6 @@ export class Lemon extends Game {
     game_pin: string,
     game_data: { players: any },
   ): void => {
-    console.log(game_data);
     const gameDataPayload = {
       game_pin,
       game_data: JSON.stringify(game_data),
