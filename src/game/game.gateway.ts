@@ -295,4 +295,19 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
       },
     });
   }
+  @SubscribeMessage('reconnected')
+  async handleReconnectedClient(@ConnectedSocket() client:Socket,@MessageBody() data: {game_pin: string, player_name:string}){
+    const {game_pin,player_name} = data;
+    await this.reConnectClientToGameRoom(client,game_pin,player_name);
+    const latestGameData = await this.gameManager.fetchLatestGameData(game_pin);
+    if (!latestGameData || latestGameData.length === 0) return;
+
+    this.server.to(game_pin).emit('start', {
+      statusCode: `00`,
+      statusMessage: `success`,
+      game_data: {
+        ...latestGameData,
+      },
+    });
+  }
 }
