@@ -14,4 +14,6 @@ export class JoinGameDto {
   avatar?: string;
   @IsBoolean()
   proceed?: boolean;
+  @IsString()
+  user_id?: string;
 }

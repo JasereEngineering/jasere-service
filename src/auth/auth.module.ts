@@ -11,6 +11,9 @@ import { NotificationModule } from 'src/notification/notification.module';
 import { AuthCustomService } from './auth-custom.service';
 import { AuthInstagramService } from './auth-instagram.service';
 import { AuthGoogleService } from './auth-google.service';
+import { HelperModule } from 'src/helper/helper.module';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { ResetPassword } from 'src/notification/entities/reset-password.entity';
 
 @Module({
   imports: [
@@ -19,6 +22,8 @@ import { AuthGoogleService } from './auth-google.service';
     ConfigModule.forRoot(process.env.NODE_ENV || 'development'),
     CryptographyModule,
     NotificationModule,
+    HelperModule,
+    TypeOrmModule.forFeature([ResetPassword]),
     JwtModule.register({
       global: true,
     }),

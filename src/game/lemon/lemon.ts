@@ -19,6 +19,7 @@ import { PollResultDto } from '../dto/poll-result.dto';
 import { LemonGameType } from 'src/types/game-brand.type';
 import { Result } from '../types/gameresult.type';
 import { GameOptions } from '../enum/game.enum';
+import { GameEvent } from '../entities/game-event.entity';
 
 @Injectable()
 export class Lemon extends Game {
@@ -30,6 +31,8 @@ export class Lemon extends Game {
     @InjectRepository(CreateGame) createGameRepository: Repository<CreateGame>,
     @InjectRepository(GameLevel) gameLevelRepository: Repository<GameLevel>,
     @InjectRepository(GameEntity) gameRepository: Repository<GameEntity>,
+    @InjectRepository(GameEvent)
+    private readonly gameEventRepository: Repository<GameEvent>,
   ) {
     super(
       helperService,
@@ -184,7 +187,14 @@ export class Lemon extends Game {
     const { player_name, game_session_id, info, event } = pollResultDto;
     const game = await this.createGameRepository.findOneBy({ game_session_id });
     const { selected_lemon_number } = info;
-    const updatedInfo = { ...info, player_name };
+    const game_data = await this.loadGameData(
+      game,
+      player_name,
+      event,
+      selected_lemon_number,
+    );
+    const {is_valid_lemon} = game_data;
+    const updatedInfo = { ...info, player_name,is_correct:is_valid_lemon };
     const { game_pin } = game;
     const result = await this.gameResultRepository.findOneBy({
       player_name,
@@ -203,12 +213,7 @@ export class Lemon extends Game {
       };
       const save = await this.gameResultRepository.save(poll);
       if (!save) return;
-      return await this.loadGameData(
-        game,
-        player_name,
-        event,
-        selected_lemon_number,
-      );
+      return game_data;
     }
     const { polls } = result;
     const parsedPolls = JSON.parse(polls) || [];
@@ -220,12 +225,8 @@ export class Lemon extends Game {
     });
     if (!save) return;
 
-    return await this.loadGameData(
-      game,
-      player_name,
-      event,
-      selected_lemon_number,
-    );
+    await this.cacheGameData(game_pin, game_data);
+    return game_data;
   };
   public retrieveResult = async (game_session_id: string): Promise<Result> => {
     const results = await this.gameResultRepository.find({
@@ -245,16 +246,16 @@ export class Lemon extends Game {
       pollMap.set(transformPlayerName, {
         avatar,
         point:
-          GAME_POINT +
           parsedPolls.reduce((acc, value) => {
-            const { time_to_answer } = value;
-            return (
-              acc +
-              GAME_POINT +
-              Math.round(
-                TIME_DEPENDANT / (!time_to_answer ? 1 : time_to_answer),
-              )
-            );
+            const { is_correct,time_to_answer } = value;
+            return (is_correct
+            ? acc +
+                GAME_POINT +
+                Math.round(
+                  TIME_DEPENDANT / (!time_to_answer ? 1 : time_to_answer),
+                )
+            : acc);
+            
           }, 0),
       });
     });
@@ -271,7 +272,9 @@ export class Lemon extends Game {
   };
   public fetchPlayers = async ({
     game_pin,
-  }): Promise<{ player_name: string; lemon_number: number }[]> => {
+  }): Promise<
+    { player_name: string; lemon_number: number; avatar: string }[]
+  > => {
     if (!game_pin) return;
     const players = await this.gamePlayerService.get({
       game_pin,
@@ -286,5 +289,15 @@ export class Lemon extends Game {
       };
     });
     return newPlayers;
+  };
+  public cacheGameData = (
+    game_pin: string,
+    game_data: { players: any },
+  ): void => {
+    const gameDataPayload = {
+      game_pin,
+      game_data: JSON.stringify(game_data),
+    };
+    this.gameEventRepository.save(gameDataPayload);
   };
 }

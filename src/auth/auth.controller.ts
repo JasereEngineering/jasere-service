@@ -8,6 +8,7 @@ import {
   Query,
   Param,
   Redirect,
+  Put,
 } from '@nestjs/common';
 import { SignInDto } from './dto/sign-in.dto';
 import { CreateUserDto } from 'src/user/dto/create-user.dto';
@@ -16,7 +17,12 @@ import { Roles } from 'src/roles/roles.decorator';
 import { AuthContextService } from './auth-context.service';
 import { ConfigService } from 'src/config/config.service';
 import { NotificationService } from 'src/notification/notification.service';
-import { SendMailerType } from 'src/notification/type/notification.type';
+import { RegisterDto } from './dto/register.dto';
+import { CompleteRegisterDto } from './dto/complete-register.dto';
+import { ResendNotificationDto } from './dto/resend-notification.dto';
+import { NotificationMessageBuilder } from 'src/notification/notification-message-builder';
+import { ResetPasswordDto } from './dto/reset-password.dto';
+import { CompleteResetPasswordDto } from './dto/complete-reset-password.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -24,6 +30,7 @@ export class AuthController {
     private readonly authContextService: AuthContextService,
     private readonly configService: ConfigService,
     private readonly notificationService: NotificationService,
+    private readonly notificationMessageBuilder: NotificationMessageBuilder,
   ) {}
 
   @Post('login')
@@ -34,26 +41,48 @@ export class AuthController {
   register(@Body() createUserDto: CreateUserDto) {
     return this.authContextService.register(createUserDto);
   }
-
+  @Post('register/start')
+  async commenceRegistration(@Body() registerDto: RegisterDto) {
+    return await this.authContextService.commenceRegistration(registerDto);
+  }
+  @Put('register/complete/:verification_id')
+  async completeRegistration(
+    @Param('verification_id') verification_id: string,
+    @Body() completeRegisterDto: CompleteRegisterDto,
+  ) {
+    return await this.authContextService.completeRegistration(
+      completeRegisterDto,
+      verification_id,
+    );
+  }
+  @Post('onboarding/send')
+  async resendOnboardingNotification(
+    @Body() resendNotificationDto: ResendNotificationDto,
+  ) {
+    return await this.authContextService.resendNotification(
+      resendNotificationDto,
+    );
+  }
+  @Post('reset')
+  async resetPassword(@Body() resetPasswordDto: ResetPasswordDto) {
+    return await this.authContextService.reset(resetPasswordDto);
+  }
+  @Put('reset/:reset_id')
+  async completePasswordReset(
+    @Param('reset_id') reset_id: string,
+    @Body() completeResetPasswordDto: CompleteResetPasswordDto,
+  ) {
+    return await this.authContextService.completePasswordReset(
+      completeResetPasswordDto,
+      reset_id,
+    );
+  }
   @Get('refresh-token')
   @Roles('system')
   @UseGuards(RtGuard)
   refreshToken(@Request() request: Request) {
     return this.authContextService.refreshToken(request['sub'] || '');
   }
-
-  @Post('email/send')
-  @Roles('user')
-  sendEmail() {
-    return this.notificationService.sendNotification<SendMailerType>({
-      to: 'osahonmichael@yahoo.com',
-      from: 'no-reply@jaseregames.com',
-      subject: 'Test subject',
-      text: 'This is a test message',
-      html: '<p>This is a test message</p>',
-    });
-  }
-
   @Post('callback/login/:social')
   @Roles('system')
   @Redirect('', 302)

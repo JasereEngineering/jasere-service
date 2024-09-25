@@ -8,7 +8,7 @@ import {
   Param,
   Put,
   Patch,
-  ParseIntPipe,
+  UseInterceptors,
 } from '@nestjs/common';
 import { AtGuard } from 'src/auth/guards/at.guard';
 import { Roles } from 'src/roles/roles.decorator';
@@ -20,12 +20,16 @@ import { GameCategory } from './entities/game-category.entity';
 import { CreateGameCategoryDto } from './dto/create-game-category.dto';
 import { ScrambledTriviaDto } from './dto/scrambled-trivia.dto';
 import { CompleteCategoryDto } from './dto/complete-category.dto';
+import { HelperService } from 'src/helper/helper.service';
+import { CacheInterceptor } from '@nestjs/cache-manager';
 
+// @UseInterceptors(CacheInterceptor)
 @Controller('game')
 export class GameController {
   constructor(
     private readonly gameService: GameService,
     private readonly cryptographyService: CryptographyService,
+    private readonly helperService: HelperService,
   ) {}
 
   @Post('create')
@@ -35,8 +39,9 @@ export class GameController {
     try {
       const user_id = req['sub'];
       const { game_id, name } = createGameDto;
+      const timestamp = this.helperService.fetchTimeStamp();
       const game_session_id = await this.cryptographyService.hashUsingShaMethod(
-        `${game_id}-${name}-${user_id}`,
+        `${game_id}-${name}-${user_id}-${timestamp}`,
       );
       const updatedCreateGameDto = {
         ...createGameDto,
@@ -179,7 +184,7 @@ export class GameController {
   }
   @Get('validate/:game_pin')
   @Roles('user')
-  async gameValidation(@Param('game_pin', ParseIntPipe) game_pin: string) {
+  async gameValidation(@Param('game_pin') game_pin: string) {
     return await this.gameService.validateGame(game_pin);
   }
 }

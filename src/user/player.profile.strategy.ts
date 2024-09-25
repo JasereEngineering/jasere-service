@@ -15,6 +15,9 @@ import { CreateGame } from 'src/game/entities/create-game.entity';
 import { PaginationDto } from 'src/paginator/dto/paginator.dto';
 import { PaginatedResult } from 'src/paginator/dto/type/paginated.result.type';
 import { GameOptions } from 'src/game/enum/game.enum';
+import { RegisterDto } from 'src/auth/dto/register.dto';
+import { GameStatusDto } from 'src/game/dto/game-status.dto';
+import { GenderService } from 'src/gender/gender.service';
 
 @Injectable()
 export class PlayerProfileStrategy implements UserProfileStrategy {
@@ -23,9 +26,15 @@ export class PlayerProfileStrategy implements UserProfileStrategy {
     @InjectRepository(CreateGame)
     private readonly createGameRepository: Repository<CreateGame>,
     private readonly dataManager: DataManagerService,
+    private readonly genderService: GenderService,
   ) {}
-  private gamesPlayedQuery = (game_session_id?: string): string => {
-    const query = `select count(game_session_id) OVER() AS total_rows, 
+  private gamesPlayedQuery = (
+    game_session_id?: string,
+    game_status?: string,
+  ): string => {
+    const isPlayed = (game_status || '').toLowerCase().trim() === 'played';
+    const appendWhereClause = isPlayed ? `where played is ${isPlayed}` : '';
+    const query = `select count(game_session_id) OVER() AS total_rows, * from (select 
     ((
 	select 
 
@@ -53,17 +62,16 @@ export class PlayerProfileStrategy implements UserProfileStrategy {
 	(select count(*) from game_player where game_pin = game.game_pin ) as "player_count", 
 	(select "name" from game where "id" = game_id ) as "game_name",
 	(select "level" from game_level where level_value = difficulty_level )  as "difficulty_level",
-	(select EXTRACT(MINUTE FROM  (MAX("createdAt") OVER() - MIN("createdAt") OVER())) AS time_played from game_result
+	(select EXTRACT(MINUTE FROM  (MAX("updatedAt") OVER() - MIN("createdAt") OVER())) AS time_played from game_result
 	where game_session_id = game.game_session_id 
-	limit 1) as "time_played",
+	limit 1)+1 as "time_played",
 	"createdAt",
 	game_session_id,
 	"name" 
 	from create_game game where user_id = $1 `;
     const updatedQuery = !game_session_id
-      ? `${query} order by "createdAt" desc
-    limit $2 offset $3 `
-      : `${query} and game_session_id = $2`;
+      ? `${query} order by "createdAt" desc ) as "games_created_relation" ${appendWhereClause}  limit $2 offset $3`
+      : `${query} and game_session_id = $2 ) as "games_created_relation" `;
     return updatedQuery;
   };
   public getCreatedGames = async (
@@ -81,19 +89,33 @@ export class PlayerProfileStrategy implements UserProfileStrategy {
   public create = async (
     createUserDto: CreateUserDto,
   ): Promise<UserProfile> => {
-    const { username, email, firstName, lastName, user_id, password } =
-      createUserDto;
+    const { username, email, firstName, lastName, user_id } = createUserDto;
     const user = UserProfile.builder()
       .setUserId(user_id)
       .setUsername(username)
-      .setPassword(password)
       .setEmail(email)
       .setFirstName(firstName)
       .setLastName(lastName)
       .build();
 
-    const save = await this.dataManager.insert(this.userRepository, user);
+    const save = await this.userRepository.save(createUserDto);
     if (!save) throw new BadRequestException('error occured in saving user.. ');
+    return user;
+  };
+  public createPartialUser = async (
+    registerDto: RegisterDto,
+  ): Promise<UserProfile> => {
+    const { username, email, gender, user_id, verification_id } = registerDto;
+    const user = await UserProfile.builder()
+      .setUserId(user_id)
+      .setUsername(username)
+      .setGender(gender)
+      .setEmail(email)
+      .setVerificationId(verification_id)
+      .build();
+
+    const save = await this.dataManager.insert(this.userRepository, user);
+    if (!save) throw new BadRequestException('error occured in saving user');
     return user;
   };
   public get = async (condition: unknown): Promise<UserProfile> => {
@@ -128,13 +150,16 @@ export class PlayerProfileStrategy implements UserProfileStrategy {
   public fetchGamesPlayed = async (
     user_id,
     paginationDto: PaginationDto,
+    gameStatusDto: GameStatusDto,
   ): Promise<PaginatedResult<any>> => {
+    const game_session_id = undefined;
     const { page, limit } = paginationDto;
+    const { status } = gameStatusDto;
     if (!page || !limit)
       throw new InternalServerErrorException('pass a page and limit parameter');
 
     const result = await this.dataManager.executeQuery<string>(
-      this.gamesPlayedQuery(),
+      this.gamesPlayedQuery(game_session_id, status),
       [user_id, limit, (page - 1) * limit],
     );
     const total = result.length > 0 ? result[0]['total_rows'] : 0;

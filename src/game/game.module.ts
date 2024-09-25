@@ -22,9 +22,8 @@ import { TriviaManager } from './trivia/trivia-manager';
 import { GameLevel } from './entities/game-level.entity';
 import { Lemon } from './lemon/lemon';
 import { DataManagerModule } from 'src/data-manager/data-manager.module';
-import { DataManagerService } from 'src/data-manager/data-manager.service';
-import { UserModule } from 'src/user/user.module';
-import { UserService } from 'src/user/user.service';
+import { CacheModule } from 'src/cache/cache.module';
+import { GameEvent } from './entities/game-event.entity';
 
 @Module({
   imports: [
@@ -32,6 +31,7 @@ import { UserService } from 'src/user/user.service';
     LoggerModule,
     CryptographyModule,
     DataManagerModule,
+    CacheModule,
     TypeOrmModule.forFeature([
       Game,
       CreateGame,
@@ -40,6 +40,7 @@ import { UserService } from 'src/user/user.service';
       GameResult,
       GamePlayer,
       GameLevel,
+      GameEvent,
     ]),
   ],
   controllers: [GameController],

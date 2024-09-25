@@ -28,6 +28,8 @@ import {
 import { GameBrand } from 'src/types/game-brand.type';
 import { GameStatus } from '../enum/game.enum';
 import { DataManagerService } from 'src/data-manager/data-manager.service';
+import { CacheService } from 'src/cache/cache.service';
+import { GameEvent } from '../entities/game-event.entity';
 
 @Injectable()
 export class GameManager {
@@ -38,9 +40,12 @@ export class GameManager {
     private readonly gameLevelRepository: Repository<GameLevel>,
     @InjectRepository(CreateGame)
     private readonly createGameRepository: Repository<CreateGame>,
+    @InjectRepository(GameEvent)
+    private readonly gameEventRepository: Repository<GameEvent>,
     private readonly gameResolver: GameResolver,
     private readonly categoryManager: CategoryManager,
     private readonly dataManager: DataManagerService,
+    private readonly cacheService: CacheService,
   ) {}
   async setGameStrategy(
     game_id: number,
@@ -164,5 +169,16 @@ export class GameManager {
     );
     if (!createdGame) throw new BadRequestException('invalid game pin');
     return createdGame;
+  };
+  public fetchLatestGameData = async (game_pin: string): Promise<any> => {
+    return plainToInstance(
+      GameEvent,
+      await this.gameEventRepository.findOne({
+        order: { createdAt: 'DESC' },
+        where: {
+          game_pin,
+        },
+      }),
+    );
   };
 }

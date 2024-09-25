@@ -1,3 +1,4 @@
+import { number } from 'zod';
 import { UserProfile } from './user.profile';
 
 export class UserProfileBuilder {
@@ -31,6 +32,14 @@ export class UserProfileBuilder {
     this.userProfile.setLastName(lastName);
     return this;
   }
+  setGender = (gender: number): UserProfileBuilder => {
+    this.userProfile.setGender(gender);
+    return this;
+  };
+  setVerificationId = (verification_id: string): UserProfileBuilder => {
+    this.userProfile.setVerificationId(verification_id);
+    return this;
+  };
   setTotalGamesPlayed(totalGamesPlayed: number): UserProfileBuilder {
     this.userProfile.setTotalGamesPlayed(totalGamesPlayed);
     return this;
