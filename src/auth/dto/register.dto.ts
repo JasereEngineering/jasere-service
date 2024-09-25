@@ -1,8 +1,9 @@
-import { IsString } from 'class-validator';
+import { IsEmail, IsString } from 'class-validator';
 export class RegisterDto {
   @IsString()
   username: string;
   @IsString()
+  @IsEmail()
   email: string;
   gender?: number;
   user_id?: string;

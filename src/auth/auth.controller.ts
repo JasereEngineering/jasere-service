@@ -16,11 +16,9 @@ import { RtGuard } from './guards/rt.guard';
 import { Roles } from 'src/roles/roles.decorator';
 import { AuthContextService } from './auth-context.service';
 import { ConfigService } from 'src/config/config.service';
-import { NotificationService } from 'src/notification/notification.service';
 import { RegisterDto } from './dto/register.dto';
 import { CompleteRegisterDto } from './dto/complete-register.dto';
 import { ResendNotificationDto } from './dto/resend-notification.dto';
-import { NotificationMessageBuilder } from 'src/notification/notification-message-builder';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { CompleteResetPasswordDto } from './dto/complete-reset-password.dto';
 
@@ -29,8 +27,6 @@ export class AuthController {
   constructor(
     private readonly authContextService: AuthContextService,
     private readonly configService: ConfigService,
-    private readonly notificationService: NotificationService,
-    private readonly notificationMessageBuilder: NotificationMessageBuilder,
   ) {}
 
   @Post('login')
