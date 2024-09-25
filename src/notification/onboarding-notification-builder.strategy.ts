@@ -14,7 +14,6 @@ export class OnboardingNotificationBuilderStrategy
     const verificationLink = `${APP_URL}account/verification?verification_id=${verification_id}`;
     const companyName = this.configService.get('COMPANY_NAME') || '';
     return `<html lang="en"><head>
-    <meta charset="UTF-8">
      <style>
         body {
             font-family: Arial, sans-serif;
