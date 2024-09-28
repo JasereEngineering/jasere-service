@@ -175,7 +175,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
   ) {
     const event = 'start';
     const { game_pin, avatar, game_data, proceed, player_name } = data;
-    const { trivia } = game_data || { trivia: null };
+    const { trivia,time } = game_data || { trivia: null,time:null };
     const game = await this.gameManager.findGame({ game_pin });
     await this.reConnectClientToGameRoom(client, game_pin, player_name);
     if (!game)
@@ -205,6 +205,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
       game_data: {
         ...loadedGameData,
         trivia,
+        time
       },
     }); // this will notify all the clients in the room and the client can start the game
   }

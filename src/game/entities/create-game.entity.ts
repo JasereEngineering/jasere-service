@@ -32,6 +32,9 @@ export class CreateGame {
   @Column({ nullable: true })
   trivia: string;
 
+  @Column( {nullable: true})
+  time: number; 
+
   @Column({ nullable: true })
   description: string;
   @Column({ nullable: true })

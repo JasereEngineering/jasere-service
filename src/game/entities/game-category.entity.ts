@@ -49,6 +49,10 @@ export class GameCategory {
   user_id: string;
 
   @Exclude()
+  @Column({nullable: true})
+  owner: string;
+
+  @Exclude()
   @Column({ default: false })
   isActive: boolean;
 

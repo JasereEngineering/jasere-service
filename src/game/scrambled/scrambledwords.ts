@@ -92,11 +92,16 @@ export class ScrambledWords
       category_id,
       questions_per_game,
     );
+    const time = (JSON.parse( trivia ) || []).reduce( ( acc,value )=>{
+      const { time } = value;
+      return acc + Number.parseInt(time)
+    },0); //computes the time for each of the trivias
     const game_pin = this.generateGamePin();
     const createGame = await this.createGameRepository.save({
       ...createGameDto,
       game_pin,
       trivia,
+      time
     });
     if (!createGame)
       throw new BadRequestException(`error in setting up ${name}`);

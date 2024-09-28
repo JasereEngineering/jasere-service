@@ -25,6 +25,9 @@ export class Trivia {
   @Column()
   hint: string;
 
+  @Column({ nullable: true })
+  difficulty_level: number;
+
   @Exclude()
   @Column({ nullable: true })
   user_id: string;
