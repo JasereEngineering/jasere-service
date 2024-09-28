@@ -24,7 +24,7 @@ export class TriviaManager implements ITrivia {
         `we were not able to pull trivia questions. `,
       );
 
-    const { TRIVIA_COUNT } = GameOptions;
+    const { TRIVIA_COUNT,TIMER } = GameOptions;
     const limit =
       questions_per_game < TRIVIA_COUNT || triviaLength < TRIVIA_COUNT
         ? triviaLength
@@ -37,12 +37,13 @@ export class TriviaManager implements ITrivia {
         this.helperService.generateRandomNumberFromArrayLength(triviaLength);
       if (!set.has(rand)) {
         const questionTrivia = triviaList[rand];
-        const { question, answer, hint, id } = questionTrivia;
+        const { question, answer, hint, id,time } = questionTrivia;
         const triviaPayload = {
           question,
           answer,
           hint,
           id,
+          time: !time ? TIMER:time
         };
 
         tempTrivia = [...tempTrivia, triviaPayload];
