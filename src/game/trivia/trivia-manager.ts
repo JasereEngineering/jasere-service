@@ -16,8 +16,9 @@ export class TriviaManager implements ITrivia {
   public load = async (
     category_id: string,
     questions_per_game: number,
+    difficulty_level:number
   ): Promise<string> => {
-    const triviaList = (await this.get(category_id)) || [];
+    const triviaList = (await this.get(category_id,difficulty_level)) || [];
     const triviaLength = triviaList.length || 0;
     if (!triviaLength)
       throw new BadRequestException(
@@ -53,11 +54,12 @@ export class TriviaManager implements ITrivia {
     const trivia = JSON.stringify(tempTrivia);
     return trivia;
   };
-  public get = async (category_id: string): Promise<Trivia[]> => {
+  public get = async (category_id: string,difficulty_level:number): Promise<Trivia[]> => {
     const trivia = await this.triviaRepository.find({
       where: {
         category_id,
         isActive: true,
+        difficulty_level:difficulty_level || null
       },
     });
     return trivia;

@@ -4,7 +4,7 @@ export enum GameOptions {
   PIN_COUNT = 6,
   GAME_POINT = 5,
   TIME_DEPENDANT = 10,
-  TRIVIA_COUNT = 5,
+  TRIVIA_COUNT = 10,
   TIMER = 5
 }
 export enum GameStatus {
