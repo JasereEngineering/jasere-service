@@ -175,7 +175,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
   ) {
     const event = 'start';
     const { game_pin, avatar, game_data, proceed, player_name } = data;
-    const { trivia,time } = game_data || { trivia: null,time:null };
+    const { trivia, time } = game_data || { trivia: null, time: null };
     const game = await this.gameManager.findGame({ game_pin });
     await this.reConnectClientToGameRoom(client, game_pin, player_name);
     if (!game)
@@ -205,7 +205,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
       game_data: {
         ...loadedGameData,
         trivia,
-        time
+        time,
       },
     }); // this will notify all the clients in the room and the client can start the game
   }
@@ -297,9 +297,12 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     });
   }
   @SubscribeMessage('reconnected')
-  async handleReconnectedClient(@ConnectedSocket() client:Socket,@MessageBody() data: {game_pin: string, player_name:string}){
-    const {game_pin,player_name} = data;
-    await this.reConnectClientToGameRoom(client,game_pin,player_name);
+  async handleReconnectedClient(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() data: { game_pin: string; player_name: string },
+  ) {
+    const { game_pin, player_name } = data;
+    await this.reConnectClientToGameRoom(client, game_pin, player_name);
     const latestGameData = await this.gameManager.fetchLatestGameData(game_pin);
     if (!latestGameData || latestGameData.length === 0) return;
 

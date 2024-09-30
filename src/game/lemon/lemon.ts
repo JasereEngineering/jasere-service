@@ -153,7 +153,7 @@ export class Lemon extends Game {
     createGameDto: CreateGameDto,
   ): Promise<CreateGameResponse> => {
     const { name } = createGameDto;
-    const {LEMON_TIMER} = GameOptions
+    const { LEMON_TIMER } = GameOptions;
     const isGameCreated = await this.isGameAlreadyCreated(
       createGameDto,
       this.createGameRepository,
@@ -173,7 +173,7 @@ export class Lemon extends Game {
     const createGame = await this.createGameRepository.save({
       ...createGameDto,
       game_pin,
-      time:LEMON_TIMER
+      time: LEMON_TIMER,
     });
     if (!createGame)
       throw new BadRequestException(`error in setting up ${name}`);
@@ -195,8 +195,8 @@ export class Lemon extends Game {
       event,
       selected_lemon_number,
     );
-    const {is_valid_lemon} = game_data;
-    const updatedInfo = { ...info, player_name,is_correct:is_valid_lemon };
+    const { is_valid_lemon } = game_data;
+    const updatedInfo = { ...info, player_name, is_correct: is_valid_lemon };
     const { game_pin } = game;
     const result = await this.gameResultRepository.findOneBy({
       player_name,
@@ -247,18 +247,16 @@ export class Lemon extends Game {
       const parsedPolls = JSON.parse(polls) || [];
       pollMap.set(transformPlayerName, {
         avatar,
-        point:
-          parsedPolls.reduce((acc, value) => {
-            const { is_correct,time_to_answer } = value;
-            return (is_correct
+        point: parsedPolls.reduce((acc, value) => {
+          const { is_correct, time_to_answer } = value;
+          return is_correct
             ? acc +
                 GAME_POINT +
                 Math.round(
                   TIME_DEPENDANT / (!time_to_answer ? 1 : time_to_answer),
                 )
-            : acc);
-            
-          }, 0),
+            : acc;
+        }, 0),
       });
     });
 

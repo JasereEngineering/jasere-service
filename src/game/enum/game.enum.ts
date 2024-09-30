@@ -6,7 +6,7 @@ export enum GameOptions {
   TIME_DEPENDANT = 10,
   TRIVIA_COUNT = 10,
   TIMER = 5,
-  LEMON_TIMER = 3
+  LEMON_TIMER = 3,
 }
 export enum GameStatus {
   WAITING = 0,

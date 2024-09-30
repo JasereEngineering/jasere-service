@@ -64,7 +64,7 @@ export class ScrambledWords
   public async createGame(
     createGameDto: CreateGameDto,
   ): Promise<CreateGameResponse> {
-    const { name, category_id,difficulty_level } = createGameDto;
+    const { name, category_id, difficulty_level } = createGameDto;
     if (!category_id)
       throw new BadRequestException(
         `category cannot be null. make sure a category is selected. `,
@@ -91,18 +91,18 @@ export class ScrambledWords
     const trivia = await this.triviaManagerService.load(
       category_id,
       questions_per_game,
-      difficulty_level
+      difficulty_level,
     );
-    const time = (JSON.parse( trivia ) || []).reduce( ( acc,value )=>{
+    const time = (JSON.parse(trivia) || []).reduce((acc, value) => {
       const { time } = value;
-      return acc + Number.parseInt(time)
-    },0); //computes the time for each of the trivias
+      return acc + Number.parseInt(time);
+    }, 0); //computes the time for each of the trivias
     const game_pin = this.generateGamePin();
     const createGame = await this.createGameRepository.save({
       ...createGameDto,
       game_pin,
       trivia,
-      time
+      time,
     });
     if (!createGame)
       throw new BadRequestException(`error in setting up ${name}`);

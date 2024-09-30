@@ -49,7 +49,7 @@ export class GameCategory {
   user_id: string;
 
   @Exclude()
-  @Column({nullable: true})
+  @Column({ nullable: true })
   owner: string;
 
   @Exclude()
