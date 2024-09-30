@@ -153,6 +153,7 @@ export class Lemon extends Game {
     createGameDto: CreateGameDto,
   ): Promise<CreateGameResponse> => {
     const { name } = createGameDto;
+    const {LEMON_TIMER} = GameOptions
     const isGameCreated = await this.isGameAlreadyCreated(
       createGameDto,
       this.createGameRepository,
@@ -172,6 +173,7 @@ export class Lemon extends Game {
     const createGame = await this.createGameRepository.save({
       ...createGameDto,
       game_pin,
+      time:LEMON_TIMER
     });
     if (!createGame)
       throw new BadRequestException(`error in setting up ${name}`);
