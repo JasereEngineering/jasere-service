@@ -16,16 +16,16 @@ export class TriviaManager implements ITrivia {
   public load = async (
     category_id: string,
     questions_per_game: number,
-    difficulty_level:number
+    difficulty_level: number,
   ): Promise<string> => {
-    const triviaList = (await this.get(category_id,difficulty_level)) || [];
+    const triviaList = (await this.get(category_id, difficulty_level)) || [];
     const triviaLength = triviaList.length || 0;
     if (!triviaLength)
       throw new BadRequestException(
         `we were not able to pull trivia questions. `,
       );
 
-    const { TRIVIA_COUNT,TIMER } = GameOptions;
+    const { TRIVIA_COUNT, TIMER } = GameOptions;
     const limit =
       questions_per_game < TRIVIA_COUNT || triviaLength < TRIVIA_COUNT
         ? triviaLength
@@ -38,13 +38,13 @@ export class TriviaManager implements ITrivia {
         this.helperService.generateRandomNumberFromArrayLength(triviaLength);
       if (!set.has(rand)) {
         const questionTrivia = triviaList[rand];
-        const { question, answer, hint, id,time } = questionTrivia;
+        const { question, answer, hint, id, time } = questionTrivia;
         const triviaPayload = {
           question,
           answer,
           hint,
           id,
-          time: !time ? TIMER:time
+          time: !time ? TIMER : time,
         };
 
         tempTrivia = [...tempTrivia, triviaPayload];
@@ -54,15 +54,21 @@ export class TriviaManager implements ITrivia {
     const trivia = JSON.stringify(tempTrivia);
     return trivia;
   };
-  public get = async (category_id: string,difficulty_level:number): Promise<Trivia[]> => {
+  public get = async (
+    category_id: string,
+    difficulty_level: number,
+  ): Promise<Trivia[]> => {
     const trivia = await this.triviaRepository.find({
       where: {
         category_id,
         isActive: true,
-        difficulty_level:difficulty_level || null
       },
     });
-    return trivia;
+    return trivia.filter(
+      (trivia) =>
+        !trivia.difficulty_level ||
+        trivia.difficulty_level === difficulty_level,
+    );
   };
   public getById = async (id: number): Promise<Trivia> => {
     return await this.triviaRepository.findOneBy({ id });

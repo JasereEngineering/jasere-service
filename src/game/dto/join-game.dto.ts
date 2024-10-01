@@ -10,7 +10,7 @@ export class JoinGameDto {
   event?: string;
   game_data?: {
     trivia?: [];
-    time?: number
+    time?: number;
   };
   avatar?: string;
   @IsBoolean()
