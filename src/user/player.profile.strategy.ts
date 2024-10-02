@@ -219,8 +219,8 @@ export class PlayerProfileStrategy implements UserProfileStrategy {
     const total = finalResult.length || 0;
     return {
       data: finalResult
-        .slice(recomputedPage, recomputedLimit)
-        .sort((a, b) => (a.point < b.point ? 1 : -1)),
+        .sort((a, b) => (a.point < b.point ? 1 : -1))
+        .slice(recomputedPage, recomputedLimit),
       total,
       page,
       limit,
