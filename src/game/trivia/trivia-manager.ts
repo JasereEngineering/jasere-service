@@ -70,7 +70,6 @@ export class TriviaManager implements ITrivia {
         trivia.difficulty_level === difficulty_level,
     );
   };
-  public getById = async (id: number): Promise<Trivia> => {
-    return await this.triviaRepository.findOneBy({ id });
-  };
+  public getById = async (id: number): Promise<Trivia> =>
+    await this.triviaRepository.findOneBy({ id });
 }
