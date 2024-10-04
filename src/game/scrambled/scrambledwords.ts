@@ -123,6 +123,7 @@ export class ScrambledWords
       where: {
         game_id,
         type,
+        isActive: true,
       },
       order: { category_name: 'ASC' },
     });

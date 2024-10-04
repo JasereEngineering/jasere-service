@@ -18,6 +18,7 @@ import {
   CreateGameResponse,
   GameCategoryResponse,
 } from './types/gameresponse.type';
+import { TriviaManager } from './trivia/trivia-manager';
 // import { CACHE_MANAGER, Cache } from '@nestjs/cache-manager';
 
 @Injectable()
@@ -29,6 +30,7 @@ export class GameService {
     private gameCategoryRepository: Repository<GameCategory>,
     private readonly gameManager: GameManager,
     private readonly categoryManager: CategoryManager,
+    private readonly triviaManager: TriviaManager,
   ) {}
   async createGame(
     createGameDto: CreateGameDto,
@@ -104,4 +106,8 @@ export class GameService {
     //console.log(cacheValue);
     return { response: 'test-response' };
   };
+  public loadTriviaByCategoryId = async (
+    category_id: string,
+    difficulty_level: number,
+  ) => this.triviaManager.load(category_id, 0, difficulty_level);
 }

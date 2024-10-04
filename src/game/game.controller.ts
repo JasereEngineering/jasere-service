@@ -9,6 +9,7 @@ import {
   Put,
   Patch,
   UseInterceptors,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { AtGuard } from 'src/auth/guards/at.guard';
 import { Roles } from 'src/roles/roles.decorator';
@@ -186,5 +187,24 @@ export class GameController {
   @Roles('user')
   async gameValidation(@Param('game_pin') game_pin: string) {
     return await this.gameService.validateGame(game_pin);
+  }
+  @Get('trivia/:category_id/:difficulty_level')
+  async fetchTriviaByCategoryId(
+    @Param('category_id') category_id: string,
+    @Param('difficulty_level', ParseIntPipe) difficulty_level: number,
+  ) {
+    const trivia = JSON.parse(
+      await this.gameService.loadTriviaByCategoryId(
+        category_id,
+        difficulty_level,
+      ),
+    );
+    return {
+      trivia,
+      time: trivia.reduce((acc, value) => {
+        const { time } = value;
+        return acc + time;
+      }, 0),
+    };
   }
 }
