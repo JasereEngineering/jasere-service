@@ -49,13 +49,14 @@ export class AuthCustomService extends AuthService implements IAuthentication {
     const authUser = await this.authenticateWithUsername(username);
 
     if (!authUser) throw new BadRequestException(errorResponse);
+    const { username: authUsername } = authUser;
     const pass = signInDto.password || '';
     const comparePassword = await this.cryptographyService.comparePassword({
       hashedPassword: authUser.password,
       pass,
     });
     if (!comparePassword) throw new BadRequestException(errorResponse);
-    return await this.fetchTokenizedAuthenticatedProfile(username);
+    return await this.fetchTokenizedAuthenticatedProfile(authUsername);
   };
   public register = async (
     createUserDto: CreateUserDto,
