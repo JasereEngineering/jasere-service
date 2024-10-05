@@ -11,7 +11,7 @@ export class CreateGame {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column()
+  @Column({ type: 'citext' })
   name: string;
 
   @Column()

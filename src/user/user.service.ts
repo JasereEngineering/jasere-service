@@ -58,8 +58,15 @@ export class UserService {
       gameStatusDto,
     );
   authenticateWithUsername = async (username: string): Promise<User> => {
-    return await this.dataManagerService.findOneBy(this.userRepository, {
-      username,
+    const user = await this.dataManagerService.findOneBy<User>(
+      this.userRepository,
+      {
+        username,
+      },
+    );
+    if (user) return user;
+    return await this.dataManagerService.findOneBy<User>(this.userRepository, {
+      email: username,
     });
   };
   fetchLeaderBoard = async (

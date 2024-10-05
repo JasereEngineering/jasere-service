@@ -19,7 +19,7 @@ export class Trivia {
   @Column()
   question: string;
 
-  @Column()
+  @Column({ type: 'citext' })
   answer: string;
 
   @Column()

@@ -15,10 +15,10 @@ export class User {
   @Column()
   user_id: string;
 
-  @Column({ unique: true })
+  @Column({ unique: true, type: 'citext' })
   email: string;
 
-  @Column({ unique: true })
+  @Column({ unique: true, type: 'citext' })
   username: string;
 
   @Column({ nullable: true })
