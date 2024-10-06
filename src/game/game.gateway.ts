@@ -198,7 +198,20 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
       null,
       event,
     );
-    this.server.to(game_pin).emit(event, {
+    if (!loadedGameData) {
+      return this.server.to(game_pin).emit(event, {
+        statusCode: `01`,
+        statusMessage: `not able to load game data. `,
+        avatar,
+        game_data: {
+          ...loadedGameData,
+          trivia,
+          time,
+        },
+      });
+    }
+
+    return this.server.to(game_pin).emit(event, {
       statusCode: `00`,
       statusMessage: `success`,
       avatar,
