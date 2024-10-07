@@ -30,10 +30,10 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
   ) {}
   public handleDisconnect = (client: Socket):void =>  {
     console.log(`client is disconnected. ${client.id}`);
-    client.emit("disconnected");
   }
-  async handleConnection(client: Socket) {
+  async handleConnection(@ConnectedSocket() client: Socket) {
     console.log(`client is connected. ${client.id}`);
+    client.emit( "reconnected" );
   }
   public joinRoom = (room: string, client: Socket): void =>
     this.server.in(client.id).socketsJoin(room);
@@ -344,6 +344,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     @MessageBody() payload: { game_pin: string; player_name: string },
   ) {
     const { game_pin, player_name } = payload;
+    if( !game_pin || player_name ) return;
     await this.reConnectClientToGameRoom(client, game_pin, player_name);
     const latestGameData =
       await this.gameSessionLoggerService.fetchLatestGameData(
@@ -353,6 +354,10 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
 
     if (!latestGameData) return;
 
+    /* we also need to check if the game has started, 
+    if it has, and the last event is a join, then send a start event to the client with the latest 
+    "start" response payload  
+    */
     const { event, response } = latestGameData;
     return client.emit(event, response);
   }
