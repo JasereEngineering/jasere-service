@@ -28,12 +28,12 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     private readonly gamePlayer: GamePlayerManagerService,
     private readonly gameSessionLoggerService: GameSessionLoggerService,
   ) {}
-  public handleDisconnect = (client: Socket):void =>  {
+  public handleDisconnect = (client: Socket): void => {
     console.log(`client is disconnected. ${client.id}`);
-  }
+  };
   async handleConnection(@ConnectedSocket() client: Socket) {
     console.log(`client is connected. ${client.id}`);
-    client.emit( "reconnected" );
+    client.emit('reconnected');
   }
   public joinRoom = (room: string, client: Socket): void =>
     this.server.in(client.id).socketsJoin(room);
@@ -344,7 +344,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     @MessageBody() payload: { game_pin: string; player_name: string },
   ) {
     const { game_pin, player_name } = payload;
-    if( !game_pin || player_name ) return;
+    if (!game_pin || !player_name) return;
     await this.reConnectClientToGameRoom(client, game_pin, player_name);
     const latestGameData =
       await this.gameSessionLoggerService.fetchLatestGameData(
