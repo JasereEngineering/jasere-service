@@ -24,6 +24,7 @@ import { Lemon } from './lemon/lemon';
 import { DataManagerModule } from 'src/data-manager/data-manager.module';
 import { CacheModule } from 'src/cache/cache.module';
 import { GameEvent } from './entities/game-event.entity';
+import { GameSessionLoggerModule } from 'src/game-session-logger/game-session-logger.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { GameEvent } from './entities/game-event.entity';
     CryptographyModule,
     DataManagerModule,
     CacheModule,
+    GameSessionLoggerModule,
     TypeOrmModule.forFeature([
       Game,
       CreateGame,

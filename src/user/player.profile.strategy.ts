@@ -17,7 +17,6 @@ import { PaginatedResult } from 'src/paginator/dto/type/paginated.result.type';
 import { GameOptions } from 'src/game/enum/game.enum';
 import { RegisterDto } from 'src/auth/dto/register.dto';
 import { GameStatusDto } from 'src/game/dto/game-status.dto';
-import { GenderService } from 'src/gender/gender.service';
 
 @Injectable()
 export class PlayerProfileStrategy implements UserProfileStrategy {
@@ -26,7 +25,6 @@ export class PlayerProfileStrategy implements UserProfileStrategy {
     @InjectRepository(CreateGame)
     private readonly createGameRepository: Repository<CreateGame>,
     private readonly dataManager: DataManagerService,
-    private readonly genderService: GenderService,
   ) {}
   private gamesPlayedQuery = (
     game_session_id?: string,
