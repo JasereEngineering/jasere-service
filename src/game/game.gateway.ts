@@ -28,8 +28,9 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     private readonly gamePlayer: GamePlayerManagerService,
     private readonly gameSessionLoggerService: GameSessionLoggerService,
   ) {}
-  handleDisconnect(client: Socket) {
+  public handleDisconnect = (client: Socket):void =>  {
     console.log(`client is disconnected. ${client.id}`);
+    client.emit("disconnect");
   }
   async handleConnection(client: Socket) {
     console.log(`client is connected. ${client.id}`);
