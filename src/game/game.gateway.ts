@@ -359,7 +359,19 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     if it has, and the last event is a join, then send a start event to the client with the latest 
     "start" response payload  
     */
+
+    // check if the game has started...
+
+    const started = await this.gameManager.hasGameStarted(game_pin);
     const { event, response } = latestGameData;
+    if( started && event === "join"){
+      const latestGameStartEvent = await this.gameSessionLoggerService.fetchLatestGameStartEvent(game_pin,"start");
+      if( !latestGameStartEvent ) return;
+      const {event,response} = latestGameStartEvent
+      return client.emit(event, response);
+    }
+
+
     return client.emit(event, response);
   }
 }
