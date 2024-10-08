@@ -356,11 +356,11 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
   ) {
     const { game_pin, player_name } = payload;
     if (!game_pin || !player_name) return;
-    console.log(
-      `sending the reconnection for disconnected client - ${JSON.stringify(
-        payload,
-      )}`,
-    );
+    // console.log(
+    //   `sending the reconnection for disconnected client - ${JSON.stringify(
+    //     payload,
+    //   )}`,
+    // );
     await this.reConnectClientToGameRoom(client, game_pin, player_name);
     const latestGameData =
       await this.gameSessionLoggerService.fetchLatestGameData(
