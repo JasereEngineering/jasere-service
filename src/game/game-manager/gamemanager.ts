@@ -181,10 +181,13 @@ export class GameManager {
       }),
     );
   };
-  public hasGameStarted = async( game_pin:string ): Promise<boolean> => {
-    const {STARTED} = GameStatus;
-    const game = await this.dataManager.findOneBy<CreateGame>(this.createGameRepository,{game_pin,game_status:STARTED});
-    if( game ) return true;
+  public hasGameStarted = async (game_pin: string): Promise<boolean> => {
+    const { STARTED } = GameStatus;
+    const game = await this.dataManager.findOneBy<CreateGame>(
+      this.createGameRepository,
+      { game_pin, game_status: STARTED },
+    );
+    if (game) return true;
     return false;
-  }
+  };
 }

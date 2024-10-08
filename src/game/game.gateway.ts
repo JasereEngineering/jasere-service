@@ -17,6 +17,7 @@ import { GameStatus } from './enum/game.enum';
 import { GamePlayer } from 'src/game-player-manager/entities/game-player.entity';
 import { GameSessionLogDto } from 'src/game-session-logger/dto/game-session-log.dto';
 import { GameSessionLoggerService } from 'src/game-session-logger/game-session-logger.service';
+import { response } from 'express';
 
 @WebSocketGateway({ namespace: 'game', cors: true })
 export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
@@ -201,10 +202,10 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
   @SubscribeMessage('start')
   async startGame(
     @ConnectedSocket() client: Socket,
-    @MessageBody() data: JoinGameDto,
+    @MessageBody() payload: JoinGameDto,
   ) {
     const event = 'start';
-    const { game_pin, avatar, game_data, proceed, player_name } = data;
+    const { game_pin, avatar, game_data, proceed, player_name } = payload;
     const { trivia, time } = game_data || { trivia: null, time: null };
     const game = await this.gameManager.findGame({ game_pin });
     await this.reConnectClientToGameRoom(client, game_pin, player_name);
@@ -240,7 +241,8 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
         },
       });
     }
-    return this.server.to(game_pin).emit(event, {
+
+    const response = {
       statusCode: `00`,
       statusMessage: `success`,
       avatar,
@@ -249,7 +251,16 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
         trivia,
         time,
       },
-    }); // this will notify all the clients in the room and the client can start the game
+    };
+    const gameSessionLogData = this.constructGameSessionLogPayload({
+      event,
+      payload,
+      response,
+      player_name,
+      game_pin,
+    });
+    await this.gameSessionLoggerService.logGameSession(gameSessionLogData);
+    return this.server.to(game_pin).emit(event, response); // this will notify all the clients in the room and the client can start the game
   }
   @SubscribeMessage('leaderboard')
   async fetchUpdatedLeaderBoard(
@@ -345,7 +356,11 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
   ) {
     const { game_pin, player_name } = payload;
     if (!game_pin || !player_name) return;
-    console.log( `sending the reconnection for disconnected client - ${ JSON.stringify(payload) }` );
+    console.log(
+      `sending the reconnection for disconnected client - ${JSON.stringify(
+        payload,
+      )}`,
+    );
     await this.reConnectClientToGameRoom(client, game_pin, player_name);
     const latestGameData =
       await this.gameSessionLoggerService.fetchLatestGameData(
@@ -364,13 +379,17 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
 
     const started = await this.gameManager.hasGameStarted(game_pin);
     const { event, response } = latestGameData;
-    if( started && event === "join"){
-      const latestGameStartEvent = await this.gameSessionLoggerService.fetchLatestGameStartEvent(game_pin,"start");
-      if( !latestGameStartEvent ) return;
-      const {event,response} = latestGameStartEvent
+
+    if (started && event === 'join') {
+      const latestGameStartEvent =
+        await this.gameSessionLoggerService.fetchLatestGameStartEvent(
+          game_pin,
+          'start',
+        );
+      if (!latestGameStartEvent) return;
+      const { event, response } = latestGameStartEvent;
       return client.emit(event, response);
     }
-
 
     return client.emit(event, response);
   }

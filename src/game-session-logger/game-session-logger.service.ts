@@ -23,9 +23,15 @@ export class GameSessionLoggerService {
     if (!log || log.length === 0) return;
     return log.pop();
   };
-  public fetchLatestGameStartEvent = async( game_pin:string,event:string ): Promise<GameSessionLog> => {
-    const log =await this.gameSessionLogRepository.find({game_pin,event},1);
+  public fetchLatestGameStartEvent = async (
+    game_pin: string,
+    event: string,
+  ): Promise<GameSessionLog> => {
+    const log = await this.gameSessionLogRepository.find(
+      { game_pin, event },
+      1,
+    );
     if (!log || log.length === 0) return;
-    return log.pop(); 
-  }
+    return log.pop();
+  };
 }
