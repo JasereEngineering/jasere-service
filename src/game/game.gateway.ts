@@ -331,8 +331,14 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     @ConnectedSocket() client: Socket,
     @MessageBody() payload: any,
   ) {
-    const { id } = client;
+
     const { game_pin, player_name } = payload;
+    return this.server.to(game_pin).emit('fish',{
+      statusCode: `00`,
+      statusMessage: `success`,
+    })
+    const { id } = client;
+
     const clientInRoom = await this.isClientInRoom(id, game_pin);
     if (!clientInRoom)
       await this.reConnectClientToGameRoom(client, game_pin, player_name);
