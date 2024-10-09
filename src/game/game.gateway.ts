@@ -333,10 +333,10 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
   ) {
 
     const { game_pin, player_name } = payload;
-    return this.server.to(game_pin).emit('fish',{
-      statusCode: `00`,
-      statusMessage: `success`,
-    })
+    // return this.server.to(game_pin).emit('fish',{
+    //   statusCode: `00`,
+    //   statusMessage: `success`,
+    // })
     const { id } = client;
 
     const clientInRoom = await this.isClientInRoom(id, game_pin);
@@ -368,6 +368,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
         game_pin,
         'poll-room',
       );
+      console.log( latestLemonPollEvent );
 
     if (!latestLemonPollEvent) return;
     const { createdAt } = latestLemonPollEvent;
