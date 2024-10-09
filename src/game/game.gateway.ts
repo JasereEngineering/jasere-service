@@ -412,12 +412,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     const started = await this.gameManager.hasGameStarted(game_pin);
     const { event, response } = latestGameData;
 
-    if (
-      started &&
-      (event === 'join' ||
-        event === 'broadcast_lemons' ||
-        event === 'poll-room')
-    ) {
+    if (started && (event === 'join' || event === 'broadcast_lemons')) {
       const latestGameStartEvent =
         await this.gameSessionLoggerService.fetchLatestGameEvent(
           game_pin,
