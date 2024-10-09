@@ -263,15 +263,16 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
         time,
       },
     };
+    const computedEvent = proceed ? 'poll-room':event;
     const gameSessionLogData = this.constructGameSessionLogPayload({
-      event,
+      computedEvent,
       payload,
       response,
       player_name,
       game_pin,
     });
     await this.gameSessionLoggerService.logGameSession(gameSessionLogData);
-    return this.server.to(game_pin).emit(event, response); // this will notify all the clients in the room and the client can start the game
+    return this.server.to(game_pin).emit(computedEvent, response); // this will notify all the clients in the room and the client can start the game
   }
   @SubscribeMessage('leaderboard')
   async fetchUpdatedLeaderBoard(
@@ -373,7 +374,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     const { createdAt } = latestLemonPollEvent;
     const computeTimeDifference =
       this.helperService.computeTimeDifference(createdAt);
-    if (computeTimeDifference <= 15) return;
+    if (computeTimeDifference <= 8) return;
 
     const { event, response } = latestLemonPollEvent;
     const { game_data } = response;

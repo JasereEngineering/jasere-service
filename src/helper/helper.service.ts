@@ -24,8 +24,8 @@ export class HelperService {
   public computeTimeDifference = (targetTime): number => {
     const currentDate = moment(this.convertCreatedAtToWAT(new Date()));
     const targetDate = moment(this.convertCreatedAtToWAT(targetTime)); // targetTime should be in a valid date format
-    console.log( `Current Date - ${currentDate}`  );
-    console.log( `Target Date - ${targetDate}` );
+    //console.log( `Current Date - ${currentDate}`  );
+    //console.log( `Target Date - ${targetDate}` );
     const diffInSeconds = currentDate.diff(targetDate, 'seconds');
 
     return diffInSeconds;
