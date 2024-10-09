@@ -264,7 +264,6 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
       },
     };
     const computedEvent = proceed ? 'poll-room':event;
-    console.log( computedEvent );
     const gameSessionLogData = this.constructGameSessionLogPayload({
       event:computedEvent,
       payload,
@@ -273,7 +272,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
       game_pin,
     });
     await this.gameSessionLoggerService.logGameSession(gameSessionLogData);
-    return this.server.to(game_pin).emit(computedEvent, response); // this will notify all the clients in the room and the client can start the game
+    return this.server.to(game_pin).emit(event, response); // this will notify all the clients in the room and the client can start the game
   }
   @SubscribeMessage('leaderboard')
   async fetchUpdatedLeaderBoard(
