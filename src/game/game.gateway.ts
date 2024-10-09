@@ -373,16 +373,12 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     const { createdAt } = latestLemonPollEvent;
     const computeTimeDifference =
       this.helperService.computeTimeDifference(createdAt);
-      console.log( computeTimeDifference );
     if (computeTimeDifference <= 15) return;
 
     const { event, response } = latestLemonPollEvent;
-    console.log(`Poll Event - ${event}`);
     const { game_data } = response;
     if (!game_data) return;
     
-
-    console.log(`Finalizing Poll Event..... - ${event}`);
     const isValidLemon = game_data['is_valid_lemon'] || false;
     if (isValidLemon) {
       game_data['lemon_number'] = game_data['lemon_number_next_turn'];
