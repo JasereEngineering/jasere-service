@@ -22,7 +22,7 @@ export class GameSessionLog {
   @Column({ type: 'jsonb' })
   payload: {};
   @Column({ type: 'jsonb' })
-  response: {};
+  response: any;
   @Exclude()
   @CreateDateColumn({ type: 'timestamp' })
   createdAt: Date;

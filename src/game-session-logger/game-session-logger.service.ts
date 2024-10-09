@@ -23,7 +23,7 @@ export class GameSessionLoggerService {
     if (!log || log.length === 0) return;
     return log.pop();
   };
-  public fetchLatestGameStartEvent = async (
+  public fetchLatestGameEvent = async (
     game_pin: string,
     event: string,
   ): Promise<GameSessionLog> => {

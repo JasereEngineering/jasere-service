@@ -17,7 +17,7 @@ import { GameStatus } from './enum/game.enum';
 import { GamePlayer } from 'src/game-player-manager/entities/game-player.entity';
 import { GameSessionLogDto } from 'src/game-session-logger/dto/game-session-log.dto';
 import { GameSessionLoggerService } from 'src/game-session-logger/game-session-logger.service';
-import { response } from 'express';
+import { HelperService } from 'src/helper/helper.service';
 
 @WebSocketGateway({ namespace: 'game', cors: true })
 export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
@@ -28,6 +28,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     private readonly gameManager: GameManager,
     private readonly gamePlayer: GamePlayerManagerService,
     private readonly gameSessionLoggerService: GameSessionLoggerService,
+    private readonly helperService: HelperService,
   ) {}
   public handleDisconnect = (client: Socket): void => {
     console.log(`client is disconnected. ${client.id}`);
@@ -182,6 +183,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
   ) {
     const event = 'poll-room';
     const { game_session_id, player_name } = pollResultDto;
+    const payload = pollResultDto;
     const game = await this.gameManager.findGame({ game_session_id });
     const { game_id, game_pin } = game;
     await this.reConnectClientToGameRoom(client, game_pin, player_name);
@@ -193,11 +195,20 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
       event,
     });
 
-    return this.server.to(game_pin).emit(event, {
+    const response = {
       statusCode: `00`,
       statusMessage: `success`,
       game_data,
+    };
+    const gameSessionLogData = this.constructGameSessionLogPayload({
+      event,
+      payload,
+      response,
+      player_name,
+      game_pin,
     });
+    await this.gameSessionLoggerService.logGameSession(gameSessionLogData);
+    return this.server.to(game_pin).emit(event, response);
   }
   @SubscribeMessage('start')
   async startGame(
@@ -318,36 +329,58 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
   @SubscribeMessage('heartbeat')
   async gamingHeartBeat(
     @ConnectedSocket() client: Socket,
-    @MessageBody() data: any,
+    @MessageBody() payload: any,
   ) {
     const { id } = client;
-    const { game_pin, player_name } = data;
+    const { game_pin, player_name } = payload;
     const clientInRoom = await this.isClientInRoom(id, game_pin);
     if (clientInRoom) return;
 
     await this.reConnectClientToGameRoom(client, game_pin, player_name);
-    const playerGameData = await this.gamePlayer.fetchPlayerGameData(
-      game_pin,
-      player_name,
-    );
-    if (!playerGameData) return;
-    const { client_id } = playerGameData;
-    if (client_id !== id) return;
-    const latestGameData = await this.gameManager.fetchLatestGameData(game_pin);
-    if (!latestGameData || latestGameData.length === 0) return;
-    const { lemon_number } = playerGameData;
-    const game_data = latestGameData[0];
-    const { lemon_number_next_turn } = game_data;
+    // const playerGameData = await this.gamePlayer.fetchPlayerGameData(
+    //   game_pin,
+    //   player_name,
+    // );
+    // if (!playerGameData) return;
+    // const { client_id } = playerGameData;
+    // if (client_id !== id) return;
+    // const latestGameData = await this.gameManager.fetchLatestGameData(game_pin);
+    // if (!latestGameData || latestGameData.length === 0) return;
+    // const { lemon_number } = playerGameData;
+    // const game_data = latestGameData[0];
+    // const { lemon_number_next_turn } = game_data;
 
-    if (lemon_number_next_turn !== lemon_number) return;
+    // if (lemon_number_next_turn !== lemon_number) return;
 
-    this.server.to(game_pin).emit('poll-room', {
-      statusCode: `00`,
-      statusMessage: `success`,
-      game_data: {
-        latestGameData,
-      },
-    });
+    // check the ucrrent time vs the last createdTime in the game logs
+    // if it exceeds the lemon seconds time, then that's when we should send the most updated data
+    // but this time stating that the is_valid_lemon is false because there was no feedback from
+    // the previous lemon
+
+    const latestLemonPollEvent =
+      await this.gameSessionLoggerService.fetchLatestGameEvent(
+        game_pin,
+        'poll-room',
+      );
+
+    if (!latestLemonPollEvent) return;
+    const { createdAt } = latestLemonPollEvent;
+    const computeTimeDifference =
+      this.helperService.computeTimeDifference(createdAt);
+    if (computeTimeDifference <= 15) return;
+
+    const { event, response } = latestLemonPollEvent;
+    const { game_data } = response;
+    if (!game_data) return;
+
+    const isValidLemon = game_data['result']['is_valid_lemon'] || false;
+    if (isValidLemon) {
+      game_data['result']['lemon_number'] =
+        game_data['result']['lemon_number_next_turn'];
+      game_data['result']['lemon_number_next_turn'] = null;
+    }
+    game_data['result']['is_valid_lemon'] = false;
+    return this.server.to(game_pin).emit(event, response);
   }
   @SubscribeMessage('reconnected')
   async handleReconnectedClient(
@@ -380,9 +413,9 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     const started = await this.gameManager.hasGameStarted(game_pin);
     const { event, response } = latestGameData;
 
-    if (started && event === 'join') {
+    if (started && (event === 'join' || event === 'broadcast_lemons')) {
       const latestGameStartEvent =
-        await this.gameSessionLoggerService.fetchLatestGameStartEvent(
+        await this.gameSessionLoggerService.fetchLatestGameEvent(
           game_pin,
           'start',
         );
@@ -390,7 +423,6 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
       const { event, response } = latestGameStartEvent;
       return client.emit(event, response);
     }
-
     return client.emit(event, response);
   }
 }
