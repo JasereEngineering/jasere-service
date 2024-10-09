@@ -334,8 +334,8 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     const { id } = client;
     const { game_pin, player_name } = payload;
     const clientInRoom = await this.isClientInRoom(id, game_pin);
-    if (!clientInRoom) await this.reConnectClientToGameRoom(client, game_pin, player_name);
-    
+    if (!clientInRoom)
+      await this.reConnectClientToGameRoom(client, game_pin, player_name);
 
     // const playerGameData = await this.gamePlayer.fetchPlayerGameData(
     //   game_pin,
@@ -373,13 +373,12 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     const { game_data } = response;
     if (!game_data) return;
 
-    const isValidLemon = game_data['result']['is_valid_lemon'] || false;
+    const isValidLemon = game_data['is_valid_lemon'] || false;
     if (isValidLemon) {
-      game_data['result']['lemon_number'] =
-        game_data['result']['lemon_number_next_turn'];
-      game_data['result']['lemon_number_next_turn'] = null;
+      game_data['lemon_number'] = game_data['lemon_number_next_turn'];
+      game_data['lemon_number_next_turn'] = null;
     }
-    game_data['result']['is_valid_lemon'] = false;
+    game_data['is_valid_lemon'] = false;
     return this.server.to(game_pin).emit(event, response);
   }
   @SubscribeMessage('reconnected')
@@ -413,7 +412,12 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     const started = await this.gameManager.hasGameStarted(game_pin);
     const { event, response } = latestGameData;
 
-    if (started && (event === 'join' || event === 'broadcast_lemons' || event === 'poll-room')) {
+    if (
+      started &&
+      (event === 'join' ||
+        event === 'broadcast_lemons' ||
+        event === 'poll-room')
+    ) {
       const latestGameStartEvent =
         await this.gameSessionLoggerService.fetchLatestGameEvent(
           game_pin,
