@@ -334,9 +334,9 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     const { id } = client;
     const { game_pin, player_name } = payload;
     const clientInRoom = await this.isClientInRoom(id, game_pin);
-    if (clientInRoom) return;
+    if (!clientInRoom) await this.reConnectClientToGameRoom(client, game_pin, player_name);
+    
 
-    await this.reConnectClientToGameRoom(client, game_pin, player_name);
     // const playerGameData = await this.gamePlayer.fetchPlayerGameData(
     //   game_pin,
     //   player_name,
