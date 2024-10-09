@@ -264,8 +264,9 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
       },
     };
     const computedEvent = proceed ? 'poll-room':event;
+    console.log( computedEvent );
     const gameSessionLogData = this.constructGameSessionLogPayload({
-      computedEvent,
+      event:computedEvent,
       payload,
       response,
       player_name,
