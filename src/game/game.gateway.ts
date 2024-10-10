@@ -263,14 +263,24 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
         time,
       },
     };
-    const computedEvent = proceed ? 'poll-room':event;
+    const computedEvent = proceed ? 'poll-room' : event;
     const gameSessionLogData = this.constructGameSessionLogPayload({
-      event:computedEvent,
+      event: computedEvent,
       payload,
       response,
       player_name,
       game_pin,
     });
+
+    if (proceed) {
+      const tempGameSessionLogData = {
+        ...gameSessionLogData,
+        event: 'poll-room',
+      };
+      await this.gameSessionLoggerService.logGameSession(
+        tempGameSessionLogData,
+      );
+    }
     await this.gameSessionLoggerService.logGameSession(gameSessionLogData);
     return this.server.to(game_pin).emit(event, response); // this will notify all the clients in the room and the client can start the game
   }
@@ -332,7 +342,6 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     @ConnectedSocket() client: Socket,
     @MessageBody() payload: any,
   ) {
-
     const { game_pin, player_name } = payload;
     // return this.server.to(game_pin).emit('fish',{
     //   statusCode: `00`,
@@ -379,7 +388,7 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
     const { event, response } = latestLemonPollEvent;
     const { game_data } = response;
     if (!game_data) return;
-    
+
     const isValidLemon = game_data['is_valid_lemon'] || false;
     if (isValidLemon) {
       game_data['lemon_number'] = game_data['lemon_number_next_turn'];
