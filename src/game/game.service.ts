@@ -19,6 +19,7 @@ import {
   GameCategoryResponse,
 } from './types/gameresponse.type';
 import { TriviaManager } from './trivia/trivia-manager';
+import { CorrectTriviaManager } from './trivia/correct-trivia-manager';
 // import { CACHE_MANAGER, Cache } from '@nestjs/cache-manager';
 
 @Injectable()
@@ -31,6 +32,7 @@ export class GameService {
     private readonly gameManager: GameManager,
     private readonly categoryManager: CategoryManager,
     private readonly triviaManager: TriviaManager,
+    private readonly correctTriviaManager: CorrectTriviaManager,
   ) {}
   async createGame(
     createGameDto: CreateGameDto,
@@ -108,5 +110,15 @@ export class GameService {
   public loadTriviaByCategoryId = async (
     category_id: string,
     difficulty_level: number,
-  ) => this.triviaManager.load(category_id, 0, difficulty_level);
+  ) => {
+    const scrambledTrivia = await this.triviaManager.load(category_id, 0, difficulty_level);
+    if( !scrambledTrivia ) {
+      return await this.correctTriviaManager.load(
+        category_id,
+        0,
+        difficulty_level,
+      );
+    }
+    return scrambledTrivia;
+  }
 }
