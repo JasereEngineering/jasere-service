@@ -22,26 +22,11 @@ export interface IGameSetup {
     createGameRepository: Repository<CreateGame>,
   ): Promise<CreateGameResponse>;
   pollResult(pollResultDto: PollResultDto<GameBrand>): Promise<GameResult>;
-  loadCategories(
-    params: { game_id: number; type: string },
-    gameCategoryRepository: Repository<GameCategory>,
-  ): Promise<GameCategory[]>;
-  chooseCategory(
-    game_session_id: string,
-    chooseGameCategoryDto: ChooseGameCategoryDto,
-    gameCategoryRepository: Repository<GameCategory>,
-    createGameRepository: Repository<CreateGame>,
-  ): Promise<CreateGame>;
   retrieveResult(game_session_id: string, game_id: number): Promise<Result>;
   createCustomCategory(
     createGameCategory: CreateGameCategoryDto,
   ): Promise<GameCategoryResponse>;
   createGameTrivias(scrambledTriviasDto: ScrambledTriviaDto): Promise<Trivia>;
-  completeCategorySetup(
-    category_id: GameCategory,
-    completeCategorySetup: CompleteCategoryDto,
-  ): Promise<GameCategoryResponse>;
-  getCategoryById(category_id: string): Promise<GameCategory>;
   loadGameData(
     createdGame: CreateGame,
     player_name?: string,
@@ -52,5 +37,26 @@ export interface IGameSetup {
     game_id: number;
     game_session_id: string;
   }): Promise<void>;
+  getCategoryById(category_id: string): Promise<GameCategory>;
+  createCategory(
+    game_session_id: string,
+    chooseGameCategoryDto: ChooseGameCategoryDto,
+    gameCategoryRepository: Repository<GameCategory>,
+    createGameRepository: Repository<CreateGame>,
+  ): Promise<CreateGame>;
+  loadCategories(params: {
+    game_id: number;
+    type: string;
+  }): Promise<GameCategory[]>;
+  chooseCategory(
+    game_session_id: string,
+    chooseGameCategoryDto: ChooseGameCategoryDto,
+    gameCategoryRepository: Repository<GameCategory>,
+    createGameRepository: Repository<CreateGame>,
+  ): Promise<CreateGame>;
+  completeCategorySetup(
+    category_id: GameCategory,
+    completeCategorySetup: CompleteCategoryDto,
+  ): Promise<GameCategoryResponse>;
   cacheGameData(game_pin: string, game_data: { players }): void;
 }

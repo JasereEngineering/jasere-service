@@ -47,19 +47,18 @@ export class GameService {
     type: string;
   }): Promise<GameCategory[] | void> => {
     const { game_id } = params;
-    const resolvedGame = await this.gameManager.setGameStrategy(game_id);
-    return this.categoryManager.loadCategories(params, resolvedGame);
+    return (await this.gameManager.setGameStrategy(game_id)).loadCategories(
+      params,
+    );
   };
   public chooseGameCatgory = async (
     chooseGameCategoryDto: ChooseGameCategoryDto,
     game_session_id: string,
   ): Promise<CreateGame> => {
     const { game_id } = chooseGameCategoryDto;
-    const resolvedGame = await this.gameManager.setGameStrategy(game_id);
-    return this.categoryManager.chooseCategory(
-      resolvedGame,
-      chooseGameCategoryDto,
+    return (await this.gameManager.setGameStrategy(game_id)).chooseCategory(
       game_session_id,
+      chooseGameCategoryDto,
       this.gameCategoryRepository,
       this.createGameRepository,
     );
@@ -93,10 +92,10 @@ export class GameService {
     category_id,
     completeCustomCategorySetup,
   ): Promise<GameCategoryResponse> => {
-    return this.gameManager.completeCategorySetup(
-      category_id,
-      completeCustomCategorySetup,
-    );
+    const game_id = 1;
+    return (
+      await this.gameManager.setGameStrategy(game_id)
+    ).completeCategorySetup(category_id, completeCustomCategorySetup);
   };
   public validateGame = async (game_pin): Promise<CreateGame> =>
     this.gameManager.validateGame(game_pin);

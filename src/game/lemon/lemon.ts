@@ -99,7 +99,8 @@ export class Lemon extends Game {
       is_valid_lemon: is_valid_lemon && validate_lemon,
       lemon_number_next_turn: event && lemon_number_turn,
       lemons_to_be_displayed,
-      result: await this.retrieveResult(game_session_id),
+      result:
+        event !== 'join' ? await this.retrieveResult(game_session_id) : null,
     };
   };
   private createDeceptiveLemons = (lemons): number[] => {

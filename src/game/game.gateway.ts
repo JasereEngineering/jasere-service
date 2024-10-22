@@ -157,20 +157,30 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
   @SubscribeMessage('poll-answer')
   async pollResults(
     @ConnectedSocket() client: Socket,
-    @MessageBody() pollResultDto: PollResultDto<GameBrand>,
+    @MessageBody() payload: PollResultDto<GameBrand>,
   ): Promise<any> {
-    const { game_session_id, player_name } = pollResultDto;
+    const event = 'poll-answer';
+    const { game_session_id, player_name } = payload;
     const game = await this.gameManager.findGame({ game_session_id });
     const { game_id, game_pin } = game;
     const gameStrategy = await this.gameManager.setGameStrategy(game_id);
-    const poll = gameStrategy.pollResult({ ...pollResultDto, game_id });
+    const poll = gameStrategy.pollResult({ ...payload, game_id });
     await this.reConnectClientToGameRoom(client, game_pin, player_name);
-    if (poll)
-      return client.emit('poll-answer', {
+    if (poll) {
+      const response = {
         statusCode: `00`,
         statusMessage: `success`,
+      };
+      const gameSessionLogData = this.constructGameSessionLogPayload({
+        event,
+        payload,
+        response,
+        player_name,
+        game_pin,
       });
-
+      await this.gameSessionLoggerService.logGameSession(gameSessionLogData);
+      return client.emit('poll-answer', response);
+    }
     return client.emit('poll-answer', {
       statusCode: `01`,
       statusMessage: `error in polling result...`,
@@ -427,13 +437,13 @@ export class GameGateway implements OnGatewayDisconnect, OnGatewayConnection {
 
     const started = await this.gameManager.hasGameStarted(game_pin);
     const { event, response } = latestGameData;
-
     if (started && (event === 'join' || event === 'broadcast_lemons')) {
       const latestGameStartEvent =
         await this.gameSessionLoggerService.fetchLatestGameEvent(
           game_pin,
           'start',
         );
+
       if (!latestGameStartEvent) return;
       const { event, response } = latestGameStartEvent;
       return client.emit(event, response);

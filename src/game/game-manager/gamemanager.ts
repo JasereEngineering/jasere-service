@@ -30,35 +30,24 @@ import { GameStatus } from '../enum/game.enum';
 import { DataManagerService } from 'src/data-manager/data-manager.service';
 import { CacheService } from 'src/cache/cache.service';
 import { GameEvent } from '../entities/game-event.entity';
+import { Manager } from './manager';
 
 @Injectable()
-export class GameManager {
-  private gameStrategy: IGameSetup;
+export class GameManager extends Manager {
   constructor(
-    @InjectRepository(Game) private gameRepository: Repository<Game>,
+    protected readonly gameResolver: GameResolver,
+    @InjectRepository(Game) protected readonly gameRepository: Repository<Game>,
     @InjectRepository(GameLevel)
     private readonly gameLevelRepository: Repository<GameLevel>,
     @InjectRepository(CreateGame)
     private readonly createGameRepository: Repository<CreateGame>,
     @InjectRepository(GameEvent)
     private readonly gameEventRepository: Repository<GameEvent>,
-    private readonly gameResolver: GameResolver,
     private readonly categoryManager: CategoryManager,
     private readonly dataManager: DataManagerService,
     private readonly cacheService: CacheService,
-  ) {}
-  async setGameStrategy(
-    game_id: number,
-    strategy?: IGameSetup,
-  ): Promise<IGameSetup> {
-    const game = await this.getGame(game_id);
-    const resolvedGame = await this.gameResolver.load(game);
-    if (!resolvedGame)
-      throw new InternalServerErrorException(
-        'unable to resolve the game type. ',
-      );
-    this.gameStrategy = resolvedGame;
-    return resolvedGame;
+  ) {
+    super(gameRepository, gameResolver);
   }
   public createGame = async (
     createGameDto: CreateGameDto,
@@ -74,7 +63,7 @@ export class GameManager {
   public getAllGames = async (): Promise<Game[]> =>
     plainToInstance(Game, await this.gameRepository.find());
   public findGame = async (where: any): Promise<CreateGame> => {
-    return this.createGameRepository.findOne({
+    return await this.createGameRepository.findOne({
       where,
     });
   };

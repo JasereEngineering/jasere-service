@@ -25,6 +25,12 @@ import { DataManagerModule } from 'src/data-manager/data-manager.module';
 import { CacheModule } from 'src/cache/cache.module';
 import { GameEvent } from './entities/game-event.entity';
 import { GameSessionLoggerModule } from 'src/game-session-logger/game-session-logger.module';
+import { GameCategoryRepository } from './repository/game-category.repository';
+import { CorrectGame } from './correct/correct-game';
+import { CreateGameRepository } from './repository/create-game.repository';
+import { CorrectTriviaManager } from './trivia/correct-trivia-manager';
+import { CorrectTriviaRepository } from './repository/correct-trivia.repository';
+import { CorrectTrivia } from './entities/correct-trivia.entity';
 
 @Module({
   imports: [
@@ -39,6 +45,7 @@ import { GameSessionLoggerModule } from 'src/game-session-logger/game-session-lo
       CreateGame,
       GameCategory,
       Trivia,
+      CorrectTrivia,
       GameResult,
       GamePlayer,
       GameLevel,
@@ -50,6 +57,7 @@ import { GameSessionLoggerModule } from 'src/game-session-logger/game-session-lo
     GameService,
     GameGateway,
     ScrambledWords,
+    CorrectGame,
     Lemon,
     ConfigService,
     GameManager,
@@ -57,6 +65,10 @@ import { GameSessionLoggerModule } from 'src/game-session-logger/game-session-lo
     CategoryManager,
     GamePlayerManagerService,
     TriviaManager,
+    CorrectTriviaManager,
+    GameCategoryRepository,
+    CreateGameRepository,
+    CorrectTriviaRepository,
   ],
   exports: [GameService],
 })
