@@ -149,7 +149,7 @@ export class CorrectGame extends Game {
   ): Promise<GameResult> => {
     const { player_name, game_session_id, info } = pollResultDto;
     const { trivia_id, selected_answer } = info;
-    const question = await this.triviaManagerService.getById(trivia_id);
+    const question = await this.correctTriviaManager.getById(trivia_id);
     if (!question) return null;
     const { answer } = question;
 
