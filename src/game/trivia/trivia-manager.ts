@@ -20,11 +20,7 @@ export class TriviaManager implements ITrivia {
   ): Promise<string> => {
     const triviaList = (await this.get(category_id, difficulty_level)) || [];
     const triviaLength = triviaList.length || 0;
-    if (!triviaLength)
-      throw new BadRequestException(
-        `we were not able to pull trivia questions. `,
-      );
-
+    if (!triviaLength) return;
     const { TRIVIA_COUNT, TIMER } = GameOptions;
     const limit =
       questions_per_game < TRIVIA_COUNT || triviaLength < TRIVIA_COUNT
@@ -52,6 +48,7 @@ export class TriviaManager implements ITrivia {
       }
     }
     const trivia = JSON.stringify(tempTrivia);
+    if(tempTrivia.length === 0 )  throw new BadRequestException('we were not able to pull trivia questions. ');
     return trivia;
   };
   public get = async (

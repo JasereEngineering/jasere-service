@@ -22,6 +22,7 @@ import { GenderModule } from './gender/gender.module';
 import { CacheModule } from '@nestjs/cache-manager';
 import { redisStore } from 'cache-manager-redis-store';
 import { CacheModule as CustomCacheModule } from './cache/cache.module';
+import { GameSessionLoggerModule } from './game-session-logger/game-session-logger.module';
 
 @Module({
   imports: [
@@ -62,6 +63,7 @@ import { CacheModule as CustomCacheModule } from './cache/cache.module';
     NotificationModule,
     GenderModule,
     CustomCacheModule,
+    GameSessionLoggerModule,
   ],
   providers: [CreatorService, DataManagerService],
 })

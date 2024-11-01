@@ -33,22 +33,21 @@ import { GamePlayer } from 'src/game-player-manager/entities/game-player.entity'
 import { GameLevel } from '../entities/game-level.entity';
 import { Game as GameEntity } from '../entities/game.entity';
 import { ScrambledWordsGameType } from 'src/types/game-brand.type';
+import { CategoryManager } from '../game-manager/categorymanager';
+import { GameCategoryRepository } from '../repository/game-category.repository';
 
 @Injectable()
-export class ScrambledWords
-  extends Game
-  implements IGameSetup, ICategoryBasedGameSetup, IScrambledGame
-{
+export class ScrambledWords extends Game implements IGameSetup, IScrambledGame {
   constructor(
     private readonly triviaManagerService: TriviaManager,
+    private readonly categoryManager: CategoryManager,
+    private readonly gameCategoryRepository: GameCategoryRepository,
     helperService: HelperService,
     @InjectRepository(CreateGame) createGameRepository: Repository<CreateGame>,
     @InjectRepository(Trivia)
     private readonly triviaRepository: Repository<Trivia>,
     @InjectRepository(GameResult)
     private readonly gameResultRepository: Repository<GameResult>,
-    @InjectRepository(GameCategory)
-    private readonly gameCategoryRepository: Repository<GameCategory>,
     @InjectRepository(GamePlayer)
     private readonly gamePlayerRepository: Repository<GamePlayer>,
     @InjectRepository(GameLevel) gameLevelRepository: Repository<GameLevel>,
@@ -112,20 +111,17 @@ export class ScrambledWords
       data: createGame,
     };
   }
-  public async loadCategories(
-    params: { game_id: number; type: string },
-    gameCategoryRepository: Repository<GameCategory>,
-  ): Promise<GameCategory[]> {
+  public async loadCategories(params: {
+    game_id: number;
+    type: string;
+  }): Promise<GameCategory[]> {
     const { game_id, type } = params;
     if (!game_id)
       throw new BadRequestException(`this game could not be found. `);
-    const categories = await gameCategoryRepository.find({
-      where: {
-        game_id,
-        type,
-        isActive: true,
-      },
-      order: { category_name: 'ASC' },
+    const categories = await this.gameCategoryRepository.find({
+      game_id,
+      type,
+      isActive: true,
     });
     if (!categories)
       throw new BadRequestException(`not able to return list of categories. `);
@@ -140,7 +136,7 @@ export class ScrambledWords
     });
     return trivia;
   };
-  public chooseCategory = async (
+  public createCategory = async (
     game_session_id: string,
     chooseGameCategoryDto: ChooseGameCategoryDto,
     gameCategoryRepository: Repository<GameCategory>,
@@ -260,7 +256,7 @@ export class ScrambledWords
         message,
         data: await plainToInstance(
           GameCategory,
-          this.gameCategoryRepository.save({
+          this.gameCategoryRepository.create({
             ...createGameCategory,
             category_name: category_name.toLowerCase(),
           }),
@@ -282,7 +278,7 @@ export class ScrambledWords
       message,
       data: await plainToInstance(
         GameCategory,
-        this.gameCategoryRepository.save(category),
+        this.gameCategoryRepository.create(category),
       ),
     };
   };
@@ -319,10 +315,23 @@ export class ScrambledWords
       message: `category setup completed successfully.`,
       data: await plainToInstance(
         GameCategory,
-        this.gameCategoryRepository.save(updatedCategoryDto),
+        this.gameCategoryRepository.create(updatedCategoryDto),
       ),
     };
   };
+
+  public chooseCategory = async (
+    game_session_id: string,
+    chooseGameCategoryDto: ChooseGameCategoryDto,
+    gameCategoryRepository: Repository<GameCategory>,
+    createGameRepository: Repository<CreateGame>,
+  ): Promise<CreateGame> =>
+    await this.categoryManager.chooseCategory(
+      game_session_id,
+      chooseGameCategoryDto,
+      gameCategoryRepository,
+      createGameRepository,
+    );
   public getCategoryById = async (category_id): Promise<GameCategory> => {
     return plainToInstance(
       GameCategory,
@@ -332,25 +341,10 @@ export class ScrambledWords
   public loadGameData = async (
     createdGame: CreateGame,
   ): Promise<string | any> => {
-    const { name, difficulty_level, category_id, game_id, game_session_id } =
-      createdGame;
-    const modified_difficulty_level = difficulty_level || 1;
-    const game_level = await this.getLevelById(modified_difficulty_level);
+    if (!createdGame) return;
+    const { category_id } = createdGame;
     const category = await this.getCategoryById(category_id);
-
-    const system_game = await this.getGame(game_id);
-    const game_name = system_game.name || '';
-    const { level } = game_level;
-    const { category_name } = category;
-
-    return {
-      name,
-      difficulty_level_id: modified_difficulty_level,
-      difficulty_level: level,
-      category_name,
-      game_name,
-      game_session_id,
-    };
+    return await this.mainLoadGameData(createdGame, category);
   };
   public fetchPlayers = async ({ game_pin }): Promise<void> => {};
   public cacheGameData = (

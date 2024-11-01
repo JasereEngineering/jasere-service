@@ -19,6 +19,7 @@ import {
   GameCategoryResponse,
 } from './types/gameresponse.type';
 import { TriviaManager } from './trivia/trivia-manager';
+import { CorrectTriviaManager } from './trivia/correct-trivia-manager';
 // import { CACHE_MANAGER, Cache } from '@nestjs/cache-manager';
 
 @Injectable()
@@ -31,6 +32,7 @@ export class GameService {
     private readonly gameManager: GameManager,
     private readonly categoryManager: CategoryManager,
     private readonly triviaManager: TriviaManager,
+    private readonly correctTriviaManager: CorrectTriviaManager,
   ) {}
   async createGame(
     createGameDto: CreateGameDto,
@@ -47,19 +49,18 @@ export class GameService {
     type: string;
   }): Promise<GameCategory[] | void> => {
     const { game_id } = params;
-    const resolvedGame = await this.gameManager.setGameStrategy(game_id);
-    return this.categoryManager.loadCategories(params, resolvedGame);
+    return (await this.gameManager.setGameStrategy(game_id)).loadCategories(
+      params,
+    );
   };
   public chooseGameCatgory = async (
     chooseGameCategoryDto: ChooseGameCategoryDto,
     game_session_id: string,
   ): Promise<CreateGame> => {
     const { game_id } = chooseGameCategoryDto;
-    const resolvedGame = await this.gameManager.setGameStrategy(game_id);
-    return this.categoryManager.chooseCategory(
-      resolvedGame,
-      chooseGameCategoryDto,
+    return (await this.gameManager.setGameStrategy(game_id)).chooseCategory(
       game_session_id,
+      chooseGameCategoryDto,
       this.gameCategoryRepository,
       this.createGameRepository,
     );
@@ -93,10 +94,10 @@ export class GameService {
     category_id,
     completeCustomCategorySetup,
   ): Promise<GameCategoryResponse> => {
-    return this.gameManager.completeCategorySetup(
-      category_id,
-      completeCustomCategorySetup,
-    );
+    const game_id = 1;
+    return (
+      await this.gameManager.setGameStrategy(game_id)
+    ).completeCategorySetup(category_id, completeCustomCategorySetup);
   };
   public validateGame = async (game_pin): Promise<CreateGame> =>
     this.gameManager.validateGame(game_pin);
@@ -109,5 +110,15 @@ export class GameService {
   public loadTriviaByCategoryId = async (
     category_id: string,
     difficulty_level: number,
-  ) => this.triviaManager.load(category_id, 0, difficulty_level);
+  ) => {
+    const scrambledTrivia = await this.triviaManager.load(category_id, 0, difficulty_level);
+    if( !scrambledTrivia ) {
+      return await this.correctTriviaManager.load(
+        category_id,
+        0,
+        difficulty_level,
+      );
+    }
+    return scrambledTrivia;
+  }
 }

@@ -5,6 +5,9 @@ import { GameOptions } from './enum/game.enum';
 import { GameLevel } from './entities/game-level.entity';
 import { Game as GameEntity } from './entities/game.entity';
 import { plainToInstance } from 'class-transformer';
+import { ITrivia } from './interface/itrivia.interface';
+import { TriviaManager } from './trivia/trivia-manager';
+import { GameCategory } from './entities/game-category.entity';
 
 export abstract class Game {
   protected helperService;
@@ -79,4 +82,28 @@ export abstract class Game {
   };
   protected getGame = async (id: number): Promise<GameEntity> =>
     this.gameRepository.findOneBy({ id });
+
+  protected mainLoadGameData = async (
+    createdGame: CreateGame,
+    category?: GameCategory,
+  ): Promise<string | any> => {
+    const { name, difficulty_level, category_id, game_id, game_session_id } =
+      createdGame;
+    const modified_difficulty_level = difficulty_level || 1;
+    const game_level = await this.getLevelById(modified_difficulty_level);
+
+    const system_game = await this.getGame(game_id);
+    const game_name = system_game.name || '';
+    const { level } = game_level;
+    const { category_name } = category;
+
+    return {
+      name,
+      difficulty_level_id: modified_difficulty_level,
+      difficulty_level: level,
+      category_name,
+      game_name,
+      game_session_id,
+    };
+  };
 }
