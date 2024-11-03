@@ -54,7 +54,7 @@ export class CorrectTriviaManager implements ITrivia {
           answer,
           hint,
           id,
-          options: this.helperService.shuffleArray(options as []),
+          options: this.helperService.shuffleArray( JSON.parse(options)),
           time: !time ? TIMER : time,
         };
 
