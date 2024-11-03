@@ -26,8 +26,8 @@ export class CorrectTrivia {
   @Column({ type: 'citext' })
   answer: string;
 
-  @Column('simple-array')
-  options: string[];
+  @Column()
+  options: string;
 
   @Column({ nullable: true })
   asset_uri: string;
