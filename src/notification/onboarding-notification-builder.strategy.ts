@@ -77,9 +77,7 @@ export class OnboardingNotificationBuilderStrategy
             <p>
                 <a href="${verificationLink}" target="_blank">Verify Email Address</a>
             </p>
-            <p>If the button above doesn't work, copy and paste the following URL into your web browser:</p>
-            <p>${verificationLink}</p>
-            <p>Please note that this verification link will expire in 2 hours.</p>
+            <p>Please note that this verification link will expire in 30 minutes.</p>
             <p>If you did not create an account, please ignore this email.</p>
         </div>
         <div class="email-footer">

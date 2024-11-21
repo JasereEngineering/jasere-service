@@ -79,9 +79,13 @@ export class AuthContextService extends AuthService {
   };
   public commenceRegistration = async (registerDto: RegisterDto) => {
     const { email, username } = registerDto;
+    const updatedRegisterDto = {
+      ...registerDto,
+      username:username.trim().toLowerCase()
+    }
     const mutatedUsername = username.trim().toLowerCase();
     const commenced = await this.authCustomService.commenceRegistration(
-      registerDto,
+      updatedRegisterDto,
     );
     const { verification_id } = commenced;
     if (!verification_id)
