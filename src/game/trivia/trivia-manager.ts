@@ -48,7 +48,10 @@ export class TriviaManager implements ITrivia {
       }
     }
     const trivia = JSON.stringify(tempTrivia);
-    if(tempTrivia.length === 0 )  throw new BadRequestException('we were not able to pull trivia questions. ');
+    if (tempTrivia.length === 0)
+      throw new BadRequestException(
+        'we were not able to pull trivia questions. ',
+      );
     return trivia;
   };
   public get = async (

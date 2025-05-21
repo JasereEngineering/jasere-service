@@ -51,14 +51,14 @@ export class AuthController {
       verification_id,
     );
   }
-  @Post('onboarding/send')
-  async resendOnboardingNotification(
-    @Body() resendNotificationDto: ResendNotificationDto,
-  ) {
-    return await this.authContextService.resendNotification(
-      resendNotificationDto,
-    );
-  }
+  // @Post('onboarding/send')
+  // async resendOnboardingNotification(
+  //   @Body() resendNotificationDto: ResendNotificationDto,
+  // ) {
+  //   return await this.authContextService.resendNotification(
+  //     resendNotificationDto,
+  //   );
+  // }
   @Post('reset')
   async resetPassword(@Body() resetPasswordDto: ResetPasswordDto) {
     return await this.authContextService.reset(resetPasswordDto);

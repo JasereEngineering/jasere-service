@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Game } from './entities/game.entity';
 import { Repository } from 'typeorm';
@@ -8,7 +8,6 @@ import { GameCategory } from './entities/game-category.entity';
 import { ChooseGameCategoryDto } from './dto/choose-game-category.dto';
 import { JoinGameDto } from './dto/join-game.dto';
 import { GameManager } from './game-manager/gamemanager';
-import { CategoryManager } from './game-manager/categorymanager';
 import { GameLevel } from './entities/game-level.entity';
 import { CreateGameCategoryDto } from './dto/create-game-category.dto';
 import { ScrambledTriviaDto } from './dto/scrambled-trivia.dto';
@@ -20,6 +19,8 @@ import {
 } from './types/gameresponse.type';
 import { TriviaManager } from './trivia/trivia-manager';
 import { CorrectTriviaManager } from './trivia/correct-trivia-manager';
+import { CreateGameSetupDto } from './dto/create-game-setup.dto';
+import { GameSetupStepOptions } from './enum';
 // import { CACHE_MANAGER, Cache } from '@nestjs/cache-manager';
 
 @Injectable()
@@ -30,7 +31,6 @@ export class GameService {
     @InjectRepository(GameCategory)
     private gameCategoryRepository: Repository<GameCategory>,
     private readonly gameManager: GameManager,
-    private readonly categoryManager: CategoryManager,
     private readonly triviaManager: TriviaManager,
     private readonly correctTriviaManager: CorrectTriviaManager,
   ) {}
@@ -104,15 +104,19 @@ export class GameService {
   public implementCache = async (): Promise<any> => {
     // this.cacheManager.set('testing-new-fish-test-6', 'testing-value6');
     // const cacheValue = await this.cacheManager.get('testing-new-fish-test-6');
-    //console.log(cacheValue);
-    return { response: 'test-response' };
+    // //console.log(cacheValue);
+    // return { response: 'test-response' };
   };
   public loadTriviaByCategoryId = async (
     category_id: string,
     difficulty_level: number,
   ) => {
-    const scrambledTrivia = await this.triviaManager.load(category_id, 0, difficulty_level);
-    if( !scrambledTrivia ) {
+    const scrambledTrivia = await this.triviaManager.load(
+      category_id,
+      0,
+      difficulty_level,
+    );
+    if (!scrambledTrivia) {
       return await this.correctTriviaManager.load(
         category_id,
         0,
@@ -120,5 +124,20 @@ export class GameService {
       );
     }
     return scrambledTrivia;
-  }
+  };
+  public setupGameCreation = async (
+    createtGameSetup: CreateGameSetupDto,
+  ): Promise<any> => {
+    const { game_id, step, name } = createtGameSetup;
+    await this.gameManager.setGameStrategy(game_id);
+    if (step === GameSetupStepOptions.STARTED) {
+      return await this.gameManager.createGame(
+        {
+          game_id,
+          name,
+        },
+        this.createGameRepository,
+      );
+    }
+  };
 }

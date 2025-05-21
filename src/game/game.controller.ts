@@ -23,12 +23,15 @@ import { ScrambledTriviaDto } from './dto/scrambled-trivia.dto';
 import { CompleteCategoryDto } from './dto/complete-category.dto';
 import { HelperService } from 'src/helper/helper.service';
 import { CacheInterceptor } from '@nestjs/cache-manager';
+import { CreateGameSetupDto } from './dto/create-game-setup.dto';
+import { AbstractGameWizardService } from './core';
 
 // @UseInterceptors(CacheInterceptor)
 @Controller('game')
 export class GameController {
   constructor(
     private readonly gameService: GameService,
+    private readonly gameWizardService: AbstractGameWizardService,
     private readonly cryptographyService: CryptographyService,
     private readonly helperService: HelperService,
   ) {}
@@ -206,5 +209,53 @@ export class GameController {
         return acc + time;
       }, 0),
     };
+  }
+
+  @Post('create/setup')
+  @Roles('user')
+  @UseGuards(AtGuard)
+  async setupGameCreation(
+    @Body() createGameSetupDto: CreateGameSetupDto,
+    @Request() req: Request,
+  ) {
+    try {
+      const user_id = req['sub'];
+      const { game_id, name } = createGameSetupDto;
+      const timestamp = this.helperService.fetchTimeStamp();
+      const game_session_id = await this.cryptographyService.hashUsingShaMethod(
+        `${game_id}-${name}-${user_id}-${timestamp}`,
+      );
+      const updatedCreateGameDto = {
+        ...createGameSetupDto,
+        user_id,
+        game_session_id,
+      };
+      return await this.gameWizardService.setupGameCreation(
+        updatedCreateGameDto,
+      );
+    } catch (e) {
+      throw e;
+    }
+  }
+
+  @Get('setup/categories/:game_session_id')
+  @Roles('user')
+  @UseGuards(AtGuard)
+  async getGameSetupCategoriesSessionId(
+    @Param() params: { game_session_id: string },
+    @Request() req: Request,
+  ): Promise<GameCategory[] | void> {
+    try {
+      const user_id = req['sub'] || '';
+      const { game_session_id } = params;
+      const setupCategories =
+        await this.gameWizardService.fetchGameSetupCategories(
+          game_session_id,
+          user_id,
+        );
+      return setupCategories;
+    } catch (e) {
+      throw e;
+    }
   }
 }

@@ -9,9 +9,11 @@ import { NotificationMessageBuilder } from './notification-message-builder';
 import { OnboardingNotificationBuilderStrategy } from './onboarding-notification-builder.strategy';
 import { PasswordResetNotificationBuilderStrategy } from './password-reset-notification-builder.strategy';
 import { NotificationMessageBuilderFactory } from './notification-message-builder.factory';
+import { ThirdPartyModule } from 'src/third-party/third-party.module';
 
 @Module({
   imports: [
+    ThirdPartyModule,
     ConfigModule.forRoot(process.env.NODE_ENV || 'development'),
     DataManagerModule,
     TypeOrmModule.forFeature([NotificationLog]),

@@ -23,6 +23,8 @@ import { CacheModule } from '@nestjs/cache-manager';
 import { redisStore } from 'cache-manager-redis-store';
 import { CacheModule as CustomCacheModule } from './cache/cache.module';
 import { GameSessionLoggerModule } from './game-session-logger/game-session-logger.module';
+import { ThirdPartyModule } from './third-party/third-party.module';
+import { ExceptionModule } from './exception/application';
 
 @Module({
   imports: [
@@ -64,6 +66,8 @@ import { GameSessionLoggerModule } from './game-session-logger/game-session-logg
     GenderModule,
     CustomCacheModule,
     GameSessionLoggerModule,
+    ThirdPartyModule,
+    ExceptionModule,
   ],
   providers: [CreatorService, DataManagerService],
 })

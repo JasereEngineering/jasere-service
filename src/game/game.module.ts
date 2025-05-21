@@ -31,6 +31,10 @@ import { CreateGameRepository } from './repository/create-game.repository';
 import { CorrectTriviaManager } from './trivia/correct-trivia-manager';
 import { CorrectTriviaRepository } from './repository/correct-trivia.repository';
 import { CorrectTrivia } from './entities/correct-trivia.entity';
+import { AbstractGameWizardService } from './core';
+import { GameWizardService } from './game-wizard.service';
+import { AbstractScrambledWordsWizardService } from './scrambled/core/abstract-scrambledwords-wizard.service';
+import { ScrambledWordsWizard } from './scrambled/scrambledwords-wizard';
 
 @Module({
   imports: [
@@ -54,6 +58,14 @@ import { CorrectTrivia } from './entities/correct-trivia.entity';
   ],
   controllers: [GameController],
   providers: [
+    {
+      provide: AbstractGameWizardService,
+      useClass: GameWizardService,
+    },
+    {
+      provide: AbstractScrambledWordsWizardService,
+      useClass: ScrambledWordsWizard,
+    },
     GameService,
     GameGateway,
     ScrambledWords,

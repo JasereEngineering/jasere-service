@@ -35,12 +35,12 @@ export class AuthCustomService extends AuthService implements IAuthentication {
     email: string;
   }): Promise<boolean> => {
     const { PLAYER } = UserType;
-    const { username,email } = info;
+    const { username, email } = info;
     const findByUsername = await this.userService.getProfile({
       user_type: PLAYER,
       username,
     });
-    if( findByUsername ) return true;
+    if (findByUsername) return true;
     return false;
   };
   public login = async (signInDto: SignInDto): Promise<SignIn> => {
@@ -84,7 +84,7 @@ export class AuthCustomService extends AuthService implements IAuthentication {
       const updatedCreateUserDto = {
         ...createUserDto,
         password: hashedPassword,
-        user_id
+        user_id,
       };
       const user = await this.userService.create(updatedCreateUserDto, PLAYER);
       const { access_token, refresh_token } = await this.generateTokens(user);
@@ -103,7 +103,7 @@ export class AuthCustomService extends AuthService implements IAuthentication {
   public commenceRegistration = async (
     registerDto: RegisterDto,
   ): Promise<any> => {
-    const {PLAYER} = UserType;
+    const { PLAYER } = UserType;
     const { username, email } = registerDto;
     const user_id = await this.cryptographyService.hashUsingShaMethod(
       `${username}-${email}`,
@@ -122,7 +122,8 @@ export class AuthCustomService extends AuthService implements IAuthentication {
       user_type: PLAYER,
       email,
     });
-    if (findByEmail) throw new BadRequestException(`this email has already been registered. `);
+    if (findByEmail)
+      throw new BadRequestException(`this email has already been registered. `);
     const user = await this.userService.getUserRecord({ email });
     if (!user) {
       const { PLAYER } = UserType;

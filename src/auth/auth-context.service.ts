@@ -81,8 +81,8 @@ export class AuthContextService extends AuthService {
     const { email, username } = registerDto;
     const updatedRegisterDto = {
       ...registerDto,
-      username:username.trim().toLowerCase()
-    }
+      username: username.trim().toLowerCase(),
+    };
     const mutatedUsername = username.trim().toLowerCase();
     const commenced = await this.authCustomService.commenceRegistration(
       updatedRegisterDto,
@@ -90,11 +90,20 @@ export class AuthContextService extends AuthService {
     const { verification_id } = commenced;
     if (!verification_id)
       throw new BadRequestException('error occurred during registration. ');
+    const emails = [
+      {
+        email,
+      },
+    ];
     const notificationPayload: SendMailerType = {
-      to: email,
-      from: this.configService.get('NO_REPLY_SENDER') || '',
+      type: 'email',
+      sender: {
+        name: this.configService.get('SENDER_NAME'),
+        email: this.configService.get('NO_REPLY_SENDER') || '',
+      },
+      to: emails,
       subject: this.configService.get('ONBOARDING_SUBJECT') || '',
-      html: this.notificationMessageBuilder.buildEmail({
+      htmlContent: this.notificationMessageBuilder.buildEmail({
         type: `onboarding`,
         username: mutatedUsername,
         verification_id,
@@ -120,34 +129,51 @@ export class AuthContextService extends AuthService {
       refresh_token,
     };
   };
-  public resendNotification = async (
-    resendNotificationDto: ResendNotificationDto,
-  ): Promise<any> => {
-    const { email } = resendNotificationDto;
-    const user = await this.userService.getUserRecord({ email });
-    if (!user)
-      throw new BadRequestException(
-        'unable to locate user with this email address. ',
-      );
-    const { username, verification_id } = user;
-    const notificationPayload: SendMailerType = {
-      to: email,
-      from: this.configService.get('NO_REPLY_SENDER') || '',
-      subject: this.configService.get('ONBOARDING_SUBJECT') || '',
-      html: this.notificationMessageBuilder.buildEmail({
-        type: `onboarding`,
-        username,
-        verification_id,
-      }),
-    };
-    this.notificationService.sendNotification<SendMailerType>(
-      notificationPayload,
-    );
+  // public resendNotification = async (
+  //   resendNotificationDto: ResendNotificationDto,
+  // ): Promise<any> => {
+  //   const { email } = resendNotificationDto;
+  //   const user = await this.userService.getUserRecord({ email });
+  //   if (!user)
+  //     throw new BadRequestException(
+  //       'unable to locate user with this email address. ',
+  //     );
+  //   const { username, verification_id } = user;
+  //   const notificationPayload: SendMailerType =
 
-    return {
-      message: `verification email has been resent successfully`,
-    };
-  };
+  //   {
+  //     type:'email',
+  //     sender: {
+  //       name: this.configService.get('SENDER_NAME'),
+  //       email: this.configService.get('NO_REPLY_SENDER') || '',
+  //     },
+  //     to: emails,
+  //     subject: this.configService.get('PASSWORD_RESET_SUBJECT') || '',
+  //     htmlContent: this.notificationMessageBuilder.buildEmail({
+  //       type: `password-reset`,
+  //       username,
+  //       reset_id,
+  //     })
+  //   };
+
+  //   {
+  //     to: email,
+  //     from: this.configService.get('NO_REPLY_SENDER') || '',
+  //     subject: this.configService.get('ONBOARDING_SUBJECT') || '',
+  //     html: this.notificationMessageBuilder.buildEmail({
+  //       type: `onboarding`,
+  //       username,
+  //       verification_id,
+  //     }),
+  //   };
+  //   this.notificationService.sendNotification<SendMailerType>(
+  //     notificationPayload,
+  //   );
+
+  //   return {
+  //     message: `verification email has been resent successfully`,
+  //   };
+  // };
   public reset = async (resetPasswordDto: ResetPasswordDto): Promise<any> => {
     const { email } = resetPasswordDto;
     const timestamp = await this.helperService.fetchTimeStamp();
@@ -166,17 +192,25 @@ export class AuthContextService extends AuthService {
           'encountered an error during the reset. ',
         );
       const { username } = user;
+      const emails = [
+        {
+          email,
+        },
+      ];
       const notificationPayload: SendMailerType = {
-        to: email,
-        from: this.configService.get('NO_REPLY_SENDER') || '',
+        type: 'email',
+        sender: {
+          name: this.configService.get('SENDER_NAME'),
+          email: this.configService.get('NO_REPLY_SENDER') || '',
+        },
+        to: emails,
         subject: this.configService.get('PASSWORD_RESET_SUBJECT') || '',
-        html: this.notificationMessageBuilder.buildEmail({
+        htmlContent: this.notificationMessageBuilder.buildEmail({
           type: `password-reset`,
           username,
           reset_id,
         }),
       };
-
       this.notificationService.sendNotification<SendMailerType>(
         notificationPayload,
       );
